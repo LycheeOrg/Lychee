@@ -11,6 +11,7 @@ import { createPinia, setActivePinia } from "pinia";
 import WatermarkPreview from "@/v8/views/admin/WatermarkPreview.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import SettingsService from "@/services/settings-service";
+import ModerationService from "@/services/moderation-service";
 
 vi.mock("@/services/settings-service", () => ({
 	default: {
@@ -151,5 +152,150 @@ describe("v8 WatermarkPreview light/dark (Feature 140, FR-140-10, S-140-13)", ()
 
 		expect(wrapper.text()).toContain("watermark.preview.brightness_unavailable");
 		expect(wrapper.find('img[alt="Watermark"]').attributes("src")).toBe("/uploads/light.jxl");
+	});
+});
+
+function refreshButton(wrapper: VueWrapper, index: number) {
+	return wrapper.findAllComponents({ name: "Button" }).filter((button) => button.props("icon") === "lucide:refresh-cw")[index];
+}
+
+/** The light image: the overlay while it shows it, and the unseen one measured. */
+function lightImages(wrapper: VueWrapper) {
+	return wrapper.findAll('img[src="/uploads/light.jxl"]');
+}
+
+function setRect(element: Element, left: number, top: number, width: number, height: number) {
+	element.getBoundingClientRect = () => ({
+		left,
+		top,
+		width,
+		height,
+		right: left + width,
+		bottom: top + height,
+		x: left,
+		y: top,
+		toJSON: () => ({}),
+	});
+}
+
+/** A 2D context of white pixels; its `drawImage` records the area of the photo that was measured. */
+function stubCanvas() {
+	const drawImage = vi.fn();
+	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+		drawImage,
+		getImageData: (_x: number, _y: number, width: number, height: number) => ({ data: new Uint8ClampedArray(width * height * 4).fill(255) }),
+	} as never);
+	return drawImage;
+}
+
+/** Shows the background photo, 1000 × 500 px, in a box of `width` px. */
+async function showPhoto(wrapper: VueWrapper, width: number) {
+	wrapper.findAllComponents({ name: "Input" })[2].vm.$emit("update:modelValue", "photo");
+	refreshButton(wrapper, 2).vm.$emit("click");
+	await flushPromises();
+	const photo = wrapper.find('img[alt="Preview background"]');
+	Object.defineProperty(photo.element, "naturalWidth", { value: 1000 });
+	Object.defineProperty(photo.element, "naturalHeight", { value: 500 });
+	setRect(photo.element, 0, 0, width, width / 2);
+	return photo;
+}
+
+describe("v8 WatermarkPreview measurement and images (Feature 140, FR-140-10, S-140-13)", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		useLycheeStateStore().is_se_enabled = true;
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
+		vi.clearAllMocks();
+	});
+
+	it("measures under the light image while the dark one is shown", async () => {
+		withSettings(DARK_ON);
+		const wrapper = mountPreview();
+		await flushPromises();
+		const drawImage = stubCanvas();
+		const photo = await showPhoto(wrapper, 1000);
+
+		await buttonLabelled(wrapper, "watermark.preview.tone_options.dark").vm.$emit("click");
+		// A dark image of another shape: its area must not be the one measured.
+		setRect(wrapper.find('img[alt="Watermark"]').element, 100, 100, 200, 200);
+		setRect(wrapper.find('img[src="/uploads/light.jxl"]').element, 100, 100, 200, 50);
+		await photo.trigger("load");
+
+		expect(wrapper.find('img[alt="Watermark"]').attributes("src")).toBe("/uploads/dark.jxl");
+		expect(drawImage).toHaveBeenLastCalledWith(photo.element, 100, 100, 200, 50, 0, 0, 200, 50);
+	});
+
+	it("measures again when the photo box changes size, and stops observing it once closed", async () => {
+		const observers: { callback: () => void; disconnect: ReturnType<typeof vi.fn> }[] = [];
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				callback: () => void;
+				disconnect = vi.fn();
+				constructor(callback: () => void) {
+					this.callback = callback;
+					observers.push(this);
+				}
+				observe() {}
+				unobserve() {}
+			},
+		);
+		withSettings(DARK_ON);
+		const wrapper = mountPreview();
+		await flushPromises();
+		const drawImage = stubCanvas();
+		const photo = await showPhoto(wrapper, 1000);
+		await buttonLabelled(wrapper, "watermark.preview.tone_options.light").vm.$emit("click");
+		lightImages(wrapper).forEach((image) => setRect(image.element, 100, 100, 200, 50));
+		await photo.trigger("load");
+		expect(drawImage).toHaveBeenLastCalledWith(photo.element, 100, 100, 200, 50, 0, 0, 200, 50);
+
+		// Half as wide, the overlay kept at an absolute shift: it now covers other pixels of the photo.
+		setRect(photo.element, 0, 0, 500, 250);
+		lightImages(wrapper).forEach((image) => setRect(image.element, 60, 60, 100, 25));
+		observers.at(-1)!.callback();
+
+		expect(drawImage).toHaveBeenLastCalledWith(photo.element, 120, 120, 200, 50, 0, 0, 200, 50);
+		wrapper.unmount();
+		expect(observers.at(-1)!.disconnect).toHaveBeenCalled();
+	});
+
+	it("keeps the image asked for last, whatever the order of the answers", async () => {
+		withSettings(DARK_ON);
+		const wrapper = mountPreview();
+		await flushPromises();
+		await buttonLabelled(wrapper, "watermark.preview.tone_options.dark").vm.$emit("click");
+		const answers: Record<string, { resolve: (value: unknown) => void; reject: (reason: unknown) => void }> = {};
+		for (const id of ["a", "b", "c"]) {
+			vi.mocked(ModerationService.getPhoto).mockImplementationOnce(
+				() => new Promise((resolve, reject) => (answers[id] = { resolve, reject })) as never,
+			);
+			wrapper.findAllComponents({ name: "Input" })[1].vm.$emit("update:modelValue", id);
+			refreshButton(wrapper, 1).vm.$emit("click");
+		}
+
+		answers.c.resolve({ data: { size_variants: { original: { url: "/uploads/c.jxl" } } } });
+		await flushPromises();
+		answers.a.resolve({ data: { size_variants: { original: { url: "/uploads/a.jxl" } } } });
+		answers.b.reject(new Error("gone"));
+		await flushPromises();
+
+		expect(wrapper.find('img[alt="Watermark"]').attributes("src")).toBe("/uploads/c.jxl");
+		expect(wrapper.text()).not.toContain("watermark.preview.watermark_load_error");
+	});
+
+	it("reports the light image as broken when it fails, also when the dark id gives the same image", async () => {
+		withSettings({ ...DARK_ON, watermark_photo_id_dark: "light" });
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		await wrapper.find('img[alt="Watermark"]').trigger("error");
+
+		expect(wrapper.find('img[alt="Watermark"]').exists()).toBe(false);
+		expect(wrapper.text()).toContain("watermark.preview.watermark_load_error");
 	});
 });

@@ -290,7 +290,7 @@
 						style="min-height: 400px; background: #1e1e1e"
 					>
 						<!-- A box the size of the shown photo, so the overlay sits and is measured on the photo, not on the empty area around it. -->
-						<div class="relative w-full overflow-hidden" :style="photoBoxStyle">
+						<div ref="photoBox" class="relative w-full overflow-hidden" :style="photoBoxStyle">
 							<!-- Background photo or placeholder -->
 							<img
 								v-if="previewPhotoUrl"
@@ -305,15 +305,26 @@
 								<p class="text-sm opacity-50">{{ $t("watermark.preview.no_preview_photo") }}</p>
 							</div>
 
+							<!-- The light image, unseen: the brightness is measured under its area whichever image is shown, as on the server. -->
+							<img
+								v-if="isToneChoiceShown"
+								ref="lightImg"
+								:src="watermarkImageUrl ?? undefined"
+								class="absolute invisible pointer-events-none"
+								:style="watermarkStyle"
+								alt=""
+								aria-hidden="true"
+								@load="measure"
+								@error="onWatermarkImageError('light')"
+							/>
+
 							<!-- Watermark overlay -->
 							<img
-								ref="overlayImg"
 								:src="overlayUrl ?? undefined"
 								class="absolute pointer-events-none"
 								:style="watermarkStyle"
 								alt="Watermark"
-								@load="onOverlayLoad"
-								@error="onWatermarkImageError"
+								@error="onWatermarkImageError(shownTone)"
 							/>
 						</div>
 					</div>
@@ -348,6 +359,7 @@
 import { ref, computed, onMounted, watch, type Ref } from "vue";
 import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
+import { useResizeObserver } from "@vueuse/core";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -482,8 +494,9 @@ const watermarkStyle = computed(() => {
 // Light / dark choice (Feature 140, FR-140-10). A photo's own field is not applied here.
 const TONES: App.Enum.WatermarkTone[] = ["auto", "light", "dark"];
 const previewTone = ref<App.Enum.WatermarkTone>("auto");
+const photoBox = ref<HTMLElement | null>(null);
 const previewImg = ref<HTMLImageElement | null>(null);
-const overlayImg = ref<HTMLImageElement | null>(null);
+const lightImg = ref<HTMLImageElement | null>(null);
 const luma = ref<number | null>(null);
 
 const isToneChoiceShown = computed(() => watermarkAutoColor.value && watermarkImageUrl.value !== null && darkWatermarkImageUrl.value !== null);
@@ -512,11 +525,11 @@ function onPhotoLoad() {
 	measure();
 }
 
-/** Mean luma of the displayed photo under the overlay (DO-140-07); null when it cannot be read. */
+/** Mean luma of the displayed photo under the light image's area (DO-140-07); null when it cannot be read. */
 function measure() {
 	luma.value = null;
 	const photo = previewImg.value;
-	const mark = overlayImg.value;
+	const mark = lightImg.value;
 	if (!isToneChoiceShown.value || photo === null || mark === null || photo.naturalWidth === 0) {
 		return;
 	}
@@ -547,16 +560,17 @@ function measure() {
 	}
 }
 
-/** Measured on the light image's area, as on the server; re-measuring under the dark one could flip back and forth when the two differ in shape. */
-function onOverlayLoad() {
-	if (shownTone.value === "light") {
-		measure();
-	}
-}
-
 watch([watermarkStyle, isToneChoiceShown, photoBoxStyle], measure, { flush: "post" });
+// A resize moves an absolute shift over other pixels of the photo.
+useResizeObserver(photoBox, () => measure());
+
+/** Latest request per image: an older answer, success or failure, must not replace a newer one. */
+const latestRequests = new Map<Ref<string | null>, number>();
 
 function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: Ref<boolean>) {
+	const request = (latestRequests.get(imageUrl) ?? 0) + 1;
+	latestRequests.set(imageUrl, request);
+	const isLatest = () => latestRequests.get(imageUrl) === request;
 	const id = photoId.trim();
 	if (!id) {
 		imageUrl.value = null;
@@ -567,6 +581,9 @@ function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: 
 	loadError.value = false;
 	ModerationService.getPhoto(id)
 		.then((resp) => {
+			if (!isLatest()) {
+				return;
+			}
 			// The Watermarker stamps the original: a smaller variant may be a square, opaque thumb crop.
 			const url = resp.data.size_variants.original?.url ?? null;
 			imageUrl.value = url;
@@ -575,6 +592,9 @@ function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: 
 			}
 		})
 		.catch(() => {
+			if (!isLatest()) {
+				return;
+			}
 			imageUrl.value = null;
 			loadError.value = true;
 		});
@@ -589,8 +609,8 @@ function loadDarkWatermarkImage() {
 }
 
 /** A format the browser cannot decode (e.g. JPEG XL) fails like a missing image instead of showing a broken one. */
-function onWatermarkImageError() {
-	if (overlayUrl.value !== null && overlayUrl.value === darkWatermarkImageUrl.value) {
+function onWatermarkImageError(tone: "light" | "dark") {
+	if (tone === "dark") {
 		darkWatermarkImageUrl.value = null;
 		darkWatermarkLoadError.value = true;
 		return;
