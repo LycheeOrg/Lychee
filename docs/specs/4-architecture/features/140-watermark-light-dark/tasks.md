@@ -218,7 +218,7 @@ _Last updated: 2026-12-26_
 
 ### I8 – Docs and drift gate
 
-- [ ] T-140-20 – Roadmap, knowledge map, drift gate (FR-140-07).  
+- [x] T-140-20 – Roadmap, knowledge map, drift gate (FR-140-07).  
   _Intent:_ roadmap row #140; knowledge-map line for the per-photo light/dark choice and the re-stamp; drift gate table in [plan.md](plan.md); note the documentation-site follow-up (Watermarker settings, per-photo field, preview and re-apply note on lycheeorg.dev, separate repository).  
   _Verification commands:_ full PHP and frontend gate of the plan's Implementation Drift Gate.
 
