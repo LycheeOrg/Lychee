@@ -38,7 +38,7 @@
 </script>
 @endif
 {{-- End of work around... --}}
-@if(resolve(\App\Repositories\ConfigManager::class)->getValueAsBool('dark_mode_enabled'))
+@if(request()->configs()->getValueAsEnum('color_scheme', \App\Enum\ColorScheme::class) === \App\Enum\ColorScheme::DARK)
     <body class="antialiased dark">
 @else
     <body class="antialiased">

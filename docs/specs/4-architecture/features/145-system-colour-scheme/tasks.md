@@ -12,15 +12,15 @@ _Last updated: 2026-12-27_
 
 ### I1 – Config and migration
 
-- [ ] T-145-01 – Migration test, red (FR-145-01, S-145-14, S-145-15).  
+- [x] T-145-01 – Migration test, red (FR-145-01, S-145-14, S-145-15).  
   _Intent:_ `tests/Feature_v3/Settings/ColorSchemeMigrationTest.php` (as `TimelineDateFormatDefaultsMigrationTest`): `up()` turns `dark_mode_enabled` `1`/`0` into `color_scheme` `dark`/`light` and removes the old key; `down()` maps `dark`/`system` → `1`, `light` → `0`. Read values with `Configs::query()`, invalidate the `ConfigManager` cache in `tearDown()`.  
   _Verification commands:_ `php artisan test --filter=ColorSchemeMigrationTest` (fails: no migration).
 
-- [ ] T-145-02 – Enum and migration (FR-145-01, DO-145-01, DO-145-02).  
+- [x] T-145-02 – Enum and migration (FR-145-01, DO-145-01, DO-145-02).  
   _Intent:_ `app/Enum/ColorScheme.php` (`LIGHT`, `DARK`, `SYSTEM`); `database/migrations/<date>_replace_dark_mode_enabled_with_color_scheme.php`, a plain `Migration` (`BaseConfigMigration` cannot carry a value over): insert `color_scheme` (`cat` `config`, order 0, `type_range` `light|dark|system`, `description` "Colour scheme of Lychee", `details` as DO-145-04, `level` 0, not expert), delete `dark_mode_enabled`; `down()` the reverse. Run `php artisan typescript:transform`.  
   _Verification commands:_ `php artisan test --filter=ColorSchemeMigrationTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 
-- [ ] T-145-03 – Settings strings (FR-145-09, S-145-19).  
+- [x] T-145-03 – Settings strings (FR-145-09, S-145-19).  
   _Intent:_ `all_settings.documentation.color_scheme` and `all_settings.details.color_scheme` in all 26 `lang/*/all_settings.php` with the English text; both `dark_mode_enabled` entries removed. Red before: `ConfigTranslationKeysTest` after T-145-02.  
   _Verification commands:_ `php artisan test --filter=ConfigTranslationKeysTest`, `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
 
