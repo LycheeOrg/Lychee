@@ -75,7 +75,7 @@ class DeleteCommentsRequest extends BaseApiRequest
 	protected function processValidatedValues(array $values, array $files): void
 	{
 		/** @var int[] $ids */
-		$ids = array_map('intval', $values[RequestAttribute::COMMENT_IDS_ATTRIBUTE]);
+		$ids = array_map(intval(...), $values[RequestAttribute::COMMENT_IDS_ATTRIBUTE]);
 		// Every id is looked up at once; an unknown one fails the whole list.
 		$this->comments = AlbumComment::query()->whereIn('id', $ids)->get(['id', 'album_id', 'user_id', 'created_at']);
 		if ($this->comments->count() !== count($ids)) {

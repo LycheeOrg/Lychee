@@ -100,7 +100,7 @@ class Tag extends Model
 	public static function from(array $tags): Collection
 	{
 		// Trim whitespace from each tag
-		$tags = array_map(fn (string $tag): string => trim($tag), $tags);
+		$tags = array_map(trim(...), $tags);
 		// Filter out empty tags
 		$tags = array_filter($tags, fn (string $tag): bool => $tag !== '');
 
@@ -111,7 +111,7 @@ class Tag extends Model
 		// We map all the tags to strtolower to avoid casing conflict.
 		/** @var string[] $normalized_tags */
 		$normalized_tags = $existing_tags->pluck('name')->all();
-		$normalized_tags = array_map(fn (string $t): string => strtolower($t), $normalized_tags);
+		$normalized_tags = array_map(strtolower(...), $normalized_tags);
 
 		// we cannot use array_diff here because of the insensitivity case.
 		$missing_tags = array_filter($tags, fn (string $t): bool => !in_array(strtolower($t), $normalized_tags, true));

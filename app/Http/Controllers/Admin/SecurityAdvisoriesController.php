@@ -9,7 +9,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Assets\Features;
-use App\DTO\SecurityAdvisory;
 use App\Http\Requests\Admin\SecurityAdvisories\IndexSecurityAdvisoriesRequest;
 use App\Http\Resources\Models\SecurityAdvisoryResource;
 use App\Services\SecurityAdvisoriesService;
@@ -42,7 +41,7 @@ class SecurityAdvisoriesController extends Controller
 		}
 
 		return array_map(
-			fn (SecurityAdvisory $advisory): SecurityAdvisoryResource => SecurityAdvisoryResource::fromAdvisory($advisory),
+			SecurityAdvisoryResource::fromAdvisory(...),
 			$this->service->getMatchingAdvisories(),
 		);
 	}
