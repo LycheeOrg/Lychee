@@ -27,11 +27,11 @@ _Last updated: 2026-12-27_
 ### I2 – Upload endpoint and config resource
 
 - [ ] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
-  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
+  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
 
 - [ ] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
-  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
+  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `dimensions:min_width=1,min_height=1`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
 
 - [ ] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
@@ -53,17 +53,17 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
 
 - [ ] T-146-10 – Release on save (FR-146-11).  
-  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`: read the old values of the requested keys that are in `SiteImageKey::values()` before the update, call `release()` after it (service injected into the action, as `DockerVersionInfo`).  
+  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: one `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, runs the update and the reference check; `release()` after the commit (service injected into the action, as `DockerVersionInfo`).  
   _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
 
 ### I4 – Editors and strings
 
 - [ ] T-146-11 – Editor tests, red (FR-146-07, FR-146-08, FR-146-09, NFR-146-05, S-146-14 … S-146-16).  
-  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode; upload sets `value` and `resolvedUrl` and the watcher keeps the URL; a saved marker on mount leaves `resolvedUrl` `null`; a URL passes as today); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview; saved marker shows `preview_url`; refresh and Enter on a marker call no `getPhoto()`; unknown marker shows the load error). `SiteImageService` mocked.  
+  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode; upload sets `value` and `resolvedUrl` and the watcher keeps the URL; a saved marker and a marker copied from another key show their `preview_url`; an unknown marker gives `''`; a URL passes as today); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview; saved marker shows `preview_url`; refresh and Enter on a marker call no `getPhoto()`; refresh on a saved marker reloads `getAll`; unknown marker shows the load error). `SiteImageService` mocked.  
   _Verification commands:_ `vp test` (those files, fail).
 
 - [ ] T-146-12 – Service and editors (FR-146-07, FR-146-08, FR-146-09, DO-146-06).  
-  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first); the same button in `LandingBackgroundField.vue` (static mode, plus the marker rule in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09).  
+  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first); the same button in `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09).  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
 - [ ] T-146-13 – Strings (FR-146-13, S-146-17).  
@@ -73,7 +73,7 @@ _Last updated: 2026-12-27_
 ### I5 – Gate and docs
 
 - [ ] T-146-14 – Browser check (NFR-146-05, NFR-146-06).  
-  _Intent:_ local install: upload a site logo, a landscape background and both watermarks, save, reload; watermark a new upload; replace the logo and check `uploads/site/` keeps one file; run `lychee:ghostbuster` dry and see no site image listed; 390 px width; keyboard reaches the upload button.  
+  _Intent:_ local install: upload a site logo, a landscape background and both watermarks, save, reload; watermark a new upload; replace the logo, save, and check the old logo file is gone from `uploads/site/` while the new logo, the background and both watermarks remain; run `lychee:ghostbuster` dry and see no site image listed; 390 px width; keyboard reaches the upload button.  
   _Verification commands:_ manual or Playwright script; result noted in the plan.
 
 - [ ] T-146-15 – Docs and drift gate.  
