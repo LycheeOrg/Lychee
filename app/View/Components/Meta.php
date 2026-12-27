@@ -12,6 +12,7 @@ use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Assets\Features;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\LandingBackgroundModeType;
 use App\Enum\OgImageAlbumSourceType;
 use App\Enum\SizeVariantType;
 use App\Exceptions\ConfigurationKeyMissingException;
@@ -85,7 +86,7 @@ class Meta extends Component
 		$this->page_description = '';
 
 		$sm_card_image_url = request()->configs()->getValueAsString('sm_card_image_url');
-		$sm_card_image_url = $sm_card_image_url !== '' ? $sm_card_image_url : request()->configs()->getValueAsString('landing_background_landscape');
+		$sm_card_image_url = $sm_card_image_url !== '' ? $sm_card_image_url : $this->landingBackgroundImage();
 		$this->image_url = $this->resolveSmCardImageUrl($sm_card_image_url);
 
 		// processing photo and album data
@@ -212,6 +213,20 @@ class Meta extends Component
 	/**
 	 * Return the image url if exists.
 	 */
+	/**
+	 * The landing background as a fallback card image, only when its value is a URL or a photo ID:
+	 * in the other modes it holds an album ID or nothing the landing page shows.
+	 */
+	private function landingBackgroundImage(): string
+	{
+		$mode = request()->configs()->getValueAsEnum('landing_background_landscape_mode', LandingBackgroundModeType::class);
+		if (!in_array($mode, [LandingBackgroundModeType::STATIC, LandingBackgroundModeType::PHOTO_ID], true)) {
+			return '';
+		}
+
+		return request()->configs()->getValueAsString('landing_background_landscape');
+	}
+
 	private function resolveSmCardImageUrl(string $value): string
 	{
 		if (str_contains($value, '://') || str_starts_with($value, '/')) {
