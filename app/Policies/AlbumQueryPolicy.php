@@ -27,9 +27,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Class AlbumQueryPolicy.
- */
 class AlbumQueryPolicy
 {
 	/**

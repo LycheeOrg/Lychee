@@ -22,9 +22,6 @@ use App\Models\PersonAlbum;
 use App\Models\TagAlbum;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Class SetProtectionPolicy.
- */
 class SetProtectionPolicy
 {
 	/**

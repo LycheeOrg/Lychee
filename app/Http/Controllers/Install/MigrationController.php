@@ -18,9 +18,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Routing\Controller;
 
-/**
- * Class MigrationController.
- */
 class MigrationController extends Controller
 {
 	/**

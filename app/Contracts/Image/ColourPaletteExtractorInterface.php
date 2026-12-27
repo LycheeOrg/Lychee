@@ -12,9 +12,6 @@ namespace App\Contracts\Image;
 
 use App\Image\Files\FlysystemFile;
 
-/**
- * Interface ColourPaletteExtractorInterface.
- */
 interface ColourPaletteExtractorInterface
 {
 	/**

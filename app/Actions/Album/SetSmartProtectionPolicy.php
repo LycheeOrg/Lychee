@@ -12,9 +12,6 @@ namespace App\Actions\Album;
 
 use App\SmartAlbums\BaseSmartAlbum;
 
-/**
- * Class SetSmartProtectionPolicy.
- */
 class SetSmartProtectionPolicy
 {
 	public function do(BaseSmartAlbum $album, bool $is_public): void
