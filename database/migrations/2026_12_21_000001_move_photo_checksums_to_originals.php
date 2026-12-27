@@ -27,7 +27,7 @@ return new class() extends Migration {
 	private const CURRENT_VERSION = 0;
 	private const COLUMNS = ['checksum', 'original_checksum'];
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{

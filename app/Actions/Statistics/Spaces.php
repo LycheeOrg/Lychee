@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * current user can browse to from it: access to an album never spills over
  * to its sub-albums.
  */
-final class Spaces
+final readonly class Spaces
 {
 	public function __construct(
 		private AlbumQueryPolicy $album_query_policy,
