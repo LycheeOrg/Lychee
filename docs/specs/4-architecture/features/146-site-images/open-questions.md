@@ -43,7 +43,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 
 **Outcome (contributor 2026-12-27): A.** A marker `site:<name>` in the existing string value, resolved by one service `App\Services\SiteImages`; photo IDs and URLs unchanged, no migration (FR-146-03, FR-146-05, FR-146-06, FR-146-10, DO-146-01 … DO-146-03; ADR-146-01).
 
-**Context.** The keys are plain `string` configs (`configs.value`, 200 characters). Each reader already tells photo IDs (24 characters) from URLs (`://` or a leading `/`, see `Meta::resolveSmCardImageUrl()`). `ConfigValueRule` checks values by `type_range` only. The landing backgrounds have their own mode config (`landing_background_*_mode`, `LandingBackgroundModeType`).
+**Context.** The keys are plain `string` configs (`configs.value`, 200 characters). `Meta::resolveSmCardImageUrl()` already tells photo IDs (24 characters) from URLs (`://` or a leading `/`); the other readers pass the value through or, for the backgrounds, use the mode config. `ConfigValueRule` checks values by `type_range` only. The landing backgrounds have their own mode config (`landing_background_*_mode`, `LandingBackgroundModeType`).
 
 **Option A (recommended): a marker in the existing value.**
 - Idea: the value `site:<name>`, strict pattern; one service `App\Services\SiteImages` turns it into a URL or a file and passes everything else through. `App\Enum\SiteImageKey` lists the keys. No migration.
@@ -91,7 +91,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 
 **Outcome (contributor 2026-12-27): A.** The replaced file is deleted after a successful save when no site image key holds it any more; uploads never saved are left to Ghostbuster (FR-146-11, S-146-11).
 
-**Context.** A setting can be replaced by a new upload, cleared or reset. Each upload makes a new file name, so the old file is no longer used unless another key holds the same marker. Ghostbuster runs only by hand and dry by default.
+**Context.** A setting can be replaced by a new upload or cleared. Each upload makes a new file name, so the old file is no longer used unless another key holds the same marker. Ghostbuster runs only by hand and dry by default.
 
 **Option A (recommended): delete when the setting is saved.**
 - Idea: `setConfigs` reads the old values of the site image keys before the update and deletes each old file no site image key still holds (FR-146-11).
@@ -142,9 +142,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 **Context.** The logos and the card are edited in Settings › All settings (`ConfigGroup.vue`, `StringField.vue`); the backgrounds in the landing page editor (`LandingBackgroundField.vue`); the watermarks on the watermark page (`WatermarkPreview.vue`) and in All settings. No v8 view uses `UFileUpload` yet; the existing uploads use a hidden native input (`AlbumTracks.vue`).
 
 **Option A (recommended): an upload button next to each field.**
-- Idea: `SiteImageField.vue` in All settings (chosen by `is_site_image`), plus the same button in `LandingBackgroundField.vue` (static mode) and `WatermarkPreview.vue`. Nuxt UI `UFileUpload` with its `open` slot around a `UButton`.
+- Idea: `SiteImageField.vue` in All settings (chosen by `is_site_image`), plus the same button in `LandingBackgroundField.vue` (static mode) and `WatermarkPreview.vue`. Nuxt UI `UFileUpload` whose default slot renders a `UButton` calling the slot's `open()`.
 - Spec impact: FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03.
-- Pros: ✅ the image is set where the admin already looks; ✅ the existing save flow, preview and reset keep working.
+- Pros: ✅ the image is set where the admin already looks; ✅ the existing save flow, preview and changed-field revert keep working.
 - Cons: ❌ three places to wire (one service, one shared button markup).
 
 **Option B: one "Site images" page.**

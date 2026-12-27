@@ -13,11 +13,11 @@ _Last updated: 2026-12-27_
 ### I1 – Service, enum, Ghostbuster
 
 - [ ] T-146-01 – Service and Ghostbuster tests, red (FR-146-02, FR-146-03, FR-146-04, FR-146-12, S-146-06, S-146-07, S-146-12).  
-  _Intent:_ `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()`: a photo ID and a URL pass `url()` unchanged; a valid marker gives the disk URL; `site:../x.png`, `site:a/b.png` and a 24-character name with `.svg` give `''` from `url()` and `null` from `file()`; `store()` writes `site/<name>` with the extension of the detected type. `UpdateSettingsTest`: `site_logo` = `site:../x.png` → 422. `GhostbusterTest`: a file under `site/` held by `site_logo` survives `--dryrun=0`, an unheld one is removed.  
+  _Intent:_ `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()`: a photo ID and a URL pass `url()` unchanged; a valid marker gives the disk URL; `site:../x.png`, `site:a/b.png`, a 24-character name with `.svg` and a valid marker followed by `"\n"` give `''` from `url()` and `null` from `file()`; `store()` writes `site/<name>` with the extension and MIME type of the detected type; a `put()` that returns `false` throws `FileOperationException`. `UpdateSettingsTest`: `site_logo` = `site:../x.png` → 422. `GhostbusterTest`: a file under `site/` held by `site_logo` survives `--dryrun=0`, an unheld one is removed.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `php artisan test --filter=GhostbusterTest` (fail); `php artisan test --filter=UpdateSettingsTest` (fails on the new case).
 
 - [ ] T-146-02 – Enum and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
-  _Intent:_ `app/Enum/SiteImageKey.php` (eight cases, `values()`); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; one pattern constant used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a site image key.  
+  _Intent:_ `app/Enum/SiteImageKey.php` (eight cases, `values()`); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; `put()` with `ContentType` set to that type, and its return value checked (the `images` disk does not throw); one pattern constant (`\A … \z`) used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a site image key.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 
 - [ ] T-146-03 – Ghostbuster branch (FR-146-12, NFR-146-03).  
@@ -31,11 +31,11 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
 
 - [ ] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
-  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)` next to `Settings::setCSS`. No `abort()`: a write failure throws `FileOperationException`.  
+  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
 
 - [ ] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
-  _Intent:_ `ConfigResource::$is_site_image` and `$preview_url`; the service resolved only for marker values; `php artisan typescript:transform`.  
+  _Intent:_ `ConfigResource::$is_site_image` and `$preview_url`; `getAll` and `setConfigs` get `SiteImages` injected and pass it to `new ConfigCategoryResource($cat, $site_images)`, which passes it to each `new ConfigResource($config, $site_images)` (no `collect()` there, no service resolved inside a resource); `php artisan typescript:transform`.  
   _Verification commands:_ `php artisan test --filter=GetAllSettingsTest`, `make phpstan`, `vp run typecheck`.
 
 ### I3 – Readers, watermark, release
@@ -49,21 +49,21 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `php artisan test --filter=LandingPageContentTest`, `--filter=MetaTest`, `make phpstan`.
 
 - [ ] T-146-09 – Watermarker and diagnostics (FR-146-06).  
-  _Intent:_ `Watermarker` keeps one `FlysystemFile` per tone instead of `$size_variant_watermark` and `$size_variant_watermark_dark`, from `SiteImages::file()` for a marker or the original's `getFile()` otherwise, cached by value; `exists()` false → `Log::error` and no watermark. `WatermarkerEnabledCheck::validatePhotoId()` checks the file for a marker.  
+  _Intent:_ `Watermarker` keeps one `FlysystemFile` per tone instead of `$size_variant_watermark` and `$size_variant_watermark_dark`, from `SiteImages::file()` for a marker or the original's `getFile()` otherwise, cached by value; `exists()` false → `Log::error` and no watermark. `WatermarkerEnabledCheck::validatePhotoId()` checks the file for a marker in `watermark_photo_id` (the dark key stays unchecked, as today).  
   _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
 
 - [ ] T-146-10 – Release on save (FR-146-11).  
-  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure logs a warning. In `setConfigs`: read the old values of the requested keys that are in `SiteImageKey::values()` before the update, call `release()` after it (service injected into the action, as `DockerVersionInfo`).  
+  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`: read the old values of the requested keys that are in `SiteImageKey::values()` before the update, call `release()` after it (service injected into the action, as `DockerVersionInfo`).  
   _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
 
 ### I4 – Editors and strings
 
 - [ ] T-146-11 – Editor tests, red (FR-146-07, FR-146-08, FR-146-09, NFR-146-05, S-146-14 … S-146-16).  
-  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode, upload sets `value` and `resolvedUrl`); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview, saved marker shows `preview_url`). `SiteImageService` mocked.  
+  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode; upload sets `value` and `resolvedUrl` and the watcher keeps the URL; a saved marker on mount leaves `resolvedUrl` `null`; a URL passes as today); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview; saved marker shows `preview_url`; refresh and Enter on a marker call no `getPhoto()`; unknown marker shows the load error). `SiteImageService` mocked.  
   _Verification commands:_ `vp test` (those files, fail).
 
 - [ ] T-146-12 – Service and editors (FR-146-07, FR-146-08, FR-146-09, DO-146-06).  
-  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` with the `open` slot around a `UButton`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch; the same button in `LandingBackgroundField.vue` (static mode) and next to both inputs of `WatermarkPreview.vue`.  
+  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first); the same button in `LandingBackgroundField.vue` (static mode, plus the marker rule in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09).  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
 - [ ] T-146-13 – Strings (FR-146-13, S-146-17).  

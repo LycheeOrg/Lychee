@@ -9,8 +9,6 @@ _Last updated:_ 2026-12-27
 ## Vision & Success Criteria
 An admin uploads the watermarks, logos, landing backgrounds and social media card next to their settings; the files live in `site/` on the uploads disk, survive Ghostbuster and are removed when replaced (G1 … G3). Success: S-146-01 … S-146-17 covered by the tests named in the spec; `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=` the PHP classes below green; `make phpstan` clean; browser check done.
 
-This plan follows option A of every open question. If an answer differs, the affected increments are named in the question's spec impact.
-
 ## Scope Alignment
 - **In scope:** FR-146-01 … FR-146-13, NFR-146-01 … NFR-146-06.
 - **Out of scope:** N1 … N5 (v7, SVG/GIF/AVIF and image editing, a media library, other image settings, moving existing settings).
@@ -30,7 +28,8 @@ This plan follows option A of every open question. If an answer differs, the aff
   - Switching `use-s3` on after uploading → the marker has no disk, the files stay on the local disk and the links break; rare, admins upload again; stated in the PR. Option B of Q-146-02 would avoid it.
   - S3 temporary links in cached responses (`InitConfig`, landing) expire like photo links do today → same behaviour as photos; no new handling.
   - An upload left unsaved is removed by a Ghostbuster run in between → acceptable: re-upload; Ghostbuster runs only by hand.
-  - `ConfigResource` resolves `SiteImages` per marker value (at most eight per response) → cheap, no query; if a single resolve is preferred, the URLs can be computed once in `getAll` and handed down.
+  - The settings editors put a marker where a URL or photo ID is expected (landing preview, watermark preview) → FR-146-08 and FR-146-09 say how each editor turns a marker into a URL; S-146-15 and S-146-16 test load, upload, refresh and Enter.
+  - The `images` disk does not throw on a failed write or delete → `store()` and `release()` check the return value as well as catching (FR-146-01, FR-146-11).
   - `secure_image_link_enabled` with a web server that blocks `uploads/` → site images are public assets and use the plain URL (FR-146-04); noted in the PR.
 
 ## Implementation Drift Gate
@@ -47,7 +46,7 @@ _Drift gate record: pending (implementation not started)._
    - _Exit:_ markers resolve, bad markers never touch the disk, Ghostbuster keeps saved files.
 2. **I2 – Upload endpoint and config resource** (FR-146-01, FR-146-10, NFR-146-01)
    - _Preconditions:_ I1; Q-146-03 answered.
-   - _Steps:_ red: `UploadSiteImageTest` (S-146-01 … 05), `GetAllSettingsTest` cases (S-146-13). Then `UploadSiteImageRequest`, `SiteImageController::upload`, `SiteImageResource`, the route, `ConfigResource` fields; `php artisan typescript:transform`.
+   - _Steps:_ red: `UploadSiteImageTest` (S-146-01 … 05), `GetAllSettingsTest` cases (S-146-13). Then `UploadSiteImageRequest`, `SiteImageController::upload`, `SiteImageResource`, the multipart route, `ConfigResource` fields with `SiteImages` handed down from `getAll` and `setConfigs`; `php artisan typescript:transform`.
    - _Commands:_ `php artisan test --filter=UploadSiteImageTest`, `--filter=GetAllSettingsTest`, `make phpstan`.
    - _Exit:_ admins upload, everyone else is refused, the settings list knows the keys.
 3. **I3 – Readers, watermark, release** (FR-146-05, FR-146-06, FR-146-11)
@@ -81,8 +80,8 @@ _Drift gate record: pending (implementation not started)._
 ## Analysis Gate
 2026-12-27, first run (spec author):
 1. Specification completeness: pass. Goals, non-goals, FR-146-01 … 13, NFR-146-01 … 06, three mock-ups, scenarios; each FR names the question it depends on.
-2. Open questions review: ~~**fail**. Q-146-01 … Q-146-06 open; implementation is blocked until the maintainer and the owner answer them and this gate is rerun.~~ Rerun 2026-12-27: **pass**. All six answered with A, which the spec was written for; no requirement changed.
-3. Plan alignment: pass. Increments map to FRs; each names the questions it waits for.
+2. Open questions review: pass (rerun 2026-12-27). Q-146-01 … Q-146-06 answered with A, which the spec was written for; no requirement changed.
+3. Plan alignment: pass. Increments map to FRs; each names the answered questions it rests on.
 4. Tasks coverage: pass. Every FR maps to a task; every increment starts with red tests; success (S-146-01, S-146-06), validation (S-146-02 … 05, S-146-07) and failure branches (S-146-10, S-146-11, S-146-14) listed.
 5. Working-agreement compliance: pass. No dependency; no data migration (existing values stay valid as they are); one concern (images of settings); Ghostbuster change scoped to `site/`.
 6. Tooling readiness: pass. Commands per increment.
@@ -96,6 +95,7 @@ _Drift gate record: pending (implementation not started)._
 ## Intent Log
 - 2026-12-27: spec-only phase for discussion #5198 (upload site images next to their settings; maintainer: "open to the idea", no preference on the storage). Read every reader of the eight keys, the Watermarker and its diagnostics check, `Ghostbuster::isInUse()` (Feature 141), album tracks and face crops as non-photo files on the uploads disk, `config/filesystems.php`, `UrlGenerator`, `docker-compose.yaml` (`public/dist` is not a volume), `SettingsController::setConfigs`, `ConfigGroup.vue`, `LandingBackgroundField.vue`, `WatermarkPreview.vue`. Six questions logged, none answered yet.
 - 2026-12-27: contributor chose A for Q-146-01 … Q-146-06; questions struck through, spec status Ready, open-questions gate rerun (pass). ADR-146-01 stays Proposed in the spec PR and becomes Accepted with the implementation (I5).
+- 2026-12-27: self-review before the spec PR, checked against the code: the upload route needs `content_type:multipart` (the `api` group enforces JSON); the landing and watermark previews would pass a marker on as a URL or photo ID, so FR-146-08 and FR-146-09 now say how each turns a marker into a URL; `SiteImages` is resolved once and handed to the config resources; the `images` disk does not throw, so return values are checked; marker pattern anchored with `\z`; mock-ups use the existing labels and the existing changed-field icon (no reset that deletes a file); Old settings style keeps the plain field; the diagnostics check still covers only the light watermark.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).

@@ -13,14 +13,14 @@ Constraints found in the code:
 - The uploads disk is `images` (`public/uploads/` by default) or `s3` when `use-s3` is active. Album tracks (`tracks/`) and face crops (`faces/`) already store non-photo files there.
 - `lychee:ghostbuster` deletes every file on that disk that no row names; `isInUse()` knows `tracks/`, `faces/` and watermarked copies (Feature 141).
 - `public/dist/` (the `dist` disk of `user.css`) is not a volume in the official `docker-compose.yaml`.
-- The settings are plain `string` configs; readers already tell photo IDs from URLs.
+- The settings are plain `string` configs; `Meta` already tells photo IDs from URLs, the other readers pass the value through or use the background mode config.
 
 Affected modules: a new service and enum, the settings API (one upload route, `setConfigs`, `ConfigResource`), five readers (`InitConfig`, `LandingPageResource`, `Meta`, `Watermarker`, `WatermarkerEnabledCheck`), `Ghostbuster`, three v8 editors.
 
 ## Decision
 
 1. Uploaded files are stored as `site/<name>` on the active upload disk (`s3` with `use-s3`, else `images`). `<name>` is 24 random URL-safe characters plus `png`, `jpg` or `webp` from the detected type.
-2. A setting points to an uploaded file with the value `site:<name>`. A value is a marker only if it matches `^site:[A-Za-z0-9_-]{24}\.(png|jpg|webp)$`. Photo IDs and URLs stay valid as they are; no data migration.
+2. A setting points to an uploaded file with the value `site:<name>`. A value is a marker only if it matches `/\Asite:[A-Za-z0-9_-]{24}\.(png|jpg|webp)\z/`. Photo IDs and URLs stay valid as they are; no data migration.
 3. One service, `App\Services\SiteImages`, is the only code that turns a marker into a URL (disk URL, or `UrlGenerator::getAwsUrl()` on S3) or a file, and the only code that deletes one. Every reader passes the value through it. `App\Enum\SiteImageKey` lists the keys that may hold a marker.
 4. `Ghostbuster::isInUse()` treats a file under `site/` as in use when a site image key holds its marker (one lookup on the `configs.key` index).
 
@@ -46,7 +46,7 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 
 ## Security / Privacy Impact
 
-- Only users who may edit settings can upload. The type is checked on the content, the extension comes from the detected type, the name is random; the web server serves the file with an image type. No SVG (Q-146-03), so no script is served from the uploads folder.
+- Only users who may edit settings can upload. The type is checked on the content, the extension comes from the detected type, the name is random; the web server serves the file with an image type, and on S3 the object gets `ContentType` set to the detected type. No SVG (Q-146-03), so no script is served from the uploads folder.
 - Markers typed by hand are checked on write (`Configs::sanity()`), and the service checks the pattern again before any disk access, so no value reaches a path outside `site/`.
 - Site images are public on purpose (logos on the login page); they never use secure image links.
 

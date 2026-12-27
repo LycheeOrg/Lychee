@@ -14,7 +14,7 @@
 ## Overview
 Discussion [#5198](https://github.com/LycheeOrg/Lychee/discussions/5198) asks for an upload button next to the settings that need an image. The file is stored outside the photo library, on the same disk as the uploads, so S3 works too. Photo IDs and URLs keep working.
 
-Today (master `3c53d5f7`) each of these settings is a photo ID or a URL:
+Today (master `0ce4e9e0`) each of these settings is a photo ID or a URL:
 
 | Key | Holds today | Read by |
 |-----|-------------|---------|
@@ -46,17 +46,17 @@ Each requirement names the question it rests on; the contributor chose option A 
 
 | ID | Requirement | Success path | Validation path | Failure path | Telemetry & traces | Source |
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
-| FR-146-01 | Upload: `POST /api/v2/Settings::uploadSiteImage` with one file `file`. Only users who may edit settings (`SettingsPolicy::CAN_EDIT`, as `GetAllConfigsRequest`). The file is stored by `SiteImages::store()` and the response is `SiteImageResource { value: "site:<name>", url }`. The endpoint changes no setting: the editor puts `value` into the field, and the normal save writes it (FR-146-07 … 09). | 201 with value and URL. | `file` is required, `mimetypes:image/png,image/jpeg,image/webp` (checked on the content), `max:10240` (10 MB, as `SelfieClaimRequest`); else 422. | Not allowed: 403 (guest 401). Disk write fails: `FileOperationException` (500), nothing stored. | — | Discussion #5198; Q-146-03 A. |
+| FR-146-01 | Upload: `POST /api/v2/Settings::uploadSiteImage` with one file `file`. Only users who may edit settings (`SettingsPolicy::CAN_EDIT`, as `GetAllConfigsRequest`). The file is stored by `SiteImages::store()` and the response is `SiteImageResource { value: "site:<name>", url }`. The endpoint changes no setting: the editor puts `value` into the field, and the normal save writes it (FR-146-07 … 09). The route leaves the `api` group's `content_type:json` and requires `content_type:multipart`, as `Album::tracks`. | 201 with value and URL. | `file` is required, `mimetypes:image/png,image/jpeg,image/webp` (checked on the content), `max:10240` (10 MB, as `SelfieClaimRequest`); else 422. | Not allowed: 403 (guest 401). Disk write fails (`put()` returns `false` on the `images` disk, which does not throw; `s3` throws): `FileOperationException` (500), nothing stored. | — | Discussion #5198; Q-146-03 A. |
 | FR-146-02 | Storage: `site/<name>` on the active upload disk, `s3` when `Features::active('use-s3')`, else `images` (`StorageDiskType`). `<name>` is 24 random URL-safe characters (as album tracks) plus the extension of the detected type (`png`, `jpg`, `webp`), never the client's file name. | — | — | — | — | Q-146-01 A; ADR-146-01. |
-| FR-146-03 | Value format: a site image key holds a photo ID, a URL or a marker `site:<name>`. A marker is valid only if it matches `^site:[A-Za-z0-9_-]{24}\.(png\|jpg\|webp)$`. `SiteImages::url($value)` returns the file's URL for a valid marker, `''` for an invalid one and the value itself otherwise. `SiteImages::file($value)` returns a `FlysystemFile` for a valid marker, else `null`. Neither checks that the file exists. | Photo IDs (24 characters, no `:` or `.`) and URLs (`://` or a leading `/`) never look like a marker. | On write, `Configs::sanity()` rejects a value of a site image key that starts with `site:` but does not match the pattern (422 through `ConfigValueRule`). Invalid markers from elsewhere (a database edit) never reach the disk. | A marker whose file is gone gives a broken image, like a broken URL today. | — | Q-146-02 A; ADR-146-01. |
+| FR-146-03 | Value format: a site image key holds a photo ID, a URL or a marker `site:<name>`. A marker is valid only if it matches `/\Asite:[A-Za-z0-9_-]{24}\.(png\|jpg\|webp)\z/` (`\z`, so a trailing newline never matches). `SiteImages::url($value)` returns the file's URL for a valid marker, `''` for an invalid one and the value itself otherwise. `SiteImages::file($value)` returns a `FlysystemFile` for a valid marker, else `null`. Neither checks that the file exists. | Photo IDs (24 characters, no `:` or `.`) and URLs (`://` or a leading `/`) never look like a marker. | On write, `Configs::sanity()` rejects a value of a site image key that starts with `site:` but does not match the pattern (422 through `ConfigValueRule`). Invalid markers from elsewhere (a database edit) never reach the disk. | A marker whose file is gone gives a broken image, like a broken URL today. | — | Q-146-02 A; ADR-146-01. |
 | FR-146-04 | URL: on the `images` disk the plain disk URL (`Storage::disk('images')->url()`); on S3 `UrlGenerator::getAwsUrl()` (public URL or temporary link). Site images are public assets (logos on the login page), so they never go through `/image/` secure links. | — | — | — | — | Q-146-01 A. |
 | FR-146-05 | Readers: `InitConfig::$site_logo`, `LandingPageResource::$landing_logo` and `$landing_header_logo`, `LandingPageResource::resolveStatic()` (backgrounds in `static` mode) and `Meta` (`sm_card_image_url`, and its fallback to `landing_background_landscape`) pass the value through `SiteImages::url()`. Each class resolves the service once. | A marker shows the uploaded image; IDs and URLs as today. | — | — | — | G1, G3; Q-146-05 A. |
-| FR-146-06 | Watermark: when `watermark_photo_id` or `watermark_photo_id_dark` holds a marker, `Watermarker` loads `SiteImages::file()`; else the photo's original, as today. Both cases end in one `FlysystemFile` member per tone (today `$size_variant_watermark` and `$size_variant_watermark_dark`), cached per value as now. `WatermarkerEnabledCheck` accepts a marker whose file exists and reports one whose file is missing. | Watermarking and the light/dark choice (Feature 140) work with uploaded files. | — | File missing (`exists()` false): watermarking is skipped and logged, as for an unknown photo ID today; diagnostics show an error. | Existing `Log::error` and diagnostics line. | Discussion #5198; Q-146-05 A. |
-| FR-146-07 | Settings › All settings: `ConfigGroup.vue` renders each site image key (`is_site_image`) with a new `SiteImageField.vue`: the label, the text input (photo ID, URL or marker, editable as today), an upload button and a 32 px thumbnail. Upload sets the field to the returned value and marks it changed; the existing Save writes it. | Thumbnail from `preview_url` (FR-146-10), the upload's `url` or the value when it is a URL. | Client hint `accept="image/png,image/jpeg,image/webp"`; the server decides. | Upload fails: error toast, field unchanged. | — | Q-146-06 A. |
-| FR-146-08 | Landing page editor: `LandingBackgroundField.vue` gets the same upload button in `static` mode, next to the URL input. Upload sets `value` to the marker and `resolvedUrl` to the URL, so the live preview shows it; `LandingConfig.vue` saves as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
-| FR-146-09 | Watermark page: `WatermarkPreview.vue` gets an upload button next to each photo ID input. Upload sets the input to the marker and the preview image to the URL; on load, a marker value shows `preview_url` instead of `loadOriginal()`. Saving as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
-| FR-146-10 | `ConfigResource` gains `is_site_image` (`SiteImageKey::tryFrom($key) !== null`) and `preview_url` (`SiteImages::url()` for a marker, else `null`; the service is resolved only for marker values, at most eight per response). | Editors know which keys get the upload button without a second list in TypeScript. | — | — | — | Q-146-02 A, Q-146-06 A. |
-| FR-146-11 | Replace and clear: `SettingsController::setConfigs` reads the old values of the site image keys in the request (one query on the `key` index) before the update. After the update it calls `SiteImages::release()`, which deletes `site/<name>` of every old valid marker that no site image key holds any more. | Replacing, clearing or resetting a setting leaves no file behind. | Only valid markers are deleted (FR-146-03). | Delete fails: logged as a warning, the save still succeeds; Ghostbuster removes the file later. | `Log::warning` with the path. | Q-146-04 A. |
+| FR-146-06 | Watermark: when `watermark_photo_id` or `watermark_photo_id_dark` holds a marker, `Watermarker` loads `SiteImages::file()`; else the photo's original, as today. Both cases end in one `FlysystemFile` member per tone (today `$size_variant_watermark` and `$size_variant_watermark_dark`), cached per value as now. `WatermarkerEnabledCheck` accepts a marker in `watermark_photo_id` whose file exists and reports one whose file is missing; like today it does not check `watermark_photo_id_dark`. | Watermarking and the light/dark choice (Feature 140) work with uploaded files. | — | File missing (`exists()` false): watermarking is skipped and logged, as for an unknown photo ID today; diagnostics show an error. | Existing `Log::error` and diagnostics line. | Discussion #5198; Q-146-05 A. |
+| FR-146-07 | Settings › All settings: `ConfigGroup.vue` renders each site image key (`is_site_image`) with a new `SiteImageField.vue`: the label, the text input (photo ID, URL or marker, editable as today), an upload button and a 32 px thumbnail. Upload sets the field to the returned value and marks it changed; the existing Save writes it. With Old settings style on, `ConfigGroup.vue` renders `OldField` for every key before any other branch, so these keys keep the plain text field there, without upload (a marker typed or kept there still works). | Thumbnail from `preview_url` (FR-146-10), the upload's `url` or the value when it is a URL. | Client hint `accept="image/png,image/jpeg,image/webp"`; the server decides. | Upload fails: error toast, field unchanged. | — | Q-146-06 A. |
+| FR-146-08 | Landing page editor: `LandingBackgroundField.vue` gets the same upload button in `static` mode, next to the URL input. Upload sets `value` to the marker and `resolvedUrl` to the URL, so the live preview shows it; `LandingConfig.vue` saves as today. The static-mode `watch(value)` never passes a marker on as a URL: for the marker of the last upload it keeps that upload's URL, for any other marker it sets `resolvedUrl` to `null`, so `LandingConfig.vue` falls back to the server-resolved `LandingPageResource` value (FR-146-05). URLs pass as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
+| FR-146-09 | Watermark page: `WatermarkPreview.vue` gets an upload button next to each photo ID input. Upload sets the input to the marker and the preview image to the URL. The page keeps one URL per marker it knows (from the upload, and `preview_url` of the settings it loads); `loadOriginal()`, which page load, the refresh button and Enter call, shows that URL for a marker without calling `ModerationService.getPhoto()`, and shows the load error for a marker it has no URL for. Saving as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
+| FR-146-10 | `ConfigResource` gains `is_site_image` (`SiteImageKey::tryFrom($key) !== null`) and `preview_url` (`SiteImages::url()` for a marker, else `null`). The service is resolved once: `getAll` and `setConfigs`, which both return these resources, get `SiteImages` injected and hand it to `ConfigCategoryResource` and on to `ConfigResource` through their constructors; no resource resolves a service. | Editors know which keys get the upload button without a second list in TypeScript. | — | — | — | Q-146-02 A, Q-146-06 A. |
+| FR-146-11 | Replace and clear: `SettingsController::setConfigs` reads the old values of the site image keys in the request (one query on the `key` index) before the update. After the update it calls `SiteImages::release()`, which deletes `site/<name>` of every old valid marker that no site image key holds any more. | Replacing or clearing a saved setting leaves no file behind. | Only valid markers are deleted (FR-146-03). | Delete fails (`delete()` returns `false` on the `images` disk, `s3` throws): logged as a warning, the save still succeeds; Ghostbuster removes the file later. | `Log::warning` with the path. | Q-146-04 A. |
 | FR-146-12 | Ghostbuster: `Ghostbuster::isInUse()` gets a `site/` branch: `Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', 'site:' . <name>)->exists()`. A file under `site/` that no site image key holds is an orphan, like any other. | Saved site images are never deleted; uploads that were never saved are. | — | — | Existing Ghostbuster output. | Q-146-01 A; Feature 141. |
 | FR-146-13 | Strings: new keys `settings.site_image.upload` "Upload image", `settings.site_image.preview` "Preview of the image", `settings.site_image.upload_failed` "The image could not be uploaded. Use PNG, JPEG or WebP up to 10 MB." in all 26 locales, with the English text. Existing `all_settings` texts stay. | `LangTest` green. | — | — | — | Maintainer checklist (lang). |
 
@@ -64,7 +64,7 @@ Each requirement names the question it rests on; the contributor chose option A 
 
 | ID | Requirement | Driver | Measurement | Dependencies | Source |
 |----|-------------|--------|-------------|--------------|--------|
-| NFR-146-01 | Only settings editors upload. The type is checked on the content, the extension comes from the detected type, the name is random. The web server serves `uploads/` as static files by extension, so an upload is always served with an image type (`image/png`, `image/jpeg`, `image/webp`), which browsers never run. No SVG (Q-146-03 A). | Security | Upload tests: SVG, a text file renamed `.png` and a non-admin are rejected (S-146-02 … 04). | `docker/nginx.conf`, `docker/Caddyfile` | Q-146-03 A. |
+| NFR-146-01 | Only settings editors upload. The type is checked on the content, the extension comes from the detected type, the name is random. The web server serves `uploads/` as static files by extension, so an upload is always served with an image type (`image/png`, `image/jpeg`, `image/webp`), which browsers never run. On S3, `store()` sets `ContentType` from the detected type when it writes the object. No SVG (Q-146-03 A). | Security | Upload tests: SVG, a text file renamed `.png` and a non-admin are rejected (S-146-02 … 04); the stored file's MIME type is the detected one (S-146-01). | `docker/nginx.conf`, `docker/Caddyfile` | Q-146-03 A. |
 | NFR-146-02 | No path outside `site/` is ever read or deleted through a marker. | Security | Unit tests with `site:../x`, `site:a/b.png`, wrong extensions (S-146-07). | — | FR-146-03. |
 | NFR-146-03 | Ghostbuster costs one indexed lookup per file under `site/` (`configs.key` is unique). | Performance | S-146-12. | Feature 141 | Maintainer checklist (per-item indexed lookups). |
 | NFR-146-04 | No new dependency: `UFileUpload` from Nuxt UI 4 (already installed), FormData through axios as `track-service.ts`. | AGENTS.md | `package.json`, `composer.json` unchanged. | — | AGENTS.md. |
@@ -77,20 +77,22 @@ UI-146-01 – Settings › All settings, Mod Welcome (one site image key):
 
 ```
 +----------------------------------------------------------------------+
-|  Site logo                    [ site:Xy3…Qa.webp        (x) ] [⇪] [▣] |
+|  URL of logo image in the header bar                                 |
 |  When set, replaces the website title text in the gallery header bar.|
+|                         [ site:Xy3…Qa.webp            ] (!) [⇪] [▣]  |
 +----------------------------------------------------------------------+
    [⇪] Upload image: file dialog, PNG, JPEG or WebP
    [▣] 32 px thumbnail of the current image (hidden while empty)
-   (x) existing reset; the field then needs Save, as any other field
+   (!) existing changed-field icon: shown after an upload or edit,
+       a click reverts to the saved value; Save writes the change
 ```
 
 UI-146-02 – Landing page editor, background in static mode:
 
 ```
 +----------------------------------------------------------------------+
-|  Landscape background   [ Static URL            v ]                  |
-|                         [ https://…/bg.jpg               ] [⇪ Upload] |
+|  Background (Landscape)   Source [ Static URL      v ]               |
+|  Image URL  [ https://…/bg.jpg                     ] [⇪ Upload image] |
 +----------------------------------------------------------------------+
    after upload: [ site:Q2…9k.jpg ] and the live preview shows the file
 ```
@@ -99,23 +101,27 @@ UI-146-03 – Watermark page, settings section:
 
 ```
 +--------------------------------------------------+
-| Watermark photo ID                               |
+| Watermark Image ID                               |
 | [ site:Lm…7c.png                  ] [⟳] [⇪]       |
-| Photo ID or an uploaded image.                   |
+| Photo ID of the image used as watermark. Open a  |
+| photo and copy the last 24 characters from the   |
+| URL.                                             |
 +--------------------------------------------------+
+   label, placeholder and hint stay as today (FR-146-13); the same
+   for the dark watermark input
 ```
 
 ## Branch & Scenario Matrix
 
 | Scenario ID | Description / Expected outcome |
 |-------------|--------------------------------|
-| S-146-01 | Admin uploads a PNG: 201, `value` matches the marker pattern, file stored at `site/<name>` on the active disk, `url` points to it, no config changed. |
+| S-146-01 | Admin uploads a PNG: 201, `value` matches the marker pattern, file stored at `site/<name>` on the active disk with MIME type `image/png`, `url` points to it, no config changed. |
 | S-146-02 | Upload of an SVG: 422, nothing stored. |
 | S-146-03 | Upload of a text file named `logo.png`: 422 (content check). |
 | S-146-04 | Upload by a non-admin user: 403; by a guest: 401. |
 | S-146-05 | Upload over 10 MB: 422. |
 | S-146-06 | `SiteImages::url()`: a photo ID and a URL come back unchanged; a valid marker gives the disk URL (local) or the S3 URL. |
-| S-146-07 | `SiteImages::url()` and `file()` with `site:../x.png`, `site:a/b.png`, `site:<24>.svg`: `''` and `null`, no disk access. `setConfigs` with such a value for `site_logo`: 422. |
+| S-146-07 | `SiteImages::url()` and `file()` with `site:../x.png`, `site:a/b.png`, `site:<24>.svg` and a valid marker followed by a newline: `''` and `null`, no disk access. `setConfigs` with such a value for `site_logo`: 422. |
 | S-146-08 | `site_logo`, `landing_logo`, `landing_header_logo`, a static landing background and `sm_card_image_url` holding a marker: `InitConfig`, `LandingPageResource` and `Meta` give the file's URL. |
 | S-146-09 | `watermark_photo_id` holding a marker: the Watermarker applies the uploaded file; with `watermark_photo_id_dark` also a marker, the light/dark choice picks between the two files. |
 | S-146-10 | `WatermarkerEnabledCheck` with a marker whose file exists: no error; file missing: error. |
@@ -123,8 +129,8 @@ UI-146-03 – Watermark page, settings section:
 | S-146-12 | Ghostbuster with `--dryrun=0`: a saved site image stays, an unsaved upload under `site/` is removed. |
 | S-146-13 | `GET Settings::getAll`: site image keys carry `is_site_image` true and `preview_url` for markers; other keys `false` and `null`. |
 | S-146-14 | `SiteImageField`: upload emits `filled` with the marker and shows the thumbnail; a failed upload shows an error toast and keeps the value. |
-| S-146-15 | `LandingBackgroundField` in static mode: upload sets `value` and `resolvedUrl`; other modes show no upload button. |
-| S-146-16 | `WatermarkPreview`: upload sets the input and the preview; a saved marker shows its `preview_url` on load. |
+| S-146-15 | `LandingBackgroundField` in static mode: upload sets `value` to the marker and `resolvedUrl` to the upload's URL, which the value watcher keeps; a saved marker on load leaves `resolvedUrl` `null`; a URL sets it as today; other modes show no upload button. |
+| S-146-16 | `WatermarkPreview`: upload sets the input and the preview; a saved marker shows its `preview_url` on load; the refresh button and Enter on a marker show its URL and call no `getPhoto()`; an unknown marker shows the load error. |
 | S-146-17 | `LangTest`: the new keys exist in every locale. |
 
 ## Test Strategy
@@ -143,7 +149,7 @@ Tests are written first and fail before the code they cover (plan, increments I1
 | ID | Description | Modules |
 |----|-------------|---------|
 | DO-146-01 | `App\Enum\SiteImageKey: string` with one case per key: `WATERMARK`, `WATERMARK_DARK`, `SITE_LOGO`, `LANDING_LOGO`, `LANDING_HEADER_LOGO`, `LANDING_BACKGROUND_LANDSCAPE`, `LANDING_BACKGROUND_PORTRAIT`, `SM_CARD_IMAGE` (values are the config keys), and `values(): string[]`. | backend |
-| DO-146-02 | `App\Services\SiteImages`: `store(UploadedFile): string` (marker), `url(string): string`, `file(string): ?FlysystemFile`, `release(array<string,string> $old_values): void`. `UrlGenerator` is constructor-injected; the disk is read once from `Features::active('use-s3')`. | backend |
+| DO-146-02 | `App\Services\SiteImages`: `store(UploadedFile): string` (marker), `url(string): string`, `file(string): ?FlysystemFile`, `release(array<string,string> $old_values): void`. `UrlGenerator` is constructor-injected; the disk is read once from `Features::active('use-s3')`. Resolved once per request by the controller actions and the readers that use it (FR-146-05, FR-146-10). | backend |
 | DO-146-03 | Marker `site:<name>`, pattern of FR-146-03, ≤ 34 characters (the `configs.value` column holds 200). | configs |
 | DO-146-04 | `App\Http\Resources\Models\SiteImageResource { value: string, url: string }`, transformed to TypeScript. | backend, TS types |
 | DO-146-05 | `ConfigResource` fields `is_site_image: bool`, `preview_url: ?string` (FR-146-10). | backend, TS types |
@@ -152,7 +158,7 @@ Tests are written first and fail before the code they cover (plan, increments I1
 ### API Routes / Services
 | ID | Transport | Description | Notes |
 |----|-----------|-------------|-------|
-| API-146-01 | REST `POST /api/v2/Settings::uploadSiteImage` | Stores one image, returns `SiteImageResource`. | `App\Http\Requests\Settings\UploadSiteImageRequest`, `App\Http\Controllers\Admin\SiteImageController::upload`. |
+| API-146-01 | REST `POST /api/v2/Settings::uploadSiteImage` | Stores one image, returns `SiteImageResource`. | `App\Http\Requests\Settings\UploadSiteImageRequest`, `App\Http\Controllers\Admin\SiteImageController::upload`; `->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])`. |
 | API-146-02 | REST `POST /api/v2/Settings::setConfigs` | Unchanged contract; releases replaced files (FR-146-11). | — |
 | API-146-03 | REST `GET /api/v2/Settings` (getAll) | Two new fields per config (FR-146-10). | — |
 
@@ -187,7 +193,7 @@ domain_objects:
     methods: [store, url, file, release]
   - id: DO-146-03
     name: site image marker
-    pattern: "^site:[A-Za-z0-9_-]{24}\\.(png|jpg|webp)$"
+    pattern: "/\\Asite:[A-Za-z0-9_-]{24}\\.(png|jpg|webp)\\z/"
     path: "site/<name>"
 routes:
   - id: API-146-01
