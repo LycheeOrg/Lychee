@@ -16,7 +16,7 @@ Affected modules: configs (migration, `App\Enum\ColorScheme`), `vueapp.blade.php
 ## Decision
 
 1. The admin default is one config `color_scheme` (`light|dark|system`, enum `App\Enum\ColorScheme`) that replaces `dark_mode_enabled`. A plain `Migration` carries the value over (`1` → `dark`, `0` → `light`) and maps it back in `down()` (`dark`, `system` → `1`); `BaseConfigMigration` cannot carry a value (its `up()` and `down()` are final), and `2026_05_30_000001_add_timeline_albums_root_enabled.php` is the precedent. The browser choice keeps its key and gains `system`.
-2. A static inline script, the first child of `<body>`, sets `dark` on `<body>` from the browser choice or else the admin default (read from `data-color-scheme` on `<body>`), with `matchMedia` for `system`. It contains no Blade, so its hash is stable, and its SHA-256 joins the existing `script-src` hash list. The server still renders `dark` for the admin default `dark`, so the page is right without JavaScript too.
+2. A static inline script in `<head>`, before every stylesheet, sets `dark` on `<body>` as soon as the parser inserts it (a `MutationObserver`; a script placed after a stylesheet waits for it, and Chromium can paint the server class meanwhile) from the browser choice or else the admin default (read from `data-color-scheme` on `<body>`), with `matchMedia` for `system`. It contains no Blade, so its hash is stable, and its SHA-256 joins the existing `script-src` hash list. The server still renders `dark` for the admin default `dark`, so the page is right without JavaScript too.
 3. The class stays on `<body>`, where Lychee and its readers expect it; nothing writes `dark` on `<html>` (Nuxt UI `colorMode: false`).
 
 ## Consequences

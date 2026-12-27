@@ -53,4 +53,17 @@ class ColorSchemePageTest extends BaseApiWithDataTest
 		$response->assertSee('<body class="' . $class . '" data-color-scheme="' . $scheme . '">', false);
 		$response->assertSee('localStorage.getItem("lychee-dark-mode-override")', false);
 	}
+
+	/**
+	 * NFR-145-01: a script after a stylesheet waits for it, and the browser can
+	 * paint the server class in between; the script must come first.
+	 */
+	public function testScriptPrecedesEveryStylesheet(): void
+	{
+		$content = $this->get('/gallery')->getContent();
+
+		$script = strpos($content, 'lychee-dark-mode-override');
+		$this->assertNotFalse($script);
+		$this->assertLessThan(strpos($content, 'rel="stylesheet"'), $script);
+	}
 }

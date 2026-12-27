@@ -40,7 +40,7 @@ Each requirement names the question it settles (all resolved as option A).
 |----|-------------|--------------|-----------------|--------------|--------------------|--------|
 | FR-145-01 | Admin default: config `color_scheme` (`cat` `config`, order 0, `type_range` `light\|dark\|system`, enum `App\Enum\ColorScheme` with `LIGHT`, `DARK`, `SYSTEM`) replaces `dark_mode_enabled`. A migration inserts it with `dark` where `dark_mode_enabled` is `1` and `light` where it is `0`, then deletes `dark_mode_enabled`; `down()` restores `1` for `dark` and `system`, `0` for `light`. | Existing installs keep their scheme; fresh installs get `dark` (the old default). | Values outside the range are rejected by the existing `setConfigs` validation of `type_range`. | — | — | Q-145-01 A; ADR-145-01; maintainer checklist (enums, `*_enabled` only for booleans). |
 | FR-145-02 | Browser choice: `light`, `dark` or `system` in `localStorage` under the existing key `lychee-dark-mode-override`; it wins over the admin default; no entry means the admin default. | Existing `dark`/`light` entries keep working. | Only Lychee writes the key; any other value counts as light, as today (`readStoredPreference`). | `localStorage` unavailable (private mode): the choice applies to the open page only. | — | Q-145-01 A; `useDarkMode.ts` (#4656). |
-| FR-145-03 | First paint: the server renders `<body class="antialiased[ dark]" data-color-scheme="<admin default>">` (`dark` only for the admin default `dark`). A static inline `<script>` is the first child of `<body>` and sets `dark` on `<body>` from the browser choice or else the admin default, using `matchMedia("(prefers-color-scheme: dark)")` for `system`. Its SHA-256 joins the list `secure-headers.csp.script-src.hashes.sha256` uses without PayPal (NFR-145-02). The tag has no attributes (`SecureHeadersConfigTest` finds the scripts by the literal `<script>`). | No flash in any combination of default, choice and device (NFR-145-01). | — | Script blocked (custom CSP): the server class still shows the admin's light or dark. | — | Q-145-02 A; ADR-145-01; discussion #3294. |
+| FR-145-03 | First paint: the server renders `<body class="antialiased[ dark]" data-color-scheme="<admin default>">` (`dark` only for the admin default `dark`). A static inline `<script>` in `<head>`, before every stylesheet, sets `dark` on `<body>` in the microtask after the parser inserts it (a script after a stylesheet waits for it, and Chromium can paint the server class meanwhile) from the browser choice or else the admin default, using `matchMedia("(prefers-color-scheme: dark)")` for `system`. Its SHA-256 joins the list `secure-headers.csp.script-src.hashes.sha256` uses without PayPal (NFR-145-02). The tag has no attributes (`SecureHeadersConfigTest` finds the scripts by the literal `<script>`). | No flash in any combination of default, choice and device (NFR-145-01). | — | Script blocked (custom CSP): the server class still shows the admin's light or dark. | — | Q-145-02 A; ADR-145-01; discussion #3294. |
 | FR-145-04 | Live switching: while the scheme is `system`, a device change (`matchMedia` `change`) flips `dark` on `<body>` without reload; Insights charts follow (`is_dark` is reactive). | — | `light`/`dark` ignore device changes. | — | — | Q-145-03 A. |
 | FR-145-05 | Single source: the Nuxt UI colour mode is turned off (`colorMode: false` in the `ui()` options of `vite.config.ts`), so nothing writes `dark` on `<html>`. | Light stays light on a dark device. | — | — | — | G3; Overview. |
 | FR-145-06 | Settings › General: the "Use dark mode" switch becomes a select "Colour scheme" (Light, Dark, System). Settings › All settings: `ConfigGroup.vue` renders `color_scheme` with the same `SelectOptionsField` (the generic branch for `|` types would show the raw values as buttons). Saving `color_scheme` in either place applies it at once and removes this browser's own choice, as the admin Spotlight action does today (replaces the `dark_mode_enabled` hack in `Settings.vue`). | Toast as for other General settings. | — | Save fails: previous scheme restored, error toast. | — | Q-145-04 A. |
@@ -192,13 +192,18 @@ Inline script proposed for FR-145-03 (static text, so its hash is stable; no Bla
 
 ```
 <script>
-(function () {
-	var scheme = document.body.dataset.colorScheme;
+new MutationObserver(function (records, observer) {
+	var body = document.body;
+	if (body === null) {
+		return;
+	}
+	observer.disconnect();
+	var scheme = body.dataset.colorScheme;
 	try {
 		scheme = localStorage.getItem("lychee-dark-mode-override") || scheme;
 	} catch (e) {}
-	document.body.classList.toggle("dark", scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
-})();
+	body.classList.toggle("dark", scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+}).observe(document.documentElement, { childList: true });
 </script>
 ```
 

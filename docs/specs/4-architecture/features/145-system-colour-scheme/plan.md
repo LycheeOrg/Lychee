@@ -22,7 +22,7 @@ This plan follows option A of every open question, as resolved on 2026-12-27.
 - Tests: Vitest (`resources/js/tests/**/*.test.ts`, jsdom, `matchMedia` stubbed), PHPUnit (`Feature_v3`, `Unit`).
 
 ## Assumptions & Risks
-- **Assumptions:** an inline script placed right after `<body>` runs before the first paint (it waits for the head stylesheets, and nothing in `<body>` is parsed before it). The `@nuxt/ui/vue-plugin` virtual module resolves under Vitest, since `vite.config.ts` carries both the plugin and the test config.
+- **Assumptions:** an inline script placed right after `<body>` runs before the first paint. Proven wrong by T-145-14: it waits for the head stylesheets, and Chromium painted the server class before it ran (up to 160 ms with the CPU throttled 4×). The script now sits in `<head>` before every stylesheet and sets the class once the parser inserts `<body>`. The `@nuxt/ui/vue-plugin` virtual module resolves under Vitest, since `vite.config.ts` carries both the plugin and the test config.
 - **Risks / Mitigations:**
   - Turning off Nuxt UI's colour mode changes what dark-device visitors see on instances set to light (they now get light, as configured) → stated in the PR; admins who liked it pick System.
   - The hash list drifts from the script → `SecureHeadersConfigTest` hashes every inline script of the view (S-145-18).
