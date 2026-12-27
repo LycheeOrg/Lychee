@@ -49,10 +49,10 @@ const selectMenuStub = {
 	template: '<button type="button" role="combobox" :data-value="modelValue?.value ?? modelValue" />',
 };
 const buttonStub = {
-	props: ["color", "variant", "disabled", "loading"],
+	props: ["color", "variant", "disabled", "loading", "icon"],
 	emits: ["click"],
 	template:
-		'<button type="button" :data-color="color" :data-loading="loading ? \'true\' : undefined" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+		'<button type="button" :data-color="color" :data-loading="loading ? \'true\' : undefined" :disabled="disabled" @click="$emit(\'click\', $event)"><i v-if="icon" aria-hidden="true" :data-icon="icon" /><slot /></button>',
 };
 const inputPasswordStub = {
 	inheritAttrs: false,

@@ -13,9 +13,10 @@ import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
 
 const buttonStub = {
-	props: ["color", "variant"],
+	props: ["color", "variant", "icon"],
 	emits: ["click"],
-	template: '<button type="button" :data-color="color" @click="$emit(\'click\', $event)"><slot /></button>',
+	template:
+		'<button type="button" :data-color="color" @click="$emit(\'click\', $event)"><i v-if="icon" aria-hidden="true" :data-icon="icon" /><slot /></button>',
 };
 const fieldGroupStub = { template: '<div data-part="buttons"><slot /></div>' };
 const selectMenuStub = {

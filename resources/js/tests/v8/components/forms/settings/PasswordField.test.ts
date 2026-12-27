@@ -18,9 +18,10 @@ const inputPasswordStub = {
 	template: '<input type="password" v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 };
 const buttonStub = {
-	props: ["disabled"],
+	props: ["disabled", "icon"],
 	emits: ["click"],
-	template: '<button type="button" data-part="clear" :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+	template:
+		'<button type="button" :disabled="disabled" @click="$emit(\'click\', $event)"><i v-if="icon" aria-hidden="true" :data-icon="icon" /><slot /></button>',
 };
 const badgeStub = { template: '<span data-part="badge"><slot /></span>' };
 const tooltipStub = { template: "<span><slot /></span>" };
@@ -69,7 +70,7 @@ async function type(text: string) {
 	await wrapper!.find("input").setValue(text);
 }
 
-/** The reset action: a native button named by the reset tooltip text. */
+/** The reset action: a button named by the reset tooltip text. */
 function resetButton(): HTMLButtonElement | undefined {
 	return [...wrapper!.element.querySelectorAll("button")].find(
 		(b) => (b.getAttribute("aria-label") ?? b.textContent?.trim()) === "settings.all.reset_tooltip",
@@ -77,7 +78,7 @@ function resetButton(): HTMLButtonElement | undefined {
 }
 
 const badge = () => wrapper!.find("[data-part='badge']").text();
-const clear = () => wrapper!.find("[data-part='clear']");
+const clear = () => wrapper!.findAll("button").find((b) => b.text() === "settings.password_field.clear")!;
 
 /** Feature 139, FR-139-12, S-139-20, S-139-22. */
 describe("PasswordField", () => {
@@ -160,7 +161,7 @@ describe("PasswordField", () => {
 		expect(resetButton()).toBeUndefined();
 	});
 
-	it("renders the reset action as a native button that takes keyboard focus", async () => {
+	it("renders the reset action as a button that takes keyboard focus", async () => {
 		mountField();
 		await type("secret");
 		const button = resetButton()!;

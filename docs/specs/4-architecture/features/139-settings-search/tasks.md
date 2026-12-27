@@ -59,8 +59,8 @@ _Last updated: 2026-12-26_
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts` (red)
 
-- [x] T-139-15 – Reset action and narrow layout in `PasswordField`, `ResetField` as a native button, `PasswordField` in Old settings style (FR-139-12, S-139-20, S-139-22).  
-  _Intent:_ `ResetField` shown while `val !== ""` or `is_cleared`, between the badge and the input; label and control row `w-full sm:w-1/2` instead of `w-1/2`; reset sets `val = ""`, `is_cleared = false` and emits `reset`; `ResetField` wraps its icon in `<button type="button">` with the tooltip text as accessible name, icon and click unchanged; in `ConfigGroup.vue` the Old settings style branch skips `password` configs (`is_old_style && config.type !== 'password'`), so they reach the existing `PasswordField` branch.  
+- [x] T-139-15 – Reset action and narrow layout in `PasswordField`, `ResetField` as a Nuxt UI button, `PasswordField` in Old settings style (FR-139-12, S-139-20, S-139-22).  
+  _Intent:_ `ResetField` shown while `val !== ""` or `is_cleared`, between the badge and the input; label and control row `w-full sm:w-1/2` instead of `w-1/2`; reset sets `val = ""`, `is_cleared = false` and emits `reset`; `ResetField` renders its icon as a `UButton` (link variant) with the tooltip text as accessible name, icon and click unchanged; in `ConfigGroup.vue` the Old settings style branch skips `password` configs (`is_old_style && config.type !== 'password'`), so they reach the existing `PasswordField` branch.  
   _Verification commands:_  
   - `vp test resources/js/tests/v8/components/forms/settings/PasswordField.test.ts resources/js/tests/v8/components/settings/ConfigGroup.test.ts`  
   - `vp check --fix <changed files>`  
