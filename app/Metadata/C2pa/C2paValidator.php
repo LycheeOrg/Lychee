@@ -34,8 +34,8 @@ class C2paValidator
 	/** A larger report is not kept; the state is (D7). */
 	public const MAX_REPORT_BYTES = 1024 * 1024;
 
-	private const UNTRUSTED = 'signingCredential.untrusted';
-	private const MAX_LOGGED_ERROR = 500;
+	private const string UNTRUSTED = 'signingCredential.untrusted';
+	private const int MAX_LOGGED_ERROR = 500;
 
 	public function __construct(
 		private readonly C2patool $tool,

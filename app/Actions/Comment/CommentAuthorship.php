@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  */
 final class CommentAuthorship
 {
-	public const CHANGE_MINUTES = 10;
+	public const int CHANGE_MINUTES = 10;
 
 	public static function isAuthor(?User $user, AlbumComment $comment): bool
 	{

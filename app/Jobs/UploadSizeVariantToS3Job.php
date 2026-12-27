@@ -32,7 +32,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	use SerializesModels;
 
 	/** Seconds before an upload put back by a busy photo is tried again */
-	private const RETRY_DELAY_SECONDS = 60;
+	private const int RETRY_DELAY_SECONDS = 60;
 
 	protected JobHistory $history;
 

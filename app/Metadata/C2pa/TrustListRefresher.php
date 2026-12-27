@@ -32,8 +32,8 @@ use function Safe\unlink;
  */
 class TrustListRefresher
 {
-	private const CERTIFICATE = '/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s';
-	private const MARKER = '-----';
+	private const string CERTIFICATE = '/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/s';
+	private const string MARKER = '-----';
 
 	public function __construct(
 		private readonly TrustStore $trust_store,

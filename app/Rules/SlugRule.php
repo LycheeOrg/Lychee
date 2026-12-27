@@ -17,7 +17,7 @@ final class SlugRule implements ValidationRule
 {
 	use ValidateTrait;
 
-	private const SLUG_REGEX = '/^[a-z][a-z0-9_-]{1,249}$/';
+	private const string SLUG_REGEX = '/^[a-z][a-z0-9_-]{1,249}$/';
 
 	private string $failure_message = '';
 

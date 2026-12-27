@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CommentReferences
 {
-	private const TABLE = 'album_comments';
+	private const string TABLE = 'album_comments';
 
 	/**
 	 * The photos left the album: its comments about them keep their text and

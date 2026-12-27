@@ -33,8 +33,8 @@ class TemporaryLinkSigner
 {
 	use DerivesAppKey;
 
-	private const CODE_DIGITS = 12;
-	private const GRACE_STEPS_BACK = 1;
+	private const int CODE_DIGITS = 12;
+	private const int GRACE_STEPS_BACK = 1;
 
 	/**
 	 * Whether a temporary link applies to this viewer, so the code is required.

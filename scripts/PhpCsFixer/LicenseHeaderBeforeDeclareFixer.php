@@ -27,7 +27,7 @@ use PhpCsFixer\Tokenizer\Tokens;
  */
 final class LicenseHeaderBeforeDeclareFixer implements FixerInterface
 {
-	public const NAME = 'Lychee/license_header_before_declare';
+	public const string NAME = 'Lychee/license_header_before_declare';
 	private const string LICENSE_MARKER = 'SPDX-License-Identifier';
 	private const string BLANK_LINE = "\n\n";
 

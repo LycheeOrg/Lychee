@@ -39,12 +39,12 @@ final class MagicLinkSigner
 {
 	use DerivesAppKey;
 
-	public const NEEDS_V8 = 'v8';
-	public const NEEDS_PRO = 'pro';
-	public const NEEDS_MAIL = 'mail';
+	public const string NEEDS_V8 = 'v8';
+	public const string NEEDS_PRO = 'pro';
+	public const string NEEDS_MAIL = 'mail';
 
 	/** Keeps these MACs apart from any other HMAC keyed by `app.key` (NFR-130-03). */
-	private const DOMAIN = 'lychee-magic-link-v1';
+	private const string DOMAIN = 'lychee-magic-link-v1';
 
 	public function __construct(
 		private readonly ConfigManager $configs,
