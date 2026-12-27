@@ -4,99 +4,78 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
-import { ref } from "vue";
 import SettingsService from "@/services/settings-service";
+import { COLOR_SCHEME_STORAGE_KEY, useColorSchemeStore } from "@/stores/ColorSchemeState";
 
-// Browser-local override of the admin's global `dark_mode_enabled` setting (which
-// only controls the class the server bakes into the initial page load, see
-// vueapp.blade.php). Deliberately not synced to the backend - this is a per-browser
-// preference, not an account setting.
-const STORAGE_KEY = "lychee-dark-mode-override";
-
-function readStoredPreference(): boolean | null {
+function forgetBrowserScheme(): void {
 	try {
-		const value = localStorage.getItem(STORAGE_KEY);
-		return value === null ? null : value === "dark";
+		localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
 	} catch {
-		return null;
+		// localStorage unavailable (private browsing, etc.) - nothing was stored.
 	}
 }
 
-const isDark = ref(document.body.classList.contains("dark"));
-
-function apply(dark: boolean) {
-	document.body.classList.toggle("dark", dark);
-	isDark.value = dark;
-}
-
-// Serializes toggleGlobal() calls so a setConfigs request is never sent before the
+// Serializes setGlobal() calls so a setConfigs request is never sent before the
 // previous one has settled - the endpoint applies each update independently, so
-// concurrent requests could be processed out of order and leave `dark_mode_enabled`
-// mismatched with the final `isDark` state.
-let globalTogglePending: Promise<void> = Promise.resolve();
+// concurrent requests could be processed out of order and leave `color_scheme`
+// mismatched with the scheme shown.
+let globalSetPending: Promise<void> = Promise.resolve();
 
 /**
- * Applied once at bootstrap (before mount) so a stored browser-local preference wins
- * over the server-rendered default. No-op when the user has never overridden it.
+ * Writes of the colour scheme (Feature 145, DO-145-03); the store holds it.
  */
-export function applyStoredDarkModePreference(): void {
-	const stored = readStoredPreference();
-	if (stored !== null) {
-		apply(stored);
-	}
-}
-
 export function useDarkMode() {
-	function toggle() {
-		const next = !isDark.value;
-		apply(next);
+	const store = useColorSchemeStore();
+
+	/** This browser's choice; not synced to the backend. */
+	function set(scheme: App.Enum.ColorScheme): void {
+		store.browser_scheme = scheme;
 		try {
-			localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
+			localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, scheme);
 		} catch {
-			// localStorage unavailable (private browsing, etc.) - the toggle still applies for this page load.
+			// localStorage unavailable (private browsing, etc.) - the choice still applies for this page load.
 		}
 	}
 
-	/**
-	 * Admin variant: persists the choice as the instance-wide `dark_mode_enabled` config
-	 * (the same one General.vue's settings toggle writes) instead of a browser-local
-	 * override, and clears any previous local override so this browser stops shadowing
-	 * the default it just set.
-	 */
-	function toggleGlobal(): Promise<void> {
-		const previous = isDark.value;
-		const next = !previous;
-		apply(next);
+	/** Applies an admin default that was saved, and drops this browser's choice so it stops shadowing it. */
+	function applyGlobal(scheme: App.Enum.ColorScheme): void {
+		store.default_scheme = scheme;
+		store.browser_scheme = null;
+		forgetBrowserScheme();
+	}
 
-		// Chain onto the in-flight request (if any) instead of firing immediately, so
-		// setConfigs calls always reach the server in the order they were made.
-		// `globalTogglePending` is always a non-rejecting promise (see below), so no
-		// rejection branch is needed here.
-		const run = globalTogglePending
-			.then(() => SettingsService.setConfigs({ configs: [{ key: "dark_mode_enabled", value: next ? "1" : "0" }] }))
+	/**
+	 * Admin variant: saves the instance-wide `color_scheme` and applies it at once;
+	 * a failed save restores the previous scheme and rethrows.
+	 */
+	function setGlobal(scheme: App.Enum.ColorScheme): Promise<void> {
+		const previous = { default_scheme: store.default_scheme, browser_scheme: store.browser_scheme };
+		store.default_scheme = scheme;
+		store.browser_scheme = null;
+		// A later queued call may have applied another scheme meanwhile.
+		const isCurrent = () => store.default_scheme === scheme && store.browser_scheme === null;
+
+		// `globalSetPending` never rejects (see below), so no rejection branch is needed here.
+		const run = globalSetPending
+			.then(() => SettingsService.setConfigs({ configs: [{ key: "color_scheme", value: scheme }] }))
 			.then(
 				() => {
-					// Only clear the override if `next` is still the current state - a later
-					// queued toggle may have already applied a different value.
-					if (isDark.value === next) {
-						try {
-							localStorage.removeItem(STORAGE_KEY);
-						} catch {
-							// localStorage unavailable (private browsing, etc.) - the class change still applies.
-						}
+					if (isCurrent()) {
+						forgetBrowserScheme();
 					}
 				},
 				(error: unknown) => {
-					if (isDark.value === next) {
-						apply(previous);
+					if (isCurrent()) {
+						store.default_scheme = previous.default_scheme;
+						store.browser_scheme = previous.browser_scheme;
 					}
 					throw error;
 				},
 			);
 
-		globalTogglePending = run.catch(() => undefined);
+		globalSetPending = run.catch(() => undefined);
 		return run;
 	}
 
-	return { isDark, toggle, toggleGlobal };
+	return { set, setGlobal, applyGlobal };
 }

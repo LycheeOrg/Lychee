@@ -41,6 +41,7 @@
 </template>
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { storeToRefs } from "pinia";
 import { useRoute, useRouter } from "vue-router";
 import { trans } from "laravel-vue-i18n";
 import type { CommandPaletteGroup, CommandPaletteItem } from "@nuxt/ui";
@@ -62,6 +63,7 @@ import { useGalleryModals } from "@/composables/modalsTriggers/galleryModals";
 import { useLeftMenu } from "@/v8/composables/contextMenus/leftMenu";
 import { useAdminTiles } from "@/v8/composables/useAdminTiles";
 import { useDarkMode } from "@/v8/composables/useDarkMode";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 import { useLanguageSwitcher } from "@/v8/composables/useLanguageSwitcher";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useLogout } from "@/v8/composables/useLogout";
@@ -88,7 +90,8 @@ const favouritesStore = useFavouriteStore();
 const albumListStore = useAlbumListStore();
 const { items: menuItems, profileItems, rights } = useLeftMenu(lycheeStore, leftMenuState, globalRightsStore, userStore, favouritesStore, route);
 const adminTiles = useAdminTiles(lycheeStore, globalRightsStore);
-const { isDark, toggle: toggleDarkMode, toggleGlobal: toggleDarkModeGlobal } = useDarkMode();
+const { scheme: colorScheme } = storeToRefs(useColorSchemeStore());
+const { set: setScheme, setGlobal: setSchemeGlobal } = useDarkMode();
 
 const albumStore = useAlbumStore();
 const albumsStore = useAlbumsStore();
@@ -148,10 +151,11 @@ const { logout } = useLogout();
 const systemActionItems = useSpotlightSystemActions(
 	adminTiles,
 	router,
-	isDark,
+	colorScheme,
 	rights,
-	toggleDarkMode,
-	toggleDarkModeGlobal,
+	setScheme,
+	setSchemeGlobal,
+	toast,
 	isLoggedIn,
 	logout,
 	close,

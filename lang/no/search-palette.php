@@ -14,5 +14,6 @@ return [
     'empty' => 'Ingen resultater funnet.',
     'dark_mode' => 'Bytt til mørk modus',
     'light_mode' => 'Bytt til lys modus',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Språk',
 ];

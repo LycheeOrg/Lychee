@@ -14,5 +14,6 @@ return [
     'empty' => 'لم يتم العثور على نتائج.',
     'dark_mode' => 'التبديل إلى الوضع الداكن',
     'light_mode' => 'التبديل إلى الوضع الفاتح',
+    'system_mode' => 'Follow the system theme',
     'language' => 'اللغة',
 ];

@@ -36,20 +36,20 @@ _Last updated: 2026-12-27_
 
 ### I3 – Store, composable, Nuxt UI off
 
-- [ ] T-145-06 – Store and composable tests, red (FR-145-02, FR-145-04, FR-145-05, S-145-01 … S-145-10, S-145-13).  
+- [x] T-145-06 – Store and composable tests, red (FR-145-02, FR-145-04, FR-145-05, S-145-01 … S-145-10, S-145-13).  
   _Intent:_ `resources/js/tests/stores/ColorSchemeState.test.ts` (scheme from `data-color-scheme`, browser choice wins, `system` with a stubbed `matchMedia` and a `change` event, `light`/`dark` ignore the device, `<body>` class follows `is_dark`); `resources/js/tests/v8/composables/useDarkMode.test.ts` (`set`, throwing `localStorage`, `setGlobal` sends `color_scheme` and clears the choice, failure restores, two calls in order; `SettingsService` mocked); `resources/js/tests/v8/nuxtUiColorMode.test.ts` (installing `@nuxt/ui/vue-plugin` writes no `vueuse-color-scheme` and leaves `<html>` without `dark`).  
   _Verification commands:_ `vp test resources/js/tests/stores/ColorSchemeState.test.ts resources/js/tests/v8/composables/useDarkMode.test.ts resources/js/tests/v8/nuxtUiColorMode.test.ts` (fail).  
   _Notes:_ if the virtual plugin module does not resolve under Vitest, drop `nuxtUiColorMode.test.ts` and keep S-145-13 in T-145-14.
 
-- [ ] T-145-07 – Store and composable (FR-145-02, FR-145-04, DO-145-03).  
+- [x] T-145-07 – Store and composable (FR-145-02, FR-145-04, DO-145-03).  
   _Intent:_ `resources/js/stores/ColorSchemeState.ts` (`default_scheme`, `browser_scheme`, `scheme`, `is_system_dark` via `usePreferredDark()`, `is_dark`, one `watch` on `<body>`); `useDarkMode.ts` keeps `set()` and `setGlobal()` (today's serialisation and rollback, key `color_scheme`), `applyStoredDarkModePreference`, `toggle`, `toggleGlobal` removed; `app-v8.ts` creates the store before mount.  
   _Verification commands:_ `vp test resources/js/tests/stores/ColorSchemeState.test.ts resources/js/tests/v8/composables/useDarkMode.test.ts`, `vp check --fix`, `vp run typecheck`.
 
-- [ ] T-145-08 – Nuxt UI colour mode off (FR-145-05, S-145-13).  
+- [x] T-145-08 – Nuxt UI colour mode off (FR-145-05, S-145-13).  
   _Intent:_ `colorMode: false` in the `ui()` options of `vite.config.ts`, with a one-line comment (Lychee sets the class itself).  
   _Verification commands:_ `vp test resources/js/tests/v8/nuxtUiColorMode.test.ts`, `vp build`.
 
-- [ ] T-145-09 – Readers (FR-145-08).  
+- [x] T-145-09 – Readers (FR-145-08).  
   _Intent:_ `useInsightsTheme` reads `is_dark` from the store; `ColorField`'s neutral default reads `is_dark` instead of `document.body.classList`.  
   _Verification commands:_ `vp test resources/js/tests/v8` (Insights and settings tests still green), `vp run typecheck`.
 
@@ -63,7 +63,7 @@ _Last updated: 2026-12-27_
   _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through `setGlobal()` with the usual toast and `refresh`; `ConfigGroup.vue`: a `SelectOptionsField` branch for `color_scheme` before the generic `|` branch; `Settings.vue`: the hack sets the store's `default_scheme` and clears this browser's choice when `color_scheme` was saved.  
   _Verification commands:_ `vp test resources/js/tests/v8/components/settings/General.colorScheme.test.ts`, `vp check --fix`, `vp run typecheck`.
 
-- [ ] T-145-12 – Spotlight (FR-145-07).  
+- [x] T-145-12 – Spotlight (FR-145-07).  
   _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and catches a failing `setGlobal` with an error toast.  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts`, `vp run typecheck`.
 

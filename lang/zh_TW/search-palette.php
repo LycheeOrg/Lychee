@@ -14,5 +14,6 @@ return [
     'empty' => '找不到結果。',
     'dark_mode' => '切換至深色模式',
     'light_mode' => '切換至淺色模式',
+    'system_mode' => 'Follow the system theme',
     'language' => '語言',
 ];

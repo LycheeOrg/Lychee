@@ -14,5 +14,6 @@ return [
     'empty' => 'Aucun résultat trouvé.',
     'dark_mode' => 'Passer en mode sombre',
     'light_mode' => 'Passer en mode clair',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Langue',
 ];
