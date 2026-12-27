@@ -1,6 +1,6 @@
 # Feature 145 Tasks – System Colour Scheme
 
-_Status: Ready – Q-145-01 … Q-145-06 resolved_  
+_Status: I1 … I4 done; T-145-14 (browser check) open_  
 _Last updated: 2026-12-27_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -64,7 +64,7 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `vp test resources/js/tests/v8/components/settings/General.colorScheme.test.ts`, `vp check --fix`, `vp run typecheck`.
 
 - [x] T-145-12 – Spotlight (FR-145-07).  
-  _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and catches a failing `setGlobal` with an error toast.  
+  _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and the toast; the composable catches a failing `setGlobal` with an error toast.  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts`, `vp run typecheck`.
 
 - [x] T-145-13 – UI strings (FR-145-09, DO-145-04, S-145-19).  
@@ -77,7 +77,7 @@ _Last updated: 2026-12-27_
   _Intent:_ Chromium with emulated light and dark: each admin default × browser choice, reload with cache off and CPU throttled (no flash), flip the emulated scheme while open (System follows, Light/Dark stay), `<html>` never gets `dark`, General select by keyboard, Spotlight at 390 px.  
   _Verification commands:_ manual or Playwright script; result noted in the plan.
 
-- [ ] T-145-15 – Docs and drift gate.  
+- [x] T-145-15 – Docs and drift gate.  
   _Intent:_ knowledge map (Security Headers: three hashes; new "Colour scheme (Feature 145)" entry), how-to `customize-v8-nuxt-ui.md` (dark-mode check and colour-mode paragraph), ADR-145-01 status to Accepted, roadmap row, drift gate table in the plan.  
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 

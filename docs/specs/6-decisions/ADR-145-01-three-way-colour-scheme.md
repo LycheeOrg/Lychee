@@ -1,6 +1,6 @@
 # ADR-145-01: One three-way `color_scheme` config, applied before the first paint by a hashed inline script
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Related features/specs:** Feature 145 (docs/specs/4-architecture/features/145-system-colour-scheme/spec.md)
 - **Related open questions:** Q-145-01, Q-145-02
