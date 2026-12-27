@@ -26,6 +26,7 @@ import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -35,7 +36,8 @@ const props = defineProps<{
 	config: App.Http.Resources.Models.ConfigResource;
 }>();
 
-const val = ref<number>(Number(props.config.value));
+const { startValue } = useSettingsStore();
+const val = ref<number>(Number(startValue(props.config)));
 
 const changed = computed(() => val.value !== Number(props.config.value));
 
@@ -56,6 +58,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = Number(newValue.value)),
+	(newValue, _oldValue) => (val.value = Number(startValue(newValue))),
 );
 </script>

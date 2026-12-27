@@ -113,4 +113,8 @@ return [
         'placeholder' => 'Новый пароль',
         'clear' => 'Очистить',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

@@ -113,4 +113,8 @@ return [
         'placeholder' => 'Nieuw wachtwoord',
         'clear' => 'Wissen',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

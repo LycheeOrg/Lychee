@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Yeni parola',
         'clear' => 'Temizle',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

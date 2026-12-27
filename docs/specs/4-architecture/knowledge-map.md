@@ -691,3 +691,12 @@ See `docs/specs/4-architecture/features/119-background-photo-delete/` and ADR-11
 - Tests switch the edition with `requireSe()` / `resetSe()` (an instance of `Verify::class`); since `VerifyInterface` is an alias of the scoped `Verify` (Feature 132, I14), the switch holds for every later lookup, also after a first request in the same test.
 
 See `docs/specs/4-architecture/features/126-auto-resize-originals/` and ADR-126-01.
+
+### Settings Search (Feature 139)
+
+- A search field on the v8 Settings page (`Settings.vue`, every tab) filters the loaded configs client-side with `v8/utils/settingsSearch.ts`: the query is split into words, a setting matches when every word occurs, case- and diacritic-insensitive, in its key, label, help text or category name. `isSettingShown()` is the one visibility rule shared with the tab views (`ConfigGroup.show()`).
+- With a query of at least one word the page shows `SettingsSearchResults.vue` in place of the sidebar and tab content, one `ConfigGroup` per category, rows mounted in chunks of 40 after each paint and hidden with `v-show`; no query in the URL. Matching expert settings show even with Expert Mode off, as locked rows (disabled `fieldset`, expert icon with `sr-only` text); the hover model for required settings is shared across groups.
+- One value per key: the Pinia store `stores/SettingsState.ts` holds the loaded configs and `modified`, every unsaved value, and the fields start from it (`startValue(config)`); `Settings.vue` resets it when entered and left. Every write of the page (Save, General's immediate saves, Set key, Register) runs through the store's `write`, one at a time, with the page busy and its content disabled until the reload has settled. `General.vue` hands its writes to the store and is unmounted while searching; Custom CSS & JS stays mounted with `v-show`.
+- `SliderField` and `ZipSliderField` show a select below `sm`; `PasswordField` has a reset through `ResetField` (a native button); `ConfirmSave` takes `isSearching` and drops its spacers.
+
+See `docs/specs/4-architecture/features/139-settings-search/`.

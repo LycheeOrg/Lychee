@@ -114,4 +114,8 @@ return [
         'placeholder' => '新しいパスワード',
         'clear' => 'クリア',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

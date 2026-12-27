@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Új jelszó',
         'clear' => 'Törlés',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

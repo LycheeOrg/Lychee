@@ -1,13 +1,21 @@
 <template>
 	<div class="flex flex-col gap-4 w-full">
 		<template v-for="config in props.configs" :key="`config-${config.key}`">
-			<div v-if="show(config)" class="relative flex gap-2" @mouseenter="onRowEnter(config)" @mouseleave="onRowLeave">
+			<div v-if="show(config)" v-show="isVisible(config)" class="relative flex gap-2" @mouseenter="onRowEnter(config)" @mouseleave="onRowLeave">
 				<div v-if="isHighlighted(config)" class="absolute inset-0 rounded-md bg-primary/20 animate-pulse pointer-events-none" />
-				<div class="flex gap-2 w-full" :class="{ 'opacity-50 pointer-events-none': !isConfigActive(config) }">
+				<!-- A disabled fieldset takes the controls of a locked row out of the keyboard too; other rows are no group. -->
+				<fieldset
+					class="flex gap-2 w-full min-w-0"
+					:class="{ 'opacity-50 pointer-events-none': !isConfigActive(config) || isLocked(config) }"
+					:disabled="isLocked(config)"
+					:role="isLocked(config) ? undefined : 'none'"
+				>
 					<div class="shrink h-8 w-4 flex items-center">
 						<UIcon v-if="config.is_expert" name="lucide:graduation-cap" class="text-primary-500" />
+						<span v-if="isLocked(config)" class="sr-only">{{ $t("settings.all.expert_settings") }}</span>
 					</div>
-					<template v-if="is_old_style">
+					<!-- Password configs keep PasswordField in Old settings style: masked, with Clear and reset (FR-139-12). -->
+					<template v-if="is_old_style && config.type !== 'password'">
 						<OldField :config="config" @filled="filled" @reset="reset" />
 					</template>
 					<div v-else class="w-full">
@@ -177,7 +185,7 @@
 							{{ config.key }} -- {{ config.value }} -- {{ config.documentation }} -- {{ config.type }}
 						</p>
 					</div>
-				</div>
+				</fieldset>
 			</div>
 		</template>
 	</div>
@@ -210,8 +218,8 @@ import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 import OldField from "@/v8/components/forms/settings/OldField.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
-import { ref } from "vue";
 import ColorField from "../forms/settings/ColorField.vue";
+import { isSettingShown } from "@/v8/utils/settingsSearch";
 
 const lycheeStore = useLycheeStateStore();
 const { is_old_style, is_expert_mode, is_debug_enabled } = storeToRefs(lycheeStore);
@@ -222,9 +230,14 @@ const props = defineProps<{
 	// (e.g. hide_nsfw_in_frame sits in Mod NSFW but requires mod_frame_enabled from Mod Frame).
 	allConfigs: App.Http.Resources.Models.ConfigResource[];
 	modified: App.Http.Resources.Editable.EditableConfigResource[];
+	// Rows outside this set stay mounted but hidden, so their fields keep what is typed (search results).
+	visibleKeys?: Set<string>;
+	// Lists expert settings while Expert Mode is off, locked (search results).
+	dimExperts?: boolean;
 }>();
 
-const hoveredRequiredKeys = ref<string[]>([]);
+// Bound by the search results to share one hover state across their groups; local otherwise.
+const hoveredRequiredKeys = defineModel<string[]>("hoveredRequiredKeys", { default: () => [] });
 
 function onRowEnter(config: App.Http.Resources.Models.ConfigResource) {
 	hoveredRequiredKeys.value = isConfigActive(config) ? [] : config.required_keys;
@@ -278,16 +291,15 @@ function isConfigActive(config: App.Http.Resources.Models.ConfigResource): boole
 	return config.required_keys.every((k) => currentValue(k) === "1");
 }
 
-function show(config: App.Http.Resources.Models.ConfigResource) {
-	// We do not show that yet, may be later...
-	if (config.key === "email") {
-		return false;
-	}
+function show(config: App.Http.Resources.Models.ConfigResource): boolean {
+	return isSettingShown(config, { isOldStyle: is_old_style.value, isExpertShown: is_expert_mode.value || props.dimExperts === true });
+}
 
-	if (is_old_style.value === false && config.key === "version") {
-		return false;
-	}
+function isVisible(config: App.Http.Resources.Models.ConfigResource): boolean {
+	return props.visibleKeys === undefined || props.visibleKeys.has(config.key);
+}
 
-	return config.is_expert === false || is_expert_mode.value;
+function isLocked(config: App.Http.Resources.Models.ConfigResource): boolean {
+	return props.dimExperts === true && config.is_expert && !is_expert_mode.value;
 }
 </script>

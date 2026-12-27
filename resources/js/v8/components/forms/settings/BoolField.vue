@@ -23,6 +23,7 @@
 import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -32,7 +33,8 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const val = ref<boolean>(props.config.value === "1");
+const { startValue } = useSettingsStore();
+const val = ref<boolean>(startValue(props.config) === "1");
 
 const changed = computed(() => val.value !== (props.config.value === "1"));
 
@@ -57,6 +59,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = newValue.value === "1"),
+	(newValue, _oldValue) => (val.value = startValue(newValue) === "1"),
 );
 </script>

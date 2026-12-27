@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Nuova password',
         'clear' => 'Cancella',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

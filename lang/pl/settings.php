@@ -113,4 +113,8 @@ return [
         'placeholder' => 'Nowe hasło',
         'clear' => 'Wyczyść',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Νέος κωδικός πρόσβασης',
         'clear' => 'Εκκαθάριση',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

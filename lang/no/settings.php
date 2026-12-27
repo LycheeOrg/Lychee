@@ -113,4 +113,8 @@ return [
         'placeholder' => 'Nytt passord',
         'clear' => 'Fjern',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

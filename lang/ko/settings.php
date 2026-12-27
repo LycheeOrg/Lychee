@@ -114,4 +114,8 @@ return [
         'placeholder' => '새 비밀번호',
         'clear' => '지우기',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

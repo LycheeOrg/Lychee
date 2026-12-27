@@ -3,18 +3,20 @@
 		v-if="!props.isSaveVisible"
 		:class="{
 			'flex overflow-hidden transition-all duration-200 ease-out mb-4': true,
-			'h-auto lg:h-11': !isCollapsed,
+			'h-12': !isCollapsed,
 			'h-0': isCollapsed,
 		}"
 	>
+		<!-- The results use the full width, so the toolbar drops the spacers that align it with the sidebar (FR-139-09). -->
 		<div
+			v-if="!props.isSearching"
 			:class="{
 				'shrink-0 transition-all duration-200 ease-out': true,
 				'w-0 ltr:lg:w-3xs rtl:lg:w-3xs': !props.areAllSettingsEnabled,
 				'w-0': props.areAllSettingsEnabled,
 			}"
 		></div>
-		<div class="flex flex-wrap lg:flex-nowrap w-full gap-4 justify-start">
+		<div class="flex w-full gap-4 justify-start">
 			<UTooltip :text="$t('settings.all.back_to_settings')">
 				<router-link
 					:to="{ name: 'settings', params: { tab: '' } }"
@@ -37,7 +39,7 @@
 					<template #label>{{ $t("settings.all.expert_settings") }}<UIcon name="lucide:graduation-cap" size="1.25em" /></template>
 				</USwitch>
 			</div>
-			<div class="flex items-center w-full justify-end">
+			<div class="flex items-center justify-end">
 				<UTooltip :text="$t('settings.all.old_setting_style')">
 					<div
 						:class="{
@@ -51,24 +53,28 @@
 				</UTooltip>
 			</div>
 			<div
+				v-if="!props.isSearching"
 				:class="{
-					'shrink-0 transition-all duration-200 ease-out': true,
+					'shrink-0 transition-all duration-200 ease-out hidden lg:block': true,
 					'w-0': !props.areAllSettingsEnabled,
 					'w-0 lg:w-3xs': props.areAllSettingsEnabled,
 				}"
 			></div>
 		</div>
 	</div>
-	<div v-else class="sticky z-50 w-full top-0 flex bg-white dark:bg-neutral-800 h-auto lg:h-12">
+	<!-- As high as the toolbar with its margin, so the content below stays in place when one replaces the other. -->
+	<div v-else class="sticky z-50 w-full top-0 flex bg-white dark:bg-neutral-800 min-h-12 mb-4">
 		<UAlert
 			color="warning"
-			class="w-full ltr:rounded-r-none rtl:rounded-l-none font-bold border-none"
+			class="w-full ltr:rounded-r-none rtl:rounded-l-none font-bold border-none py-1 items-center"
 			:description="$t('settings.all.change_detected')"
 		/>
 		<UButton
 			color="primary"
 			variant="solid"
-			class="bg-error-800 text-white font-bold px-8 hover:bg-error-700 rtl:rounded-r-none ltr:rounded-l-none"
+			class="bg-error-800 disabled:bg-error-800 disabled:opacity-100 text-white font-bold px-8 hover:bg-error-700 rtl:rounded-r-none ltr:rounded-l-none"
+			:loading="props.isSaving"
+			:disabled="props.isSaving"
 			@click="emits('save')"
 			>{{ $t("settings.all.save") }}</UButton
 		>
@@ -88,6 +94,10 @@ const props = defineProps<{
 	hasExperts: boolean;
 	isCollapsed: boolean;
 	areAllSettingsEnabled: boolean;
+	// A write of the Settings page and its reload are running (FR-139-18).
+	isSaving?: boolean;
+	// The search results are shown, at full width (FR-139-09).
+	isSearching?: boolean;
 }>();
 
 const { isLTR } = useLtRorRtL();

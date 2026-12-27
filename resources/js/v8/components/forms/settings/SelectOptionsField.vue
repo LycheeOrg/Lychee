@@ -37,6 +37,7 @@ import { trans } from "laravel-vue-i18n";
 import { SelectOption } from "@/config/constants";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -56,7 +57,8 @@ type Props = {
 
 const props = defineProps<Props>();
 
-const val = ref(props.mapper(props.config.value)) as Ref<SelectOption<T> | undefined>;
+const { startValue } = useSettingsStore();
+const val = ref(props.mapper(startValue(props.config))) as Ref<SelectOption<T> | undefined>;
 
 const changed = computed(() => val.value?.value !== props.mapper(props.config.value)?.value);
 
@@ -77,6 +79,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = props.mapper(newValue.value)),
+	(newValue, _oldValue) => (val.value = props.mapper(startValue(newValue))),
 );
 </script>

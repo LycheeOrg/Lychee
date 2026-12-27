@@ -1,7 +1,10 @@
 <template>
 	<div>
-		<div class="items-center justify-between gap-4 hidden sm:flex">
-			<div
+		<!-- Buttons from sm up; below sm, a select like SelectField's takes their place (FR-139-11). -->
+		<div class="flex flex-wrap items-center justify-between gap-4">
+			<label
+				:for="props.config.key"
+				class="flex-1"
 				:class="{
 					'text-primary': props.config.require_se,
 					'text-highlighted': !props.config.require_se,
@@ -10,7 +13,7 @@
 			/>
 			<div class="items-center flex gap-2">
 				<ResetField v-if="changed" @click="reset" />
-				<UFieldGroup>
+				<UFieldGroup class="hidden sm:flex">
 					<UButton
 						v-for="option in options"
 						:key="option"
@@ -25,6 +28,13 @@
 						{{ option }}
 					</UButton>
 				</UFieldGroup>
+				<USelectMenu
+					:id="props.config.key"
+					v-model="val"
+					class="w-48 shrink-0 border-none sm:hidden"
+					:items="options"
+					@update:model-value="update"
+				/>
 			</div>
 		</div>
 		<div
@@ -39,6 +49,7 @@
 import { computed, ref, watch } from "vue";
 import ResetField from "./ResetField.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const { tDoc, tDetails } = useTranslation();
 
@@ -48,7 +59,8 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const val = ref<string>(props.config.value);
+const { startValue } = useSettingsStore();
+const val = ref<string>(startValue(props.config));
 const options = ref(props.config.type.split("|"));
 
 const changed = computed(() => val.value !== props.config.value);
@@ -70,6 +82,6 @@ function reset() {
 // We watch props in case of updates.
 watch(
 	() => props.config,
-	(newValue, _oldValue) => (val.value = newValue.value),
+	(newValue, _oldValue) => (val.value = startValue(newValue)),
 );
 </script>

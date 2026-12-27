@@ -114,4 +114,8 @@ return [
 		'placeholder' => 'Kata sandi baru',
 		'clear' => 'Bersihkan',
 	],
+	'search' => [
+		'placeholder' => 'Search settings…',
+		'no_results' => 'No setting matches your search.',
+	],
 ];

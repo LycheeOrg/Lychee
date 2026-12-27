@@ -32,6 +32,7 @@ import { computed, ref, watch } from "vue";
 import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SETag from "@/v8/components/icons/SETag.vue";
 import { useTranslation } from "@/composables/useTranslation";
+import { useSettingsStore } from "@/stores/SettingsState";
 import { BlossomColorPicker, BlossomColorPickerValue, BlossomColorPickerColor } from "@dayflow/blossom-color-picker-vue";
 import { hexToHsl } from "@dayflow/blossom-color-picker";
 import { useLtRorRtL } from "@/utils/Helpers";
@@ -85,7 +86,7 @@ const props = defineProps<{
 
 const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
-function resolveHex(config: App.Http.Resources.Models.ConfigResource): string {
+function resolveHex(config: { key: string; value: string }): string {
 	return config.value !== "" ? config.value : getDefaultColor(config.key);
 }
 
@@ -104,7 +105,13 @@ function hexToBlossomValue(hex: string): BlossomColorPickerValue {
 function stringToBlossomColorPickerValue(config: App.Http.Resources.Models.ConfigResource): BlossomColorPickerValue | undefined {
 	return hexToBlossomValue(resolveHex(config));
 }
-const val = ref<BlossomColorPickerValue | undefined>(stringToBlossomColorPickerValue(props.config));
+const { startValue } = useSettingsStore();
+
+function startHex(config: App.Http.Resources.Models.ConfigResource): string {
+	return resolveHex({ key: config.key, value: startValue(config) });
+}
+
+const val = ref<BlossomColorPickerValue | undefined>(hexToBlossomValue(startHex(props.config)));
 
 // Accepts a leading `#` or bare digits, either case - normalizes to "#RRGGBB" uppercase (matching
 // BlossomColorPickerColor.hex's own format). Returns null while the candidate isn't a complete,
@@ -115,17 +122,12 @@ function normalizeHexCandidate(raw: string): string | null {
 	return HEX_PATTERN.test(withHash) ? withHash.toUpperCase() : null;
 }
 
-const hexInput = ref<string>(resolveHex(props.config).toUpperCase());
+const hexInput = ref<string>(startHex(props.config).toUpperCase());
 
-const changed = computed(() => {
-	const originalValue = stringToBlossomColorPickerValue(props.config);
-
-	return (
-		val.value?.hue !== originalValue?.hue ||
-		val.value?.saturation !== originalValue?.saturation ||
-		val.value?.lightness !== originalValue?.lightness
-	);
-});
+// By the hex, as the picker value holds no saturation; while a hex is unfinished, the last committed colour counts.
+const changed = computed(
+	() => (normalizeHexCandidate(hexInput.value) ?? startHex(props.config).toUpperCase()) !== resolveHex(props.config).toUpperCase(),
+);
 
 const emits = defineEmits<{
 	filled: [key: string, value: string];
@@ -159,9 +161,10 @@ function handleHexInput(value: string | number) {
 	emits("filled", props.config.key, normalized);
 }
 
+// Back to the last committed colour: the pending edit, if any, else the saved one.
 function revertHexInputIfInvalid() {
 	if (normalizeHexCandidate(hexInput.value) === null) {
-		hexInput.value = resolveHex(props.config).toUpperCase();
+		hexInput.value = startHex(props.config).toUpperCase();
 	}
 }
 
@@ -169,8 +172,8 @@ function revertHexInputIfInvalid() {
 watch(
 	() => props.config,
 	(newValue, _oldValue) => {
-		val.value = stringToBlossomColorPickerValue(newValue);
-		hexInput.value = resolveHex(newValue).toUpperCase();
+		val.value = hexToBlossomValue(startHex(newValue));
+		hexInput.value = startHex(newValue).toUpperCase();
 	},
 );
 </script>

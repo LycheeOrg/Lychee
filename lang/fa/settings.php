@@ -113,4 +113,8 @@ return [
         'placeholder' => 'رمز عبور جدید',
         'clear' => 'پاک کردن',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

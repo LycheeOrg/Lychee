@@ -6,9 +6,10 @@
 				:label="$t('settings.system.use_dark_mode')"
 				:config="dark_mode_enabled"
 				@filled="saveDarkMode"
+				@reset="reset"
 			/>
-			<ColorField v-if="primary_color" :config="primary_color" @filled="save" />
-			<SelectLang v-if="lang !== undefined" :label="$t('settings.system.language')" :config="lang" @filled="saveLang" />
+			<ColorField v-if="primary_color" :config="primary_color" @filled="save" @reset="reset" />
+			<SelectLang v-if="lang !== undefined" :label="$t('settings.system.language')" :config="lang" @filled="saveLang" @reset="reset" />
 			<div class="flex flex-wrap justify-between">
 				<label for="pp_dialog_nsfw_visible" class="text-highlighted">{{ $t("settings.system.nsfw_album_visibility") }}</label>
 				<USwitch id="pp_dialog_nsfw_visible" v-model="nsfwVisible" class="text-sm" @update:model-value="updateNSFW" />
@@ -20,6 +21,7 @@
 				:config="cache_enabled"
 				:details="$t('settings.system.cache_enabled_details')"
 				@filled="save"
+				@reset="reset"
 			/>
 		</div>
 	</Fieldset>
@@ -31,7 +33,7 @@
 		<p class="mb-2" v-html="$t('settings.lychee_se.call4action')" />
 		<div v-if="!is_se_enabled" class="mb-8 flex items-start gap-4">
 			<UFormField class="w-3/4" :label="$t('dialogs.register.license_key')">
-				<UInput id="licenseKey" v-model="licenseKey" class="w-full" @update:model-value="licenseKeyIsInvValid = false" />
+				<UInput id="licenseKey" v-model="licenseKey" class="w-full" @update:model-value="editLicenseKey" />
 				<template #hint>
 					<span v-if="licenseKey && licenseKeyIsInvValid" class="inline-block mt-4 font-bold text-error">{{
 						$t("dialogs.register.invalid_license")
@@ -74,7 +76,7 @@
 		</p>
 		<div class="flex gap-4">
 			<UFormField class="w-full grow" :label="$t('settings.dropbox.api_key')">
-				<InputPassword id="api_key" v-model="dropbox_key" />
+				<InputPassword id="api_key" v-model="dropbox_key" @update:model-value="(value) => edit('dropbox_key', value ?? '')" />
 			</UFormField>
 			<UButton variant="solid" color="neutral" class="w-full justify-center bg-primary-500/20 hover:bg-primary-500" @click="saveDropboxKey">{{
 				$t("settings.dropbox.set_key")
@@ -91,6 +93,7 @@
 				:options="photoSortingColumnsOptions"
 				:mapper="SelectBuilders.buildPhotoSorting"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="photoSortingOrder !== undefined"
@@ -99,6 +102,7 @@
 				:options="sortingOrdersOptions"
 				:mapper="SelectBuilders.buildSortingOrder"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="albumSortingColumn !== undefined"
@@ -107,6 +111,7 @@
 				:options="albumSortingColumnsOptions"
 				:mapper="SelectBuilders.buildAlbumSorting"
 				@filled="save"
+				@reset="reset"
 			/>
 			<div class="mb-4" />
 			<SelectOptionsField
@@ -116,6 +121,7 @@
 				:options="sortingOrdersOptions"
 				:mapper="SelectBuilders.buildSortingOrder"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="aspectRatio !== undefined"
@@ -124,6 +130,7 @@
 				:options="aspectRatioOptions"
 				:mapper="SelectBuilders.buildAspectRatio"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="layout !== undefined"
@@ -132,6 +139,7 @@
 				:options="photoLayoutOptions"
 				:mapper="SelectBuilders.buildPhotoLayout"
 				@filled="save"
+				@reset="reset"
 			/>
 			<div class="mb-4" />
 			<SelectField
@@ -139,12 +147,14 @@
 				:label="$t('settings.gallery.album_decoration')"
 				:config="album_decoration"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectField
 				v-if="album_decoration_orientation !== undefined"
 				:label="$t('settings.gallery.album_decoration_direction')"
 				:config="album_decoration_orientation"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="image_overlay_type !== undefined"
@@ -153,12 +163,14 @@
 				:options="overlayOptions"
 				:mapper="SelectBuilders.buildOverlay"
 				@filled="save"
+				@reset="reset"
 			/>
 			<BoolField
 				v-if="album_date_scrubber_enabled !== undefined"
 				:label="$t('settings.gallery.album_date_scrubber_enabled')"
 				:config="album_date_scrubber_enabled"
 				@filled="save"
+				@reset="reset"
 			/>
 			<!-- <BoolField
 				v-if="rounded_corners_enabled !== undefined"
@@ -188,6 +200,7 @@
 				:options="licenseOptions"
 				:mapper="SelectBuilders.buildLicense"
 				@filled="save"
+				@reset="reset"
 			/>
 			<div class="mb-4 text-muted">
 				<p>
@@ -201,12 +214,19 @@
 	</Fieldset>
 	<Fieldset :legend="$t('settings.geolocation.header')">
 		<div class="flex flex-col gap-4">
-			<BoolField v-if="map_display !== undefined" :label="$t('settings.geolocation.map_display')" :config="map_display" @filled="save" />
+			<BoolField
+				v-if="map_display !== undefined"
+				:label="$t('settings.geolocation.map_display')"
+				:config="map_display"
+				@filled="save"
+				@reset="reset"
+			/>
 			<BoolField
 				v-if="map_display_public !== undefined"
 				:label="$t('settings.geolocation.map_display_public')"
 				:config="map_display_public"
 				@filled="save"
+				@reset="reset"
 			/>
 			<SelectOptionsField
 				v-if="map_provider !== undefined"
@@ -215,37 +235,49 @@
 				:options="mapProvidersOptions"
 				:mapper="SelectBuilders.buildMapProvider"
 				@filled="save"
+				@reset="reset"
 			/>
 			<BoolField
 				v-if="map_include_subalbums !== undefined"
 				:label="$t('settings.geolocation.map_include_subalbums')"
 				:config="map_include_subalbums"
 				@filled="save"
+				@reset="reset"
 			/>
 			<BoolField
 				v-if="location_decoding !== undefined"
 				:label="$t('settings.geolocation.location_decoding')"
 				:config="location_decoding"
 				@filled="save"
+				@reset="reset"
 			/>
-			<BoolField v-if="location_show !== undefined" :label="$t('settings.geolocation.location_show')" :config="location_show" @filled="save" />
+			<BoolField
+				v-if="location_show !== undefined"
+				:label="$t('settings.geolocation.location_show')"
+				:config="location_show"
+				@filled="save"
+				@reset="reset"
+			/>
 			<BoolField
 				v-if="location_show_public !== undefined"
 				:label="$t('settings.geolocation.location_show_public')"
 				:config="location_show_public"
 				@filled="save"
+				@reset="reset"
 			/>
 			<BoolField
 				v-if="gps_coordinate_display !== undefined"
 				:label="$t('settings.geolocation.gps_coordinate_display')"
 				:config="gps_coordinate_display"
 				@filled="save"
+				@reset="reset"
 			/>
 			<BoolField
 				v-if="gps_coordinate_display_public !== undefined"
 				:label="$t('settings.geolocation.gps_coordinate_display_public')"
 				:config="gps_coordinate_display_public"
 				@filled="save"
+				@reset="reset"
 			/>
 		</div>
 	</Fieldset>
@@ -278,6 +310,7 @@ import { onMounted, watch } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { loadLanguageAsync } from "laravel-vue-i18n";
 import ColorField from "../forms/settings/ColorField.vue";
+import { useSettingsStore } from "@/stores/SettingsState";
 
 const toast = useAppToast();
 
@@ -285,7 +318,13 @@ const props = defineProps<{
 	hash: string;
 	configs: App.Http.Resources.Models.ConfigCategoryResource[];
 }>();
-const emits = defineEmits<{ refresh: [] }>();
+const emits = defineEmits<{
+	filled: [key: string, value: string];
+	reset: [key: string];
+}>();
+
+// One value per key on the page: General shows the pending edit first and every write goes through the settings store (FR-139-14).
+const settingsStore = useSettingsStore();
 
 const primary_color = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
 const dropbox_key = ref<string | undefined>(undefined);
@@ -331,43 +370,74 @@ const isValidRegistrationForm = computed(() => {
 const lycheeStore = useLycheeStateStore();
 const { is_se_preview_enabled, is_se_enabled, is_se_info_hidden, is_se_expired } = storeToRefs(lycheeStore);
 
-function save(configKey: string, value: string) {
-	SettingsService.setConfigs({
-		configs: [
-			{
-				key: configKey,
-				value: value,
-			},
-		],
-	}).then(() => {
-		toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.details"), life: 3000 });
-		emits("refresh");
-	});
+// Resolves true once the store has written and reloaded; false when it kept the value pending or the write failed
+// (the error overlay reports a failure the server answered).
+function save(configKey: string, value: string): Promise<boolean> {
+	const configs = [{ key: configKey, value: value }];
+	return settingsStore
+		.write(configs, () => SettingsService.setConfigs({ configs }).then((response) => response.data))
+		.then((done) => {
+			if (done) {
+				toast.add({
+					severity: "success",
+					summary: trans("settings.toasts.change_saved"),
+					detail: trans("settings.toasts.details"),
+					life: 3000,
+				});
+			}
+			return done;
+		})
+		.catch(() => false);
 }
 
 function saveLang(configKey: string, value: string) {
-	save(configKey, value);
-
-	loadLanguageAsync(value)
-		.then(() => {
-			// Keep SPA + RTL state in sync
-			document.documentElement.lang = value;
-			document.documentElement.dir = ["ar", "fa"].includes(value) ? "rtl" : "ltr";
-		})
-		.catch((err) => {
-			console.log(`Could not load language file for ${value}`, err);
-		});
+	save(configKey, value).then((done) => {
+		if (!done) {
+			return;
+		}
+		loadLanguageAsync(value)
+			.then(() => {
+				// Keep SPA + RTL state in sync
+				document.documentElement.lang = value;
+				document.documentElement.dir = ["ar", "fa"].includes(value) ? "rtl" : "ltr";
+			})
+			.catch((err) => {
+				console.log(`Could not load language file for ${value}`, err);
+			});
+	});
 }
+
+function reset(configKey: string) {
+	emits("reset", configKey);
+}
+
+// The Dropbox key and licence key inputs keep no draft of their own: their text is a pending edit of the page.
+function edit(configKey: string, value: string) {
+	if (value === (savedValues.get(configKey) ?? "")) {
+		emits("reset", configKey);
+	} else {
+		emits("filled", configKey, value);
+	}
+}
+
+function editLicenseKey(value: string | number) {
+	licenseKeyIsInvValid.value = false;
+	edit("license_key", String(value));
+}
+
+let savedValues = new Map<string, string>();
 
 function load(configs: App.Http.Resources.Models.ConfigCategoryResource[]) {
 	const configurations = [] as App.Http.Resources.Models.ConfigResource[];
 	configs.forEach((config) => (config.configs as App.Http.Resources.Models.ConfigResource[]).forEach((value) => configurations.push(value)));
+	savedValues = new Map(configurations.map((config) => [config.key, config.value]));
+	const value = (key: string) => settingsStore.pendingValue(key) ?? savedValues.get(key);
 
 	lang.value = configurations.find((config) => config.key === "lang");
 	primary_color.value = configurations.find((config) => config.key === "primary_color");
 	dark_mode_enabled.value = configurations.find((config) => config.key === "dark_mode_enabled");
-	nsfwVisible.value = configurations.find((config) => config.key === "nsfw_visible")?.value === "1";
-	dropbox_key.value = configurations.find((config) => config.key === "dropbox_key")?.value ?? "";
+	nsfwVisible.value = value("nsfw_visible") === "1";
+	dropbox_key.value = value("dropbox_key") ?? "";
 	cache_enabled.value = configurations.find((config) => config.key === "cache_enabled");
 
 	photoSortingColumn.value = configurations.find((config) => config.key === "sorting_photos_col");
@@ -395,9 +465,9 @@ function load(configs: App.Http.Resources.Models.ConfigCategoryResource[]) {
 	gps_coordinate_display.value = configurations.find((config) => config.key === "gps_coordinate_display");
 	gps_coordinate_display_public.value = configurations.find((config) => config.key === "gps_coordinate_display_public");
 
-	disable_se_call_for_actions.value = configurations.find((config) => config.key === "disable_se_call_for_actions")?.value === "1";
-	enable_se_preview.value = configurations.find((config) => config.key === "enable_se_preview")?.value === "1";
-	licenseKey.value = configurations.find((config) => config.key === "license_key")?.value ?? "";
+	disable_se_call_for_actions.value = value("disable_se_call_for_actions") === "1";
+	enable_se_preview.value = value("enable_se_preview") === "1";
+	licenseKey.value = value("license_key") ?? "";
 }
 
 function updateNSFW() {
@@ -405,13 +475,11 @@ function updateNSFW() {
 }
 
 function saveDarkMode(_configKey: string, value: string) {
-	if (value === "1") {
-		document.body.classList.add("dark");
-		save("dark_mode_enabled", "1");
-	} else {
-		document.body.classList.remove("dark");
-		save("dark_mode_enabled", "0");
-	}
+	save("dark_mode_enabled", value).then((done) => {
+		if (done) {
+			document.body.classList.toggle("dark", value === "1");
+		}
+	});
 }
 
 function savePreview() {
@@ -423,26 +491,35 @@ function saveHideC4A() {
 }
 
 function register() {
-	if (licenseKey.value === undefined || licenseKey.value === "") {
+	const key = licenseKey.value;
+	if (key === undefined || key === "") {
 		return;
 	}
 
-	MaintenanceService.register(licenseKey.value)
-		.then((response) => {
-			if (response.data.success) {
-				is_se_enabled.value = true;
-				is_se_expired.value = false;
-				is_se_preview_enabled.value = false;
-				is_se_info_hidden.value = false;
-				toast.add({
-					severity: "success",
-					summary: trans("settings.toasts.thank_you"),
-					detail: trans("settings.toasts.reload"),
-					life: 5000,
-				});
-			} else {
-				licenseKeyIsInvValid.value = true;
+	// Pending first: the server stores the key before checking it and clears it when it is refused (FR-139-14).
+	emits("filled", "license_key", key);
+	settingsStore
+		.write([{ key: "license_key", value: key }], () =>
+			MaintenanceService.register(key).then((response) => {
+				if (!response.data.success) {
+					throw new Error("invalid license key");
+				}
+			}),
+		)
+		.then((done) => {
+			if (!done) {
+				return;
 			}
+			is_se_enabled.value = true;
+			is_se_expired.value = false;
+			is_se_preview_enabled.value = false;
+			is_se_info_hidden.value = false;
+			toast.add({
+				severity: "success",
+				summary: trans("settings.toasts.thank_you"),
+				detail: trans("settings.toasts.reload"),
+				life: 5000,
+			});
 		})
 		.catch(() => {
 			licenseKeyIsInvValid.value = true;

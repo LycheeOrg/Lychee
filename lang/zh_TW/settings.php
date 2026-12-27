@@ -114,4 +114,8 @@ return [
         'placeholder' => '新密碼',
         'clear' => '清除',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

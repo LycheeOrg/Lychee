@@ -113,4 +113,8 @@ return [
         'placeholder' => 'كلمة مرور جديدة',
         'clear' => 'مسح',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

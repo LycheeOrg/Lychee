@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Nytt lösenord',
         'clear' => 'Rensa',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

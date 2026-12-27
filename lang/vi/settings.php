@@ -114,4 +114,8 @@ return [
         'placeholder' => 'Mật khẩu mới',
         'clear' => 'Xóa',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];

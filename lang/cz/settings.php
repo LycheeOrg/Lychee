@@ -113,4 +113,8 @@ return [
         'placeholder' => 'Nové heslo',
         'clear' => 'Vymazat',
     ],
+    'search' => [
+        'placeholder' => 'Search settings…',
+        'no_results' => 'No setting matches your search.',
+    ],
 ];
