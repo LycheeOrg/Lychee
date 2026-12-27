@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  * `down()` drops the columns; `photos.is_highlighted` keeps its derived values.
  */
 return new class() extends Migration {
-	private const CHUNK = 500;
+	private const int CHUNK = 500;
 
 	/**
 	 * Run the migrations.

@@ -85,12 +85,6 @@ class OmnipayFactory
 	 */
 	private function isValidateProvider(OmnipayProviderType $provider, array $params): bool
 	{
-		foreach ($provider->requiredKeys() as $key) {
-			if (!array_key_exists($key, $params) || $params[$key] === '') {
-				return false;
-			}
-		}
-
-		return true;
+		return array_all($provider->requiredKeys(), fn (string $key): bool => array_key_exists($key, $params) && $params[$key] !== '');
 	}
 }

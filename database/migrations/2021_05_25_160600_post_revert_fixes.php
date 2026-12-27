@@ -15,37 +15,37 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\LazyCollection;
 
 return new class() extends Migration {
-	private const SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
-	private const ID_COL_NAME = 'id';
+	private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
+	private const string ID_COL_NAME = 'id';
 	// The longest named timezones are "America/North_Dakota/New_Salem" and
 	// "America/Argentina/Buenos_Aires" (both have 30 letters)
 	// private const TZ_NAME_MAX_LENGTH = 31;
 	// private const DATETIME_PRECISION = 0;
 	// All constants related to the Photos relation
-	private const PHOTOS_TABLE_NAME = 'photos';
-	private const PHOTO_CREATED_AT_COL_NAME = 'created_at';
-	private const PHOTO_UPDATED_AT_COL_NAME = 'updated_at';
-	private const PHOTO_TAKEN_AT_COL_NAME = 'taken_at';
-	private const PHOTO_TAKEN_AT_TZ_COL_NAME = 'taken_at_orig_tz';
-	private const PHOTO_TAKESTAMP_COL_NAME = 'takestamp';
+	private const string PHOTOS_TABLE_NAME = 'photos';
+	private const string PHOTO_CREATED_AT_COL_NAME = 'created_at';
+	private const string PHOTO_UPDATED_AT_COL_NAME = 'updated_at';
+	private const string PHOTO_TAKEN_AT_COL_NAME = 'taken_at';
+	private const string PHOTO_TAKEN_AT_TZ_COL_NAME = 'taken_at_orig_tz';
+	private const string PHOTO_TAKESTAMP_COL_NAME = 'takestamp';
 	// All constants related to the Configs relation
-	private const CONFIGS_TABLE_NAME = 'configs';
-	private const CONFIG_KEY_COL_NAME = 'key';
-	private const CONFIG_VALUE_COL_NAME = 'value';
-	private const CONFIG_RANGE_COL_NAME = 'type_range';
+	private const string CONFIGS_TABLE_NAME = 'configs';
+	private const string CONFIG_KEY_COL_NAME = 'key';
+	private const string CONFIG_VALUE_COL_NAME = 'value';
+	private const string CONFIG_RANGE_COL_NAME = 'type_range';
 	// All constants related to the configuration of Photo sorting (PS)
-	private const CONFIG_PS_KEY = 'sorting_Photos_col';
+	private const string CONFIG_PS_KEY = 'sorting_Photos_col';
 	// private const CONFIG_PS_VALUE_OLD2NEW = ['takestamp' => 'taken_at'];
-	private const CONFIG_PS_VALUE_NEW2OLD = ['taken_at' => 'takestamp'];
-	private const CONFIG_PS_RANGE_OLD = 'id|takestamp|title|description|public|star|type';
+	private const array CONFIG_PS_VALUE_NEW2OLD = ['taken_at' => 'takestamp'];
+	private const string CONFIG_PS_RANGE_OLD = 'id|takestamp|title|description|public|star|type';
 	// All constants related to the configuration of Album sorting (AS)
-	private const CONFIG_AS_KEY = 'sorting_Albums_col';
-	private const CONFIG_AS_VALUE_NEW2OLD = [
+	private const string CONFIG_AS_KEY = 'sorting_Albums_col';
+	private const array CONFIG_AS_VALUE_NEW2OLD = [
 		'min_taken_at' => 'min_takestamp',
 		'max_taken_at' => 'max_takestamp',
 	];
-	private const CONFIG_AS_RANGE_OLD = 'id|title|description|public|max_takestamp|min_takestamp|created_at';
-	private const DB_TIMEZONE_NAME = 'UTC';
+	private const string CONFIG_AS_RANGE_OLD = 'id|title|description|public|max_takestamp|min_takestamp|created_at';
+	private const string DB_TIMEZONE_NAME = 'UTC';
 
 	/**
 	 * Run the migration.

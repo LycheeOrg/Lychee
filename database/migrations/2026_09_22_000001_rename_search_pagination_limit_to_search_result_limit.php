@@ -21,10 +21,10 @@ use Illuminate\Support\Facades\DB;
  * all still correct for the new meaning.
  */
 return new class() extends Migration {
-	private const OLD_KEY = 'search_pagination_limit';
-	private const NEW_KEY = 'search_result_limit';
-	private const OLD_DESCRIPTION = 'Number of results to display per page.';
-	private const NEW_DESCRIPTION = 'Maximum number of photo results returned by a single search.';
+	private const string OLD_KEY = 'search_pagination_limit';
+	private const string NEW_KEY = 'search_result_limit';
+	private const string OLD_DESCRIPTION = 'Number of results to display per page.';
+	private const string NEW_DESCRIPTION = 'Maximum number of photo results returned by a single search.';
 
 	public function up(): void
 	{

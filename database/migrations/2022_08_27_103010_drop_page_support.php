@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const SQL_TIMEZONE_NAME = 'UTC';
-	private const SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
+	private const string SQL_TIMEZONE_NAME = 'UTC';
+	private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
 
 	/**
 	 * Run the migrations.

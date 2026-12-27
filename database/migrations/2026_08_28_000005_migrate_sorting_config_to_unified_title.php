@@ -19,9 +19,9 @@ use Illuminate\Support\Facades\DB;
  * with the removed values left to rewrite (S-060-07/08).
  */
 return new class() extends Migration {
-	private const REMOVED_VALUES = ['title_strict', 'description', 'description_strict'];
+	private const array REMOVED_VALUES = ['title_strict', 'description', 'description_strict'];
 
-	private const KEYS = ['sorting_photos_col', 'sorting_albums_col', 'sorting_pinned_albums_col'];
+	private const array KEYS = ['sorting_photos_col', 'sorting_albums_col', 'sorting_pinned_albums_col'];
 
 	/**
 	 * Run the migrations.

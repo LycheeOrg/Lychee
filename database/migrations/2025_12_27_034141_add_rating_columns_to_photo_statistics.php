@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const COL_RATING_SUM = 'rating_sum';
-	private const COL_RATING_COUNT = 'rating_count';
+	private const string COL_RATING_SUM = 'rating_sum';
+	private const string COL_RATING_COUNT = 'rating_count';
 
 	/**
 	 * Run the migrations.

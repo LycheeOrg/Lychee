@@ -11,9 +11,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUM = 'albums';
-	private const SMART_COLUMN_NAME = 'smart';
-	private const SHOWTAGS_COLUMN_NAME = 'showtags';
+	private const string ALBUM = 'albums';
+	private const string SMART_COLUMN_NAME = 'smart';
+	private const string SHOWTAGS_COLUMN_NAME = 'showtags';
 
 	/**
 	 * Run the migrations.

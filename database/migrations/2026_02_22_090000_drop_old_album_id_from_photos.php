@@ -30,8 +30,8 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * single-column indexes on those columns already exist.
  */
 return new class() extends Migration {
-	private const TABLE = 'photos';
-	private const OLD_COL = 'old_album_id';
+	private const string TABLE = 'photos';
+	private const string OLD_COL = 'old_album_id';
 
 	private readonly OptimizeTables $optimize;
 

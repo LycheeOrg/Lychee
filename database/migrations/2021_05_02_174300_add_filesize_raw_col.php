@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\LazyCollection;
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'photos';
-	private const ID_COL_NAME = 'id';
-	private const OLD_COL_NAME = 'size';
-	private const NEW_COL_NAME = 'filesize';
+	private const string TABLE_NAME = 'photos';
+	private const string ID_COL_NAME = 'id';
+	private const string OLD_COL_NAME = 'size';
+	private const string NEW_COL_NAME = 'filesize';
 
 	/**
 	 * Run the migrations.

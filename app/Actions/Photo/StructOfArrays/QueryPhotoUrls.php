@@ -70,7 +70,7 @@ class QueryPhotoUrls
 			->get()
 			->keyBy('id');
 		// Request order, each id once.
-		$ids = array_values(array_unique(array_filter($photo_ids, fn (string $id) => $visible->has($id))));
+		$ids = array_values(array_unique(array_filter($photo_ids, $visible->has(...))));
 
 		/** @var Collection<string,Collection<int,SizeVariant>> $variants_by_photo */
 		$variants_by_photo = SizeVariant::query()

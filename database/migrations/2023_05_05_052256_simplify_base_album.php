@@ -15,15 +15,15 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'access_permissions';
-	private const TABLE_BASE_ALBUMS = 'base_albums';
+	private const string TABLE_NAME = 'access_permissions';
+	private const string TABLE_BASE_ALBUMS = 'base_albums';
 
-	private const IS_LINK_REQUIRED = 'is_link_required';
-	private const PASSWORD = 'password';
-	private const GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
-	private const GRANTS_DOWNLOAD = 'grants_download';
-	private const IS_SHARE_BUTTON_VISIBLE = 'is_share_button_visible';
-	private const IS_PUBLIC = 'is_public';
+	private const string IS_LINK_REQUIRED = 'is_link_required';
+	private const string PASSWORD = 'password';
+	private const string GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
+	private const string GRANTS_DOWNLOAD = 'grants_download';
+	private const string IS_SHARE_BUTTON_VISIBLE = 'is_share_button_visible';
+	private const string IS_PUBLIC = 'is_public';
 
 	private readonly OptimizeTables $optimize;
 

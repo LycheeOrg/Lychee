@@ -27,7 +27,7 @@ final class VariableCasingRector extends AbstractRector
 	 *   so renaming it would break every `$this->property` fetch and every named argument;
 	 * - the parameters of a property hook, as a hook cannot be returned on its own.
 	 */
-	private const KEEP_NAME = 'variable_casing_keep_name';
+	private const string KEEP_NAME = 'variable_casing_keep_name';
 
 	public function __construct(
 		private readonly PhpDocInfoFactory $phpDocInfoFactory,

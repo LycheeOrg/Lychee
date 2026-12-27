@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  * version's original. One row per older version, none for the current one.
  */
 return new class() extends Migration {
-	private const TABLE = 'photo_version_checksums';
+	private const string TABLE = 'photo_version_checksums';
 
 	public function up(): void
 	{

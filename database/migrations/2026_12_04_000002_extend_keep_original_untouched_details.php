@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\DB;
  * auto-rotation; warn that auto-resize rewrites originals anyway.
  */
 return new class() extends Migration {
-	private const KEY = 'keep_original_untouched';
-	private const OLD_DETAILS = 'In case of auto rotation, the original image will be kept untouched.';
-	private const NEW_DETAILS = 'In case of auto rotation, the original image will be kept untouched. <span class="pi pi-exclamation-triangle text-orange-500 mr-1"></span> Only about auto-rotation: with v8, when "Resize the original image at upload" is on, originals larger than its limits are rewritten anyway.';
+	private const string KEY = 'keep_original_untouched';
+	private const string OLD_DETAILS = 'In case of auto rotation, the original image will be kept untouched.';
+	private const string NEW_DETAILS = 'In case of auto rotation, the original image will be kept untouched. <span class="pi pi-exclamation-triangle text-orange-500 mr-1"></span> Only about auto-rotation: with v8, when "Resize the original image at upload" is on, originals larger than its limits are rewritten anyway.';
 
 	/**
 	 * Run the migrations.

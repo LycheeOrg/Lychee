@@ -24,7 +24,7 @@ use function Safe\preg_match;
  * string itself: the value only loses its dashes (PostgreSQL adds them).
  */
 return new class() extends Migration {
-	private const TABLE = 'webauthn_credentials';
+	private const string TABLE = 'webauthn_credentials';
 
 	/**
 	 * Run the migrations.

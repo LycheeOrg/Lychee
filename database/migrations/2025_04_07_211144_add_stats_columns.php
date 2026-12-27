@@ -11,10 +11,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const COL_VISIT = 'visit_count';
-	private const COL_DOWNLOAD = 'download_count';
-	private const COL_FAVOURITE = 'favourite_count';
-	private const COL_SHARED = 'shared_count';
+	private const string COL_VISIT = 'visit_count';
+	private const string COL_DOWNLOAD = 'download_count';
+	private const string COL_FAVOURITE = 'favourite_count';
+	private const string COL_SHARED = 'shared_count';
 	public const RANDOM_ID_LENGTH = 24;
 
 	/**

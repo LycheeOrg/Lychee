@@ -25,9 +25,9 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * - Update the sorting_photos_col type_range.
  */
 return new class() extends Migration {
-	private const TABLE = 'photos';
-	private const OLD_COL = 'is_starred';
-	private const NEW_COL = 'is_highlighted';
+	private const string TABLE = 'photos';
+	private const string OLD_COL = 'is_starred';
+	private const string NEW_COL = 'is_highlighted';
 
 	private readonly OptimizeTables $optimize;
 

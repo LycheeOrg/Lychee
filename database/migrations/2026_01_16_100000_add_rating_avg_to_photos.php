@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/RatedPhoto.php';
 
 return new class() extends Migration {
-	private const TABLE = 'photos';
-	private const COL_RATING_AVG = 'rating_avg';
+	private const string TABLE = 'photos';
+	private const string COL_RATING_AVG = 'rating_avg';
 
 	/**
 	 * Run the migrations.

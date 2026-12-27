@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const COND = 'is_and';
+	private const string COND = 'is_and';
 
 	/**
 	 * Run the migrations.

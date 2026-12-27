@@ -25,8 +25,8 @@ use Illuminate\Support\Facades\Schema;
  * values and level, its value kept (Q-129-36, Q-129-38).
  */
 return new class() extends Migration {
-	private const OLD_KEY = 'photos_star_visibility';
-	private const NEW_KEY = 'highlight_visibility';
+	private const string OLD_KEY = 'photos_star_visibility';
+	private const string NEW_KEY = 'highlight_visibility';
 
 	public function up(): void
 	{

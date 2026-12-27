@@ -11,9 +11,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUM = 'albums';
-	private const SORT_COLUMN_NAME = 'album_sorting_col';
-	private const SORT_COLUMN_ORDER = 'album_sorting_order';
+	private const string ALBUM = 'albums';
+	private const string SORT_COLUMN_NAME = 'album_sorting_col';
+	private const string SORT_COLUMN_ORDER = 'album_sorting_order';
 
 	/**
 	 * Run the migrations.

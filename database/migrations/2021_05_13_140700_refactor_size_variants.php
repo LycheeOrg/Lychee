@@ -14,20 +14,20 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\LazyCollection;
 
 return new class() extends Migration {
-	private const PHOTOS_TABLE_NAME = 'photos';
-	private const ID_COL_NAME = 'id';
-	private const SMALL_COL_NAME = 'small';
-	private const SMALL_WIDTH_COL_NAME = 'small_width';
-	private const SMALL_HEIGHT_COL_NAME = 'small_height';
-	private const SMALL2X_COL_NAME = 'small2x';
-	private const SMALL2X_WIDTH_COL_NAME = 'small2x_width';
-	private const SMALL2X_HEIGHT_COL_NAME = 'small2x_height';
-	private const MEDIUM_COL_NAME = 'medium';
-	private const MEDIUM_WIDTH_COL_NAME = 'medium_width';
-	private const MEDIUM_HEIGHT_COL_NAME = 'medium_height';
-	private const MEDIUM2X_COL_NAME = 'medium2x';
-	private const MEDIUM2X_WIDTH_COL_NAME = 'medium2x_width';
-	private const MEDIUM2X_HEIGHT_COL_NAME = 'medium2x_height';
+	private const string PHOTOS_TABLE_NAME = 'photos';
+	private const string ID_COL_NAME = 'id';
+	private const string SMALL_COL_NAME = 'small';
+	private const string SMALL_WIDTH_COL_NAME = 'small_width';
+	private const string SMALL_HEIGHT_COL_NAME = 'small_height';
+	private const string SMALL2X_COL_NAME = 'small2x';
+	private const string SMALL2X_WIDTH_COL_NAME = 'small2x_width';
+	private const string SMALL2X_HEIGHT_COL_NAME = 'small2x_height';
+	private const string MEDIUM_COL_NAME = 'medium';
+	private const string MEDIUM_WIDTH_COL_NAME = 'medium_width';
+	private const string MEDIUM_HEIGHT_COL_NAME = 'medium_height';
+	private const string MEDIUM2X_COL_NAME = 'medium2x';
+	private const string MEDIUM2X_WIDTH_COL_NAME = 'medium2x_width';
+	private const string MEDIUM2X_HEIGHT_COL_NAME = 'medium2x_height';
 
 	/**
 	 * Run the migrations.

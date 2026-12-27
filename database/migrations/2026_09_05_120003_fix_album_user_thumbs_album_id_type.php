@@ -29,12 +29,12 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * `varchar` never pads, so it behaves identically on every supported driver.
  */
 return new class() extends Migration {
-	private const TABLE_NAME = 'album_user_thumbs';
-	private const ALBUM_ID = 'album_id';
-	private const USER_ID_UNIQUE_KEY = 'user_id_unique_key';
-	private const USER_ID_UNIQUE_KEY_NAME = 'album_user_thumbs_album_id_user_id_unique_key_unique';
-	private const ALBUM_ID_INDEX_NAME = 'album_user_thumbs_album_id_index';
-	private const RANDOM_ID_LENGTH = 24;
+	private const string TABLE_NAME = 'album_user_thumbs';
+	private const string ALBUM_ID = 'album_id';
+	private const string USER_ID_UNIQUE_KEY = 'user_id_unique_key';
+	private const string USER_ID_UNIQUE_KEY_NAME = 'album_user_thumbs_album_id_user_id_unique_key_unique';
+	private const string ALBUM_ID_INDEX_NAME = 'album_user_thumbs_album_id_index';
+	private const int RANDOM_ID_LENGTH = 24;
 
 	private readonly OptimizeTables $optimize;
 

@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Schema;
  * MySQL already indexes that foreign key column, SQLite and PostgreSQL do not.
  */
 return new class() extends Migration {
-	private const TABLE = 'nsfw_detections';
-	private const INDEX = 'nsfw_detections_photo_id_index';
+	private const string TABLE = 'nsfw_detections';
+	private const string INDEX = 'nsfw_detections_photo_id_index';
 
 	public function up(): void
 	{

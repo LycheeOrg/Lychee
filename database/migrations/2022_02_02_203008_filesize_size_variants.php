@@ -20,13 +20,13 @@ use Illuminate\Support\Facades\Schema;
  * The size of the original photo is also moved to the original size variant.
  */
 return new class() extends Migration {
-	private const VAR_TAB = 'size_variants';
-	private const PHOTO_FK = 'photo_id';
-	private const TYPE_COL = 'type';
-	private const ID_COL = 'id';
-	private const TYPE_ORIGINAL = 0;
-	private const PHOTOS_TAB = 'photos';
-	private const SIZE_COL = 'filesize';
+	private const string VAR_TAB = 'size_variants';
+	private const string PHOTO_FK = 'photo_id';
+	private const string TYPE_COL = 'type';
+	private const string ID_COL = 'id';
+	private const int TYPE_ORIGINAL = 0;
+	private const string PHOTOS_TAB = 'photos';
+	private const string SIZE_COL = 'filesize';
 
 	/**
 	 * Run the migrations.

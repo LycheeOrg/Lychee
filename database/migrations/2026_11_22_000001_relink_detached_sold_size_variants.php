@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Log;
  * A second run changes nothing.
  */
 return new class() extends Migration {
-	private const CHUNK_SIZE = 500;
+	private const int CHUNK_SIZE = 500;
 
 	public function up(): void
 	{

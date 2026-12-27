@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'album_user_thumbs';
-	private const USER_ID = 'user_id';
-	private const ALBUM_ID = 'album_id';
-	private const PHOTO_ID = 'photo_id';
-	private const RANDOM_ID_LENGTH = 24;
+	private const string TABLE_NAME = 'album_user_thumbs';
+	private const string USER_ID = 'user_id';
+	private const string ALBUM_ID = 'album_id';
+	private const string PHOTO_ID = 'photo_id';
+	private const int RANDOM_ID_LENGTH = 24;
 
 	// Generated column coalescing the nullable USER_ID so a plain unique index
 	// can enforce uniqueness even for guest (NULL) rows. A unique index
@@ -26,7 +26,7 @@ return new class() extends Migration {
 	// reads may return an arbitrary one. Mirrors the same fix already applied
 	// to access_permissions, see
 	// 2026_07_01_120000_deduplicate_and_constrain_access_permissions.php.
-	private const USER_ID_UNIQUE_KEY = 'user_id_unique_key';
+	private const string USER_ID_UNIQUE_KEY = 'user_id_unique_key';
 
 	/**
 	 * Run the migrations.

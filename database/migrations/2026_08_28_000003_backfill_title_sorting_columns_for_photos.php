@@ -25,7 +25,7 @@ require_once __DIR__ . '/TemporaryModels/TitleSplitPhoto.php';
  * crash partway through does not force reprocessing already-backfilled rows.
  */
 return new class() extends Migration {
-	private const CHUNK_SIZE = 1000;
+	private const int CHUNK_SIZE = 1000;
 
 	/**
 	 * Run the migrations.

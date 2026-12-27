@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'configs';
-	private const NEW_COL_NAME = 'is_secret';
-	private const OLD_COL_NAME = 'confidentiality';
+	private const string TABLE_NAME = 'configs';
+	private const string NEW_COL_NAME = 'is_secret';
+	private const string OLD_COL_NAME = 'confidentiality';
 
-	private const CONF_0 = [
+	private const array CONF_0 = [
 		'version',
 		'check_for_updates',
 		'sorting_albums_col',
@@ -105,8 +105,8 @@ return new class() extends Migration {
 		'back_button_url',
 		'current_job_processing_visible',
 	];
-	private const CONF_1 = ['ffmpeg_path', 'ffprobe_path'];
-	private const CONF_2 = [
+	private const array CONF_1 = ['ffmpeg_path', 'ffprobe_path'];
+	private const array CONF_2 = [
 		'sorting_photos_col',
 		'sorting_photos_order',
 		'imagick',
@@ -138,7 +138,7 @@ return new class() extends Migration {
 		'unlock_password_photos_with_url_param',
 		'SA_enabled',
 	];
-	private const CONF_3 = [
+	private const array CONF_3 = [
 		'dropbox_key',
 		'allow_online_git_pull',
 		'force_migration_in_production',
@@ -148,7 +148,7 @@ return new class() extends Migration {
 		'apply_composer_update',
 	];
 
-	private const IS_SECRET = [
+	private const array IS_SECRET = [
 		'dropbox_key',
 		'allow_online_git_pull',
 		'apply_composer_update',

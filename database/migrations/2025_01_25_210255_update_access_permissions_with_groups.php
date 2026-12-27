@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const USER_GROUP_ID = 'user_group_id';
+	private const string USER_GROUP_ID = 'user_group_id';
 
 	/**
 	 * Run the migrations.

@@ -23,11 +23,11 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * size of 0, filled later by the maintenance for missing file sizes.
  */
 return new class() extends Migration {
-	private const HASHES = 'photo_version_checksums';
-	private const ORIGINAL = 1;
-	private const LIVE = 9;
-	private const CURRENT_VERSION = 0;
-	private const LOCAL_DISK = 'images';
+	private const string HASHES = 'photo_version_checksums';
+	private const int ORIGINAL = 1;
+	private const int LIVE = 9;
+	private const int CURRENT_VERSION = 0;
+	private const string LOCAL_DISK = 'images';
 
 	private readonly OptimizeTables $optimize;
 
