@@ -200,13 +200,7 @@ class Delete
 	 */
 	private function hasLinkedPhotos(array $album_ids): bool
 	{
-		foreach (array_chunk($album_ids, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
-			if (DB::table('photo_album')->whereIn('album_id', $chunk)->exists()) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_any(array_chunk($album_ids, QueryLimits::ID_CHUNK_SIZE), fn (array $chunk): bool => DB::table('photo_album')->whereIn('album_id', $chunk)->exists());
 	}
 
 	/**

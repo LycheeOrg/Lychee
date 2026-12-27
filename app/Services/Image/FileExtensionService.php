@@ -307,13 +307,7 @@ class FileExtensionService
 			return false;
 		}
 
-		foreach (self::JXL_SIGNATURES as $signature) {
-			if (str_starts_with($header, $signature)) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_any(self::JXL_SIGNATURES, fn (string $signature): bool => str_starts_with($header, $signature));
 	}
 
 	/**

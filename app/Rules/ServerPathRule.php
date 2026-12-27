@@ -66,13 +66,8 @@ final class ServerPathRule implements ValidationRule
 	private static function hasForbiddenSequence(string $value): bool
 	{
 		$lower = strtolower($value);
-		foreach (self::FORBIDDEN_SEQUENCES as $sequence) {
-			if (str_contains($lower, $sequence)) {
-				return true;
-			}
-		}
 
-		return false;
+		return array_any(self::FORBIDDEN_SEQUENCES, fn (string $sequence): bool => str_contains($lower, $sequence));
 	}
 
 	/**

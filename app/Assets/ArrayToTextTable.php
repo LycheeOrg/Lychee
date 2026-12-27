@@ -92,13 +92,7 @@ class ArrayToTextTable implements \Stringable
 
 		$displayKeys = $this->displayKeys;
 		if ($displayKeys === 'auto') {
-			$displayKeys = false;
-			foreach ($this->keys as $key) {
-				if (!is_int($key)) {
-					$displayKeys = true;
-					break;
-				}
-			}
+			$displayKeys = array_any($this->keys, fn (int|string $key): bool => !is_int($key));
 		}
 
 		$table = $i . $this->line($d->getTopLeft(), $d->getHorizontal(), $d->getHorizontalDown(), $d->getTopRight()) . PHP_EOL;
