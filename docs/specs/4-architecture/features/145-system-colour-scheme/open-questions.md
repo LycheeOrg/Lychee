@@ -6,16 +6,18 @@ Open questions for [Feature 145](spec.md). Log every high- and medium-impact que
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
-| Q-145-01 | 145 | High | Where the choice lives: admin default becomes a three-way `color_scheme` replacing `dark_mode_enabled`, browser choice gains System (A); admin stays boolean, System only per browser (B); a second admin boolean `dark_mode_follow_system_enabled` (C); per browser only through Nuxt UI's own colour mode (D) | Open | 2026-12-26 | 2026-12-26 |
-| Q-145-02 | 145 | High | No flash at first paint: static inline script as the first child of `<body>`, class stays on `<body>`, hash in `script-src` (A); same script in `<head>` with the class moved to `<html>` (B); CSS only (C); no first-paint handling (D) | Open | 2026-12-26 | 2026-12-26 |
-| Q-145-03 | 145 | Medium | Device changes while the page is open: follow at once with `usePreferredDark()` (A); only at the next load (B) | Open | 2026-12-26 | 2026-12-26 |
-| Q-145-04 | 145 | Medium | Controls: select in General + the two inactive schemes in Spotlight (A); segmented control + one cycling Spotlight action (B); select + three Spotlight actions with a check (C) | Open | 2026-12-26 | 2026-12-26 |
-| Q-145-05 | 145 | Medium | Landing, login, frame, embed: no special case, embed and Blade-only pages out of scope (A); embed follows the device too (B); landing and frame always dark (C) | Open | 2026-12-26 | 2026-12-26 |
-| Q-145-06 | 145 | Medium | Strings: new keys in every locale (English), dead keys removed, Spotlight keys reused (A); reuse `settings.system.use_dark_mode` with new English text (B) | Open | 2026-12-26 | 2026-12-26 |
+| ~~Q-145-01~~ | 145 | High | Where the choice lives: admin default becomes a three-way `color_scheme` replacing `dark_mode_enabled`, browser choice gains System (A); admin stays boolean, System only per browser (B); a second admin boolean `dark_mode_follow_system_enabled` (C); per browser only through Nuxt UI's own colour mode (D) | Resolved (A; contributor 2026-12-27, spec FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-02~~ | 145 | High | No flash at first paint: static inline script as the first child of `<body>`, class stays on `<body>`, hash in `script-src` (A); same script in `<head>` with the class moved to `<html>` (B); CSS only (C); no first-paint handling (D) | Resolved (A; contributor 2026-12-27, spec FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-03~~ | 145 | Medium | Device changes while the page is open: follow at once with `usePreferredDark()` (A); only at the next load (B) | Resolved (A; contributor 2026-12-27, spec FR-145-04, S-145-03 … 05) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-04~~ | 145 | Medium | Controls: select in General + the two inactive schemes in Spotlight (A); segmented control + one cycling Spotlight action (B); select + three Spotlight actions with a check (C) | Resolved (A; contributor 2026-12-27, spec FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-05~~ | 145 | Medium | Landing, login, frame, embed: no special case, embed and Blade-only pages out of scope (A); embed follows the device too (B); landing and frame always dark (C) | Resolved (A; contributor 2026-12-27, spec FR-145-08, N2) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-06~~ | 145 | Medium | Strings: new keys in every locale (English), dead keys removed, Spotlight keys reused (A); reuse `settings.system.use_dark_mode` with new English text (B) | Resolved (A; contributor 2026-12-27, spec FR-145-09, DO-145-04, S-145-19) | 2026-12-26 | 2026-12-27 |
 
 ## Question Details
 
-### Q-145-01 — Where the choice lives
+### ~~Q-145-01~~ — Where the choice lives
+
+**Outcome (contributor 2026-12-27): A.** New admin config `color_scheme` (light, dark, system) replaces `dark_mode_enabled`; each browser can still choose its own, now including System (FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16).
 
 **Context.** The admin setting `dark_mode_enabled` (boolean, default `1`) is baked into `<body>`; each browser can override it with `dark` or `light` (`lychee-dark-mode-override`, written by the Spotlight action for non-admins). The discussion asks for "three options for Lychee". Config conventions: booleans are `is_*`/`*_enabled`, choices are a `type_range` like `date_prefix|alphabetical` with an enum in `app/Enum` read through `getValueAsEnum()`. `BaseConfigMigration` only inserts and deletes rows (`up()`/`down()` are final), so carrying a value over from another key is a plain `Migration`, as `2026_05_30_000001_add_timeline_albums_root_enabled.php` does.
 
@@ -43,10 +45,10 @@ Open questions for [Feature 145](spec.md). Log every high- and medium-impact que
 - Pros: ✅ ready-made select and state.
 - Cons: ❌ no admin default: vueuse writes `vueuse-color-scheme=auto` on the first visit, so every browser starts on System; ❌ the class sits on `<html>` (see Q-145-02 B); ❌ the plugin runs after the first paint, so the flash stays.
 
-**Next action**
-Owner chooses; the answer is folded into FR-145-01/02 and the plan.
 
-### Q-145-02 — No flash at first paint
+### ~~Q-145-02~~ — No flash at first paint
+
+**Outcome (contributor 2026-12-27): A.** Static inline script as the first child of `<body>`, class stays on `<body>`, its hash in `script-src`; no ADR (existing hashed-script pattern) (FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18).
 
 **Context.** Module scripts (`@vite`) run after the first paint, so a scheme decided in `app-v8.ts` flashes; this already happens today for a browser override. The CSP allows inline scripts only by SHA-256 hash (`config/secure-headers.php`, `script-src.hashes.sha256` lists the legacy v4 redirect in `vueapp.blade.php` and the form in `update/error.blade.php`; no nonces, `add-generated-nonce` is `false`; with PayPal configured the hashes are dropped and `'unsafe-inline'` is allowed). `SecureHeadersConfigTest::testScriptHashesMatchTheInlineScripts` compares the list with the scripts, but reads only the first `<script>` of each view. `<x-style />` sets admin-picked palettes as `--ui-color-*` on `:root`, while `app-v8.css` sets the dark neutral palette under `.dark` with the same specificity.
 
@@ -74,10 +76,10 @@ Owner chooses; the answer is folded into FR-145-01/02 and the plan.
 - Pros: ✅ no Blade or CSP change.
 - Cons: ❌ a flash of the wrong scheme on every load in System mode on a dark device.
 
-**Next action**
-Owner chooses. No ADR planned for A (existing hashed-script pattern).
 
-### Q-145-03 — Device changes while the page is open
+### ~~Q-145-03~~ — Device changes while the page is open
+
+**Outcome (contributor 2026-12-27): A.** System follows device changes at once through `usePreferredDark()` (FR-145-04, S-145-03 … 05).
 
 **Context.** Devices switch between light and dark at sunset or by schedule; a gallery tab can stay open for hours.
 
@@ -93,10 +95,10 @@ Owner chooses. No ADR planned for A (existing hashed-script pattern).
 - Pros: ✅ no listener.
 - Cons: ❌ an open tab keeps the old scheme until reload.
 
-**Next action**
-Owner chooses.
 
-### Q-145-04 — Controls
+### ~~Q-145-04~~ — Controls
+
+**Outcome (contributor 2026-12-27): A.** Select in Settings › General, the two inactive schemes as Spotlight actions (FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17).
 
 **Context.** Today: a switch "Use dark mode for Lychee" in Settings › General (admin, writes `dark_mode_enabled` and toggles the `<body>` class directly), the `dark_mode_enabled` hack in `Settings.vue` for the All settings list, and one Spotlight action showing the opposite scheme ("Switch to light mode" / "Switch to dark mode"; admins write the admin default, others the browser override). General shows every other enumerated setting with `SelectOptionsField` (options in `resources/js/config/constants.ts`). No header, landing or login control exists.
 
@@ -118,10 +120,10 @@ Owner chooses.
 - Pros: ✅ shows the current scheme.
 - Cons: ❌ three permanent items, one of which does nothing.
 
-**Next action**
-Owner chooses.
 
-### Q-145-05 — Landing, login, frame and embed
+### ~~Q-145-05~~ — Landing, login, frame and embed
+
+**Outcome (contributor 2026-12-27): A.** No special case for landing, login and frame (frame stays black); embed widget and Blade-only pages out of scope (FR-145-08, N2).
 
 **Context.** Landing (`Landing.vue` and its four layouts), login (`LoginPage.vue`) and the photo frame (`Frame.vue`) are routes of the same v8 page, so they follow the `<body>` class; none uses a `dark:` variant, the frame draws a fixed `bg-neutral-950`. The embed widget (`resources/js/embed`, built by `vite.embed.config.ts`) runs on third-party pages with its own styles and has no dark styles at all. Install, update and error pages are plain Blade.
 
@@ -143,10 +145,10 @@ Owner chooses.
 - Pros: ✅ photo-first pages look the same everywhere.
 - Cons: ❌ changes today's landing page on light instances; ❌ special cases in the scheme logic.
 
-**Next action**
-Owner chooses.
 
-### Q-145-06 — Strings
+### ~~Q-145-06~~ — Strings
+
+**Outcome (contributor 2026-12-27): A.** New keys in every locale with English text, dead keys removed, Spotlight keys reused (FR-145-09, DO-145-04, S-145-19).
 
 **Context.** New keys go into every `lang/<locale>` with the English text (translation happens on Weblate); `LangTest` fails when a key is missing in a locale, `ConfigTranslationKeysTest` when a config has no `all_settings` entry. Existing: `settings.system.use_dark_mode` ("Use dark mode for Lychee"), `search-palette.dark_mode`, `search-palette.light_mode`, `all_settings.documentation.dark_mode_enabled`, `all_settings.details.dark_mode_enabled`.
 
@@ -161,6 +163,3 @@ Owner chooses.
 - Spec impact: DO-145-04 smaller.
 - Pros: ✅ fewer lines.
 - Cons: ❌ 25 locales show the old "use dark mode" meaning until Weblate catches up; ❌ key name no longer matches its text.
-
-**Next action**
-Owner chooses (only relevant with Q-145-01 A; with B only `search-palette.system_mode` is new).

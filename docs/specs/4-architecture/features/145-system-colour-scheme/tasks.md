@@ -1,6 +1,6 @@
 # Feature 145 Tasks – System Colour Scheme
 
-_Status: Draft – blocked on Q-145-01 … Q-145-06_  
+_Status: Ready – Q-145-01 … Q-145-06 resolved_  
 _Last updated: 2026-12-26_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -82,4 +82,4 @@ _Last updated: 2026-12-26_
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs
-- Every task waits for the open question its increment names (plan, Increment Map).
+- Q-145-01 … Q-145-06 resolved as A on 2026-12-27; no task is blocked.

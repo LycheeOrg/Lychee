@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft – Q-145-01 … Q-145-06 open; implementation not started |
-| Last updated | 2026-12-26 |
+| Status | Ready for implementation – Q-145-01 … Q-145-06 resolved (A each, 2026-12-27) |
+| Last updated | 2026-12-27 |
 | Owners | Siddo987 |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -21,7 +21,7 @@ Today (master `71688b25`) the scheme comes from three places:
 
 This feature makes the scheme one three-way choice (light, dark, system) that Lychee alone sets on `<body>`, applies it before the first paint and follows device changes while the page is open. Layers: one config migration and enum, `vueapp.blade.php` and its CSP hash, the v8 frontend (a small Pinia store, `useDarkMode`, Settings › General, Settings › All settings, Spotlight, two readers), Vite config, strings in every locale. v7 is not changed (N1).
 
-The requirements below follow the recommended option of each open question (A everywhere) and name the question they depend on. They become normative once the owner answers Q-145-01 … Q-145-06.
+Each requirement names the question it settles (all resolved as option A).
 
 ## Goals
 - G1: an admin sets the default scheme to Light, Dark or System; every browser can pick its own.
@@ -154,7 +154,7 @@ None: a display preference, no logs or events.
 ## Documentation Deliverables
 - Roadmap row (Planning now; status updates during implementation).
 - Knowledge map at implementation: Security Headers entry ("two `script-src` hashes" becomes three) and a short "Colour scheme (Feature 145)" entry (config, inline script, store, Nuxt UI colour mode off).
-- No ADR expected: the inline script follows the existing hashed-script pattern; revisit if Q-145-02 resolves otherwise.
+- No ADR: the inline script follows the existing hashed-script pattern (Q-145-02 A).
 
 ## Fixtures & Sample Data
 None.

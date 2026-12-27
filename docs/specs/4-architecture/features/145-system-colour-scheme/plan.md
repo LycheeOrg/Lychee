@@ -1,7 +1,7 @@
 # Feature Plan 145 – System Colour Scheme
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Draft – Q-145-01 … Q-145-06 open; implementation not started  
+_Status:_ Ready – Q-145-01 … Q-145-06 resolved (A each); implementation not started  
 _Last updated:_ 2026-12-26
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -9,7 +9,7 @@ _Last updated:_ 2026-12-26
 ## Vision & Success Criteria
 Light, Dark or System, set by the admin as the default and by each browser for itself; System follows the device at load and while open, with no flash (G1 … G3). Success: S-145-01 … S-145-19 covered by the tests named in the spec; `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=` the six PHP classes below green; `make phpstan` clean; browser check done.
 
-This plan follows the recommended option A of every open question. A different answer changes the increments named in the question's "Spec impact".
+This plan follows option A of every open question, as resolved on 2026-12-27.
 
 ## Scope Alignment
 - **In scope:** FR-145-01 … FR-145-09, NFR-145-01 … NFR-145-05.
@@ -38,22 +38,22 @@ _Drift gate record: pending (implementation not started)._
 ## Increment Map
 
 1. **I1 – Config and migration** (FR-145-01, FR-145-09 `all_settings` part)
-   - _Preconditions:_ Q-145-01 and Q-145-06 answered.
+   - _Preconditions:_ none.
    - _Steps:_ red: `ColorSchemeMigrationTest` (S-145-14, S-145-15); then `App\Enum\ColorScheme`, migration `<date>_replace_dark_mode_enabled_with_color_scheme.php`, `all_settings.php` entries in 26 locales (red first: `ConfigTranslationKeysTest`, `LangTest`); `php artisan typescript:transform`.
    - _Commands:_ `php artisan test --filter=ColorSchemeMigrationTest`, `--filter=ConfigTranslationKeysTest`, `--filter=LangTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
    - _Exit:_ migration both ways green, strings complete.
 2. **I2 – Page and first paint** (FR-145-03, NFR-145-01, NFR-145-02)
-   - _Preconditions:_ I1; Q-145-02 answered.
+   - _Preconditions:_ I1.
    - _Steps:_ red: `SecureHeadersConfigTest` reads every inline script; `ColorSchemePageTest` (S-145-16); `resources/js/tests/views/vueappColorScheme.test.ts` (S-145-12). Then `vueapp.blade.php` (`data-color-scheme`, server class from the enum, the script as first child of `<body>`) and its hash in `config/secure-headers.php`.
    - _Commands:_ `php artisan test --filter=SecureHeadersConfigTest`, `--filter=ColorSchemePageTest`, `vp test resources/js/tests/views/vueappColorScheme.test.ts`.
    - _Exit:_ page renders the scheme before any module script.
 3. **I3 – Store, composable, Nuxt UI off** (FR-145-02, FR-145-04, FR-145-05, FR-145-08)
-   - _Preconditions:_ I2; Q-145-03 answered.
+   - _Preconditions:_ I2.
    - _Steps:_ red: `ColorSchemeState.test.ts` (S-145-01 … 05), `useDarkMode.test.ts` (S-145-06 … 10), `nuxtUiColorMode.test.ts` (S-145-13). Then the store, `useDarkMode` (`set`, `setGlobal`; old exports removed), store creation in `app-v8.ts` instead of `applyStoredDarkModePreference()`, `colorMode: false`, `useInsightsTheme` and `ColorField` read `is_dark`.
    - _Commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
    - _Exit:_ one source for the class, live switching.
 4. **I4 – Controls and strings** (FR-145-06, FR-145-07, FR-145-09, NFR-145-05)
-   - _Preconditions:_ I3; Q-145-04 and Q-145-06 answered.
+   - _Preconditions:_ I3.
    - _Steps:_ red: `useSpotlightSystemActions.test.ts` (S-145-11), `General.colorScheme.test.ts` (S-145-17). Then select options in `constants.ts`, General select, `Settings.vue` hack on `color_scheme`, Spotlight items and `SpotlightSearch.vue` wiring; `settings.php` and `search-palette.php` keys in 26 locales, dead keys removed.
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every control writes the right place.
@@ -85,14 +85,17 @@ _Drift gate record: pending (implementation not started)._
 5. Working-agreement compliance: pass. No dependency; no compatibility code beyond the migration's value mapping (existing `dark`/`light` browser entries stay valid because the key and its values are kept, not through a shim); one concern (colour scheme); behaviour is opt-in through the admin default (fresh and migrated installs keep their scheme).
 6. Tooling readiness: pass. Commands per increment.
 
+2026-12-27, second run (spec author): open questions review **pass**, Q-145-01 … Q-145-06 resolved as A and struck through, spec, plan and tasks no longer wait on them; items 1 and 3 … 6 unchanged (pass).
+
 ## Exit Criteria
 - Commands of I1 … I4 green; `make phpstan` clean; `php artisan typescript:transform` rerun after the enum.
 - No change under `resources/js/v7/`.
 - Browser check done or listed as left for the maintainer.
-- Roadmap and knowledge map updated; drift gate recorded; Q-145-01 … 06 resolved and struck through.
+- Roadmap and knowledge map updated; drift gate recorded.
 
 ## Intent Log
 - 2026-12-26: spec-only phase for discussion #3294 ("light, dark, system"; maintainer: good first issue, Tailwind's system theme snippet). Read the discussion, `useDarkMode.ts`, `vueapp.blade.php`, `config/secure-headers.php`, `SecureHeadersConfigTest`, every `dark_mode_enabled` reader in v7 and v8, Spotlight, Settings and the Nuxt UI `ui()` plugin. Found that Nuxt UI's default `colorMode` already sets `dark` on `<html>` from the device (checked in headless Chromium against the built master bundle), which overrides Light on dark devices; FR-145-05 turns it off. Six questions logged, none answered yet.
+- 2026-12-27: owner chose A for Q-145-01 … Q-145-06; questions struck through, spec status Ready, open-questions gate rerun (pass).
 
 ## Follow-ups / Backlog
 - A visible scheme control for guests (header or footer), if Spotlight turns out to be too hidden.
