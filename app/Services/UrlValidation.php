@@ -395,13 +395,7 @@ class UrlValidation
 			return true;
 		}
 
-		foreach ($this->embeddedIPv4s($bin) as $embedded) {
-			if ($this->isPrivateOrReservedIPv4($embedded)) {
-				return true;
-			}
-		}
-
-		return false;
+		return array_any($this->embeddedIPv4s($bin), fn (string $embedded): bool => $this->isPrivateOrReservedIPv4($embedded));
 	}
 
 	/**
