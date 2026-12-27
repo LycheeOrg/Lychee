@@ -75,7 +75,7 @@ function sentConfigs(call: number) {
 	return vi.mocked(SettingsService.setConfigs).mock.calls[call][0].configs;
 }
 
-describe("v8 WatermarkPreview opened directly (Feature 142, FR-142-01, FR-142-02)", () => {
+describe("v8 WatermarkPreview opened directly", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
 	});
