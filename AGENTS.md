@@ -44,7 +44,7 @@
 - **Straight-line increments.** Keep each increment's control flow flat by delegating validation/normalisation into tiny pure helpers that return simple enums or result records, then compose them instead of introducing inline branching that inflates the branch count per change.
 - **RCI self-review.** Before hand-off, review your own changes, rerun checks, and ensure documentation/test coverage matches the behaviour.
 - **Lint checkpoints.** When introducing new helpers/utilities or editing files prone to style violations (records, DTOs, generated adapters), run the narrowest applicable lint target before the full pipeline (for example `phpstan`). Note the command in the related plan/task so every agent repeats it.
-- **Commit protocol.** Once an increment passes static analysis (`phpstan`), scoped tests (`php artisan test --filter=<ClassName>`) and formatting (`php-cs-fixer`), prepare the commit for the operator instead of executing it yourself. Stage the requested files (or list the exact paths that must be staged), run [./scripts/codex-commit-review.sh](./scripts/codex-commit-review.sh) (or equivalent) to obtain a Conventional Commit message that includes a `Spec impact:` line whenever docs and code change together and contains no semicolons (use multiple `-m` flags for multi-line bodies), then present the staged summary plus copy/paste-ready `git commit …` command. Call out any required environment knobs (for example, `timeout_ms >= 300000` for the managed hooks). The human operator runs those commands locally unless they explicitly delegate the execution back to you.
+- **Commit protocol.** Once an increment passes static analysis (`phpstan`), scoped tests (`php artisan test --filter=<ClassName>`) and formatting (`rector`, then `php-cs-fixer`), prepare the commit for the operator instead of executing it yourself. Stage the requested files (or list the exact paths that must be staged), run [./scripts/codex-commit-review.sh](./scripts/codex-commit-review.sh) (or equivalent) to obtain a Conventional Commit message that includes a `Spec impact:` line whenever docs and code change together and contains no semicolons (use multiple `-m` flags for multi-line bodies), then present the staged summary plus copy/paste-ready `git commit …` command. Call out any required environment knobs (for example, `timeout_ms >= 300000` for the managed hooks). The human operator runs those commands locally unless they explicitly delegate the execution back to you.
   - Pre-commit hooks and the managed quality pipeline routinely take longer than two minutes. When invoking `git commit` (or any command that triggers that pipeline) via the CLI tool, always specify `timeout_ms >= 300000` so the process has enough time to finish cleanly.
 - **Dependencies.** **Never add or upgrade libraries without explicit user approval.** When granted, document the rationale in the feature plan. Dependabot opens weekly update PRs—treat them as scoped requests that still require owner approval before merging.
 - **No surprises.** Avoid destructive commands (e.g., `rm -rf`, `git reset --hard`) unless the user requests them. Stay within the repository sandbox.
@@ -68,20 +68,22 @@
 - **Quality gate for Laravel projects:** Run formatting, tests, and static analysis before considering work complete. Only run checks for file types that were modified:
   
   **PHP changes** (if `.php` files were modified):
-  1. `vendor/bin/php-cs-fixer fix` — apply PHP code style fixes
-  2. `php artisan test --filter=<ClassName>` for every test class touched by or related to the change — all must pass
-  3. `make phpstan` — PHPStan at the level configured in `phpstan.neon`; fix all errors before committing
+  1. `vendor/bin/rector process` — apply the Rector rules from `rector.php` (CI fails when Rector would still change a file); run it before php-cs-fixer, which tidies Rector's output
+  2. `vendor/bin/php-cs-fixer fix` — apply PHP code style fixes
+  3. `php artisan test --filter=<ClassName>` for every test class touched by or related to the change — all must pass
+  4. `make phpstan` — PHPStan at the level configured in `phpstan.neon`; fix all errors before committing
   
   **Frontend changes** (if `.vue`, `.ts`, `.js`, or `.css` files were modified):
   1. `vp check --fix` — format (Oxfmt) and lint (Oxlint) the frontend sources through Vite+
   2. `vp run typecheck` — TypeScript type-check (`vue-tsc`) must pass
   
   **Full quality gate** (if both PHP and frontend files were modified):
-  1. `vendor/bin/php-cs-fixer fix`
-  2. `vp check --fix`
-  3. `vp run typecheck`
-  4. `php artisan test --filter=<ClassName>` (every touched or related test class)
-  5. `make phpstan`
+  1. `vendor/bin/rector process`
+  2. `vendor/bin/php-cs-fixer fix`
+  3. `vp check --fix`
+  4. `vp run typecheck`
+  5. `php artisan test --filter=<ClassName>` (every touched or related test class)
+  6. `make phpstan`
 - Update/close entries in the feature's `open-questions.md`.
 - Summarise any lasting decisions in the appropriate ADR (if applicable).
 - Publish prompt and tool usage notes alongside the feature plan update so future agents understand how the iteration unfolded.

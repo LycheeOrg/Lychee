@@ -1,6 +1,6 @@
 # Quality Gate – Usage & Troubleshooting
 
-_Last updated: October 31, 2026_
+_Last updated: December 27, 2026_
 
 The quality gate for Lychee enforces code style, static analysis, and test coverage standards across both backend (PHP/Laravel) and frontend (Vue3/TypeScript) code. Run the appropriate checks locally before committing changes, and rely on the CI workflow ([.github/workflows/CICD.yml](../../../.github/workflows/CICD.yml)) for enforcement on every push and pull request.
 
@@ -11,6 +11,7 @@ This guide is aligned with the coding conventions defined in [docs/specs/3-refer
 ### Full Quality Gate (Both PHP and Frontend Modified)
 
 ```bash
+vendor/bin/rector process      # Apply the Rector rules (before php-cs-fixer)
 vendor/bin/php-cs-fixer fix    # Apply PHP code style fixes
 vp check --fix                 # Format (Oxfmt) and lint (Oxlint) the frontend sources
 vp run typecheck               # TypeScript type-check (vue-tsc)
@@ -21,6 +22,7 @@ make phpstan                   # Run static analysis
 ### PHP-Only Changes
 
 ```bash
+vendor/bin/rector process      # Apply the Rector rules (before php-cs-fixer)
 vendor/bin/php-cs-fixer fix    # Apply PHP code style fixes
 php artisan test --filter=<ClassName>   # Tests touched by/related to the change
 make phpstan                   # Run static analysis (level from phpstan.neon)
@@ -37,7 +39,19 @@ vp run typecheck               # TypeScript type-check (vue-tsc)
 
 ### PHP Backend Quality Checks
 
-#### 1. Code Style Formatting: `vendor/bin/php-cs-fixer fix`
+#### 1. Rector: `vendor/bin/rector process`
+
+Applies the automated refactorings configured in `rector.php` (type declarations, dead code removal, code quality rules, and the custom `Scripts\Rector\VariableCasingRector`). CI runs `vendor/bin/rector process --dry-run` and fails when Rector would still change a file.
+
+**When to run:**
+- Before every commit that touches `.php` files
+- Before php-cs-fixer: php-cs-fixer tidies Rector's output (for example it moves the license header back above `declare(strict_types=1);`)
+
+**Configuration:** `rector.php` at repository root; custom rules live in `scripts/Rector/`
+
+**Check only:** `vendor/bin/rector process --dry-run` prints the diff without writing it.
+
+#### 2. Code Style Formatting: `vendor/bin/php-cs-fixer fix`
 
 Applies PSR-4 coding standards and Lychee-specific formatting rules using PHP CS Fixer.
 
@@ -54,7 +68,7 @@ Applies PSR-4 coding standards and Lychee-specific formatting rules using PHP CS
 - Spacing and indentation
 - Brace placement
 
-#### 2. Tests: `php artisan test --filter=<ClassName>`
+#### 3. Tests: `php artisan test --filter=<ClassName>`
 
 Run every test class touched by or related to the change. Never run `php artisan test` unfiltered or a whole `--testsuite=` locally; CI runs the full suite. Never run two test commands concurrently: they share the SQLite test database.
 
@@ -72,7 +86,7 @@ Run every test class touched by or related to the change. Never run `php artisan
 php artisan test --filter=AlbumTest
 ```
 
-#### 3. Static Analysis: `make phpstan`
+#### 4. Static Analysis: `make phpstan`
 
 Runs PHPStan at the level configured in `phpstan.neon` to catch type errors, undefined variables, and other static analysis violations.
 
@@ -125,6 +139,7 @@ GitHub Actions runs the full quality gate on every push and pull request via `.g
 
 **CI checks include:**
 - PHP CS Fixer (must pass with no changes)
+- Rector dry run (must report no pending changes; same `1️⃣ PHP 8.4 - Code Style errors` job as PHP CS Fixer)
 - PHPStan at the configured level (must pass with no new violations)
 - Full PHPUnit test suite (all tests must pass)
 - Frontend formatting and linting
@@ -147,6 +162,14 @@ GitHub Actions runs the full quality gate on every push and pull request via `.g
 
 **Problem:** Formatting conflicts with IDE
 - **Solution:** Configure your IDE to use the project's `.php-cs-fixer.php` configuration
+
+### Rector Issues
+
+**Problem:** "1 file would have been changed (dry-run) by Rector"
+- **Solution:** Run `vendor/bin/rector process`, then `vendor/bin/php-cs-fixer fix`, review the diff and commit it
+
+**Problem:** Rector produces broken code (two rules rewriting the same node)
+- **Solution:** Write the code in the form Rector already accepts, or skip the rule for that file in the `withSkip()` list of `rector.php` with a comment giving the reason
 
 ### PHPStan Issues
 
@@ -205,4 +228,4 @@ GitHub Actions runs the full quality gate on every push and pull request via `.g
 
 ---
 
-*Last updated: October 31, 2026*
+*Last updated: December 27, 2026*

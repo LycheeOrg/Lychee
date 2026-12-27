@@ -75,7 +75,7 @@ class VueController extends Controller
 				session()->now('photo', $photo);
 			}
 		} catch (ModelNotFoundException $e) {
-			throw new NotFoundHttpException(previous: $e);
+			throw new NotFoundHttpException('', $e);
 		}
 
 		if ($photo !== null) {

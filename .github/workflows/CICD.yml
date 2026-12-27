@@ -74,6 +74,8 @@ jobs:
               - 'phpstan-baseline.neon'
               - 'phpstan/**'
               - '.php-cs-fixer.php'
+              - 'rector.php'
+              - 'scripts/Rector/**'
               - 'phpunit.xml'
               - 'phpunit.ci.xml'
               - 'phpunit.pgsql.xml'
@@ -161,10 +163,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install dependencies
+        id: install
         uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
       - name: Check source code for code style errors
         run: vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --verbose --diff --dry-run
+
+      # Runs even when php-cs-fixer fails, so one CI run reports both.
+      - name: Check source code for pending Rector changes
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: vendor/bin/rector process --dry-run --no-progress-bar
 
   phpstan:
     name: 1️⃣ PHP 8.4 - PHPStan
