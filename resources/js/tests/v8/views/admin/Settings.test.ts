@@ -13,6 +13,7 @@ import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import ConfirmSave from "@/v8/components/settings/ConfirmSave.vue";
 import SettingsSearchResults from "@/v8/components/settings/SettingsSearchResults.vue";
 import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
+import SelectOptionsField from "@/v8/components/forms/settings/SelectOptionsField.vue";
 import SettingsService from "@/services/settings-service";
 import MaintenanceService from "@/services/maintenance-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -60,7 +61,7 @@ function freshConfigs(values: Record<string, string> = {}, isPasswordSet = true)
 		category(
 			"System",
 			[
-				config("dark_mode_enabled", "0|1", value("dark_mode_enabled", "0"), { documentation: "Dark mode" }),
+				config("color_scheme", "light|dark|system", value("color_scheme", "light"), { documentation: "Colour scheme" }),
 				config("lang", "string", value("lang", "en"), { documentation: "Language" }),
 				config("primary_color", "color", value("primary_color", "#00A6F4"), { documentation: "Primary colour" }),
 				config("nsfw_visible", "0|1", value("nsfw_visible", "0"), { documentation: "Sensitive albums visible" }),
@@ -624,9 +625,13 @@ describe("v8 Settings", () => {
 			expect(rowOf("gallery_password").textContent).toContain("settings.password_field.not_set");
 		});
 
-		it("switches dark mode after a Save by the value it sent", async () => {
+		it("applies the colour scheme after a Save by the value it sent (FR-145-06)", async () => {
 			await mountSettings("System");
-			await toggle("dark_mode_enabled");
+			wrapper!
+				.findAllComponents(SelectOptionsField)
+				.find((field) => (field.props() as { config: { key: string } }).config.key === "color_scheme")!
+				.vm.$emit("filled", "color_scheme", "dark");
+			await nextTick();
 
 			await clickSave();
 

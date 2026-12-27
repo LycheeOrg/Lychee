@@ -150,6 +150,14 @@
 							@reset="reset"
 						/>
 						<SelectOptionsField
+							v-else-if="config.key === 'color_scheme'"
+							:config="config"
+							:options="colorSchemeOptions"
+							:mapper="SelectBuilders.buildColorScheme"
+							@filled="filled"
+							@reset="reset"
+						/>
+						<SelectOptionsField
 							v-else-if="config.type === 'currency'"
 							:config="config"
 							:options="currencyOptions"
@@ -205,6 +213,7 @@ import {
 	toolsOptions,
 	currencyOptions,
 	paginationUiModeOptions,
+	colorSchemeOptions,
 } from "@/config/constants";
 import StringField from "@/v8/components/forms/settings/StringField.vue";
 import PasswordField from "@/v8/components/forms/settings/PasswordField.vue";

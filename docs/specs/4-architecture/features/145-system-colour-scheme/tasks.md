@@ -55,11 +55,11 @@ _Last updated: 2026-12-27_
 
 ### I4 – Controls and strings
 
-- [ ] T-145-10 – Control tests, red (FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17).  
+- [x] T-145-10 – Control tests, red (FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17).  
   _Intent:_ `resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts` (two inactive schemes with label and icon; admin → `setGlobal`, guest → `set`); `resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (select shows the three options, a change calls `setGlobal`, failure keeps the previous value; `ConfigGroup` renders `color_scheme` as the select); the Spotlight test also covers a failing `setGlobal` (error toast).  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (fail).
 
-- [ ] T-145-11 – Settings controls (FR-145-06).  
+- [x] T-145-11 – Settings controls (FR-145-06).  
   _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through `setGlobal()` with the usual toast and `refresh`; `ConfigGroup.vue`: a `SelectOptionsField` branch for `color_scheme` before the generic `|` branch; `Settings.vue`: the hack sets the store's `default_scheme` and clears this browser's choice when `color_scheme` was saved.  
   _Verification commands:_ `vp test resources/js/tests/v8/components/settings/General.colorScheme.test.ts`, `vp check --fix`, `vp run typecheck`.
 
@@ -67,7 +67,7 @@ _Last updated: 2026-12-27_
   _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and catches a failing `setGlobal` with an error toast.  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts`, `vp run typecheck`.
 
-- [ ] T-145-13 – UI strings (FR-145-09, DO-145-04, S-145-19).  
+- [x] T-145-13 – UI strings (FR-145-09, DO-145-04, S-145-19).  
   _Intent:_ `settings.system.color_scheme`, `color_scheme_light`, `color_scheme_dark`, `color_scheme_system` and `search-palette.system_mode` in all 26 locales with English text (scripted copy); `settings.system.use_dark_mode` kept, v7's `General.vue` still reads it (N1). No rewording of other locales. Nothing under `resources/js/v7` changes (FR-145-10 dropped).  
   _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
 

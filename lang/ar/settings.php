@@ -25,6 +25,10 @@ return [
     'system' => [
         'header' => 'النظام',
         'use_dark_mode' => 'استخدام الوضع الداكن لـ Lychee',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'اللغة المستخدمة بواسطة Lychee',
         'nsfw_album_visibility' => 'جعل الألبومات الحساسة مرئية افتراضيًا.',
         'nsfw_album_explanation' => 'إذا كان الألبوم عامًا، فإنه لا يزال متاحًا، ولكنه مخفي عن العرض ويمكن <b>إظهاره بالضغط على <kbd>H</kbd></b>.',

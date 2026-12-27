@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => 'Hệ thống',
         'use_dark_mode' => 'Dùng chế độ tối cho Lychee',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Ngôn ngữ dùng cho Lychee',
         'nsfw_album_visibility' => 'Hiển thị album Nhạy cảm theo mặc định.',
         'nsfw_album_explanation' => 'Nếu album ở chế độ công khai, album vẫn có thể truy cập được, chỉ bị ẩn khỏi chế độ xem và <b>có thể hiện ra bằng cách nhấn <kbd>H</kbd></b>.',

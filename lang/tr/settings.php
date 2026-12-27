@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => 'Sistem',
         'use_dark_mode' => 'Lychee için karanlık modu kullan',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Lychee tarafından kullanılan dil',
         'nsfw_album_visibility' => 'Hassas albümleri varsayılan olarak görünür yap.',
         'nsfw_album_explanation' => 'Albüm herkese açıksa yine de erişilebilir; yalnızca görünümden gizlenir ve <b><kbd>H</kbd> tuşuna basılarak gösterilebilir</b>.',

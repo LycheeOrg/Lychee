@@ -147,6 +147,7 @@ import { filterConfigCategories, isSettingShown, searchTerms } from "@/v8/utils/
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useSettingsStore } from "@/stores/SettingsState";
 import { storeToRefs } from "pinia";
+import { useDarkMode } from "@/v8/composables/useDarkMode";
 
 const props = defineProps<{
 	tab: string | undefined;
@@ -167,6 +168,7 @@ const { spliter } = useSplitter();
 const translation = useTranslation();
 const { tCatName, tCatDesc } = translation;
 const { is_old_style } = storeToRefs(useLycheeStateStore());
+const { applyGlobal } = useDarkMode();
 
 // Page state only: never in the URL, gone when the page is left (FR-139-08).
 const query = ref("");
@@ -269,7 +271,7 @@ function save() {
 		.write(sent, () => SettingsService.setConfigs({ configs: sent }).then((response) => response.data))
 		.then((done) => {
 			if (done) {
-				setDarkMode(sent); // This is a hack to set the dark mode immediately
+				applyColorScheme(sent);
 				toast.add({
 					severity: "success",
 					summary: trans("settings.toasts.change_saved"),
@@ -298,12 +300,11 @@ watch(is_busy, async (isBusy) => {
 	}
 });
 
-function setDarkMode(sent: App.Http.Resources.Editable.EditableConfigResource[]) {
-	const isDark = sent.find((c) => c.key === "dark_mode_enabled")?.value;
-	if (isDark === "1") {
-		document.body.classList.add("dark");
-	} else if (isDark === "0") {
-		document.body.classList.remove("dark");
+// A saved admin default applies at once and drops this browser's own choice (FR-145-06).
+function applyColorScheme(sent: App.Http.Resources.Editable.EditableConfigResource[]) {
+	const scheme = sent.find((c) => c.key === "color_scheme")?.value;
+	if (scheme) {
+		applyGlobal(scheme as App.Enum.ColorScheme);
 	}
 }
 
