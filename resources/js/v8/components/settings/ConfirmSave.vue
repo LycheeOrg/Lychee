@@ -41,15 +41,15 @@
 			</div>
 			<div class="flex items-center justify-end">
 				<UTooltip :text="$t('settings.all.old_setting_style')">
-					<div
-						:class="{
-							'cursor-pointer px-4': true,
-							'text-primary-400': is_old_style,
-							'text-muted': !is_old_style,
-						}"
-					>
-						<UIcon name="lucide:edit" @click="is_old_style = !is_old_style" />
-					</div>
+					<UButton
+						icon="lucide:edit"
+						variant="link"
+						:color="is_old_style ? 'primary' : 'neutral'"
+						class="px-4"
+						:aria-label="$t('settings.all.old_setting_style')"
+						:aria-pressed="is_old_style"
+						@click="is_old_style = !is_old_style"
+					/>
 				</UTooltip>
 			</div>
 			<div

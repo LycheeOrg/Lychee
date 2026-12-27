@@ -6,7 +6,7 @@
 				v-if="category.configs.some((c) => mountedKeys.has(c.key))"
 				v-show="shownCategories.has(category.cat)"
 				:legend="tCatName({ key: category.cat, name: category.name })"
-				legend-class="text-primary"
+				legend-class="text-primary-700 dark:text-primary"
 			>
 				<ConfigGroup
 					v-model:hovered-required-keys="hoveredRequiredKeys"

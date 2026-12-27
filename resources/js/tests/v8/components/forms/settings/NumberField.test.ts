@@ -51,4 +51,21 @@ describe("NumberField", () => {
 
 		expect((wrapper.find("input").element as HTMLInputElement).value).toBe("2019");
 	});
+
+	it("names its input with a label element", () => {
+		const wrapper = mountField("2019");
+
+		const label = wrapper.find("label");
+		expect(label.attributes("for")).toBe("site_copyright_begin");
+		expect(label.text()).toBe("Initial year of copyright");
+		expect(wrapper.find("input").attributes("id")).toBe("site_copyright_begin");
+	});
+
+	it("gives the value room for six digits next to the step buttons", () => {
+		const wrapper = mountField("86400");
+
+		const root = wrapper.find("input").element.parentElement!;
+		expect(root.classList).toContain("w-36");
+		expect(root.classList).not.toContain("w-28");
+	});
 });

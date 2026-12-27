@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import { type DOMWrapper, flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { nextTick, reactive } from "vue";
 import Settings from "@/v8/views/admin/Settings.vue";
@@ -456,6 +456,38 @@ describe("v8 Settings", () => {
 			await search("");
 			expect(wrapper!.findAllComponents(ConfigGroup)).toHaveLength(1);
 			expect(count("site_title")).toBe(1);
+		});
+	});
+
+	describe("legend and sidebar colour", () => {
+		// `text-primary` is 2.72:1 on white; the light theme takes the 700 shade, the dark theme keeps its colour.
+		function expectDarkerShade(elements: DOMWrapper<Element>[]) {
+			expect(elements.length).toBeGreaterThan(0);
+			for (const element of elements) {
+				expect(element.classes()).toEqual(expect.arrayContaining(["text-primary-700", "dark:text-primary"]));
+				expect(element.classes()).not.toContain("text-primary");
+			}
+		}
+
+		function legends() {
+			return wrapper!.findAll("legend").filter((l) => l.isVisible());
+		}
+
+		for (const tab of ["Gallery", "CssJs"]) {
+			it(`on the tab '${tab}' and its sidebar entry`, async () => {
+				await mountSettings(tab, { CssJs: false });
+
+				expectDarkerShade(legends());
+				expectDarkerShade(wrapper!.findAll("nav a.font-semibold"));
+			});
+		}
+
+		it("in the search results", async () => {
+			await mountSettings("Gallery");
+			await search("frame");
+
+			expect(isSearching()).toBe(true);
+			expectDarkerShade(legends());
 		});
 	});
 

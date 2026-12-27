@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConfirmSave from "@/v8/components/settings/ConfirmSave.vue";
+import { useLycheeStateStore } from "@/stores/LycheeState";
 import { stubs } from "./settingsStubs";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
@@ -60,6 +61,24 @@ describe("ConfirmSave", () => {
 		expect(spacers(true)).toHaveLength(0);
 		expect(spacers(false)).toHaveLength(2);
 		expect(spacers()).toHaveLength(2);
+	});
+
+	it("toggles Old settings style with a named button that tells its state", async () => {
+		const wrapper = mount(ConfirmSave, {
+			props: { isSaveVisible: false, hasExperts: true, isCollapsed: false, areAllSettingsEnabled: false },
+			global: { mocks: { $t: (key: string) => key }, stubs: { ...stubs, RouterLink: true } },
+		});
+		const toggle = wrapper.find("button[aria-pressed]");
+
+		expect(toggle.exists()).toBe(true);
+		expect(toggle.attributes("type")).toBe("button");
+		expect(toggle.attributes("aria-label")).toBe("settings.all.old_setting_style");
+		expect(toggle.attributes("aria-pressed")).toBe("false");
+
+		await toggle.trigger("click");
+
+		expect(useLycheeStateStore().is_old_style).toBe(true);
+		expect(toggle.attributes("aria-pressed")).toBe("true");
 	});
 
 	it("keeps Save enabled otherwise", () => {

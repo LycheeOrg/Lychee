@@ -1,10 +1,10 @@
 <template>
 	<div>
 		<div class="flex items-center gap-4 justify-between">
-			<div class="w-1/2 sm:w-full" :class="props.config.require_se ? 'text-primary' : 'text-highlighted'">
+			<label :for="props.config.key" class="w-1/2 sm:w-full" :class="props.config.require_se ? 'text-primary' : 'text-highlighted'">
 				{{ tDoc(props.config) }}
 				<SETag v-if="config.require_se" />
-			</div>
+			</label>
 			<div class="flex gap-4 items-center">
 				<ResetField v-if="changed" @click="reset" />
 				<UInputNumber
@@ -13,7 +13,7 @@
 					:min="props.min"
 					:max="props?.max ?? undefined"
 					:format-options="{ useGrouping: false }"
-					class="w-28"
+					class="w-36"
 					@update:model-value="update"
 				/>
 			</div>
