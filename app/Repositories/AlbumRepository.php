@@ -78,7 +78,7 @@ class AlbumRepository
 			$tags,
 			fn (): LengthAwarePaginator => $this->queryChildrenPaginated($album_id, $sorting, $per_page),
 			fn (LengthAwarePaginator $result): array => $this->cache_key_provider->albumTags(
-				array_map(fn (Album $album) => $album->id, $result->items())
+				array_map(fn (Album $album): string => $album->id, $result->items())
 			),
 		);
 
@@ -146,7 +146,7 @@ class AlbumRepository
 			$tags,
 			fn (): LengthAwarePaginator => $this->queryMatchingAlbumsForTagPaginated($tag_ids, $tag_album->is_and, $unlocked_album_ids, $per_page),
 			fn (LengthAwarePaginator $result): array => $this->cache_key_provider->albumTags(
-				array_map(fn (Album $album) => $album->id, $result->items())
+				array_map(fn (Album $album): string => $album->id, $result->items())
 			),
 		);
 
@@ -253,7 +253,7 @@ class AlbumRepository
 			$tags,
 			fn (): LengthAwarePaginator => $this->queryMatchingAlbumsForPersonPaginated($person_album, $unlocked_album_ids, $per_page),
 			fn (LengthAwarePaginator $result): array => $this->cache_key_provider->albumTags(
-				array_map(fn (Album $album) => $album->id, $result->items())
+				array_map(fn (Album $album): string => $album->id, $result->items())
 			),
 		);
 

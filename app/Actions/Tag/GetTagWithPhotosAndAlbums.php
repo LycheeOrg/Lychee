@@ -126,7 +126,7 @@ readonly class GetTagWithPhotosAndAlbums
 			],
 			fn (): \Illuminate\Database\Eloquent\Collection => $this->queryAccessibleAlbums($tag, $user, $unlocked_album_ids),
 			fn (\Illuminate\Database\Eloquent\Collection $albums): array => $this->cache_key_provider->albumTags(
-				$albums->map(fn (Album $album) => $album->id)->all()
+				$albums->map(fn (Album $album): string => $album->id)->all()
 			),
 		);
 

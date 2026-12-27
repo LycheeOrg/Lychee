@@ -43,9 +43,9 @@ final class FormatAccumulator
 	public function __construct()
 	{
 		foreach ([self::ALL, self::PHOTOS, self::VIDEOS] as $media) {
-			$this->orientations[$media] = array_fill_keys(array_map(fn (ImageOrientation $o) => $o->value, ImageOrientation::cases()), 0);
+			$this->orientations[$media] = array_fill_keys(array_map(fn (ImageOrientation $o): string => $o->value, ImageOrientation::cases()), 0);
 		}
-		$this->groups = array_fill_keys(array_map(fn (AspectRatioGroup $g) => $g->value, AspectRatioGroup::cases()), 0);
+		$this->groups = array_fill_keys(array_map(fn (AspectRatioGroup $g): string => $g->value, AspectRatioGroup::cases()), 0);
 	}
 
 	public function add(PhotoRow $row): void
