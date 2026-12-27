@@ -100,7 +100,7 @@ class DeleteMissingPhotos implements ImportPipe
 	private function findMissingPhotos(FolderNode $node): Collection
 	{
 		// Get all photo filenames in the directory
-		$existing_filenames = array_map(fn (string $path): string => basename($path), $node->images);
+		$existing_filenames = array_map(basename(...), $node->images);
 		$existing_filenames_no_ext = array_map(fn (string $path): string => pathinfo($path, PATHINFO_FILENAME), $node->images);
 		$existing_files = array_merge($existing_filenames, $existing_filenames_no_ext);
 

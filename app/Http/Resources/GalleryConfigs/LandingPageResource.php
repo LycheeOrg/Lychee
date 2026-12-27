@@ -239,7 +239,7 @@ class LandingPageResource extends Data
 	 */
 	private function featuredResources(array $items): array
 	{
-		$display_photos = array_map(fn (Photo|Album $item): ?Photo => LandingFeaturedContentResource::displayPhotoOf($item), $items);
+		$display_photos = array_map(LandingFeaturedContentResource::displayPhotoOf(...), $items);
 		$is_protected = resolve(ResolveProtectedPhotos::class)->do(
 			collect($display_photos)->filter(fn (?Photo $photo): bool => $photo !== null)->values(),
 			Auth::user(),

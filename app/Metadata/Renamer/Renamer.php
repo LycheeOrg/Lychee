@@ -188,7 +188,7 @@ class Renamer
 			return $inputs;
 		}
 
-		return array_map(fn (string $input): string => $this->handle($input), $inputs);
+		return array_map($this->handle(...), $inputs);
 	}
 
 	/**

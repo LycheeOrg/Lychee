@@ -43,6 +43,6 @@ class ExifCountsResource extends Data
 			return $by_count !== 0 ? $by_count : strnatcmp(strval($a), strval($b));
 		});
 
-		return new self(array_map(fn (int|string $key): string => strval($key), array_keys($counts_by_key)), array_values($counts_by_key));
+		return new self(array_map(strval(...), array_keys($counts_by_key)), array_values($counts_by_key));
 	}
 }
