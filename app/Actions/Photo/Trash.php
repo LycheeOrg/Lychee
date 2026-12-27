@@ -32,10 +32,10 @@ use Illuminate\Support\Facades\DB;
  *
  * Every method runs in one transaction and returns the ids it trashed.
  */
-final class Trash
+final readonly class Trash
 {
 	public function __construct(
-		private readonly CommentReferences $comment_references,
+		private CommentReferences $comment_references,
 	) {
 	}
 

@@ -33,7 +33,7 @@ return new class() extends Migration {
 	private const OLD_WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
 	private const NEW_WIDE = 'sv_photo_type_version_ratio_dims_index';
 
-	private OptimizeTables $optimize;
+	private readonly OptimizeTables $optimize;
 
 	public function __construct()
 	{
