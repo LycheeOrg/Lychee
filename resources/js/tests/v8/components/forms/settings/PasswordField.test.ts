@@ -84,11 +84,14 @@ const clear = () => wrapper!.findAll("button").find((b) => b.text() === "setting
 describe("PasswordField", () => {
 	beforeEach(() => {
 		setActivePinia(createPinia());
+		// A stopped clock: the reset click comes in the same millisecond as the reset action appears, as it can in CI.
+		vi.spyOn(Date, "now").mockReturnValue(1_000_000);
 	});
 
 	afterEach(() => {
 		wrapper?.unmount();
 		wrapper = undefined;
+		vi.restoreAllMocks();
 	});
 
 	it("shows no reset action without a change", () => {
