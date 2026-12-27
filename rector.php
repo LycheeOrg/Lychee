@@ -40,6 +40,7 @@ use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php82\Rector\Class_\ReadOnlyClassRector;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
+use Rector\Php84\Rector\Foreach_\ForeachToArrayAllRector;
 use Rector\Php84\Rector\Foreach_\ForeachToArrayAnyRector;
 use Rector\Php84\Rector\MethodCall\NewMethodCallWithoutParenthesesRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
@@ -78,7 +79,7 @@ $rectorConfig = RectorConfig::configure()
 		__DIR__ . '/scripts',
 		__DIR__ . '/tests',
 	])
-	->withPhpSets(php80: true)
+	->withPhpSets()
 	// match .php-cs-fixer.php, so reprinted docblocks keep their tabs
 	->withIndent("\t", 1)
 	->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, typeDeclarationDocblocks: true);
@@ -149,6 +150,13 @@ $rectorConfig->withRules([
 	// dns_get_record() returns false on failure, Safe would make it throw
 	ClosureFromCallableToFirstClassCallableRector::class => [
 		__DIR__ . '/app/Services/UrlValidation.php',
+	],
+	// loaded before the PHP version is known, keep the syntax of older versions
+	ForeachToArrayAllRector::class => [
+		__DIR__ . '/bootstrap/PanicAttack.php',
+	],
+	FunctionFirstClassCallableRector::class => [
+		__DIR__ . '/bootstrap/initialize.php',
 	],
 	__DIR__ . '/app/Metadata/Laminas/Unicode.php',
 	// may be done in another PR
