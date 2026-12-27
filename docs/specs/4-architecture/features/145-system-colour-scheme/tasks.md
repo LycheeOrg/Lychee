@@ -26,11 +26,11 @@ _Last updated: 2026-12-27_
 
 ### I2 – Page and first paint
 
-- [ ] T-145-04 – Page, CSP and script tests, red (FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18).  
+- [x] T-145-04 – Page, CSP and script tests, red (FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18).  
   _Intent:_ `SecureHeadersConfigTest::testScriptHashesMatchTheInlineScripts` hashes every `<script>` block of each view (`preg_match_all`); `tests/Feature_v3/ColorScheme/ColorSchemePageTest.php` (as `ClientCacheMetaTest`): `GET /gallery` per admin default shows `<body class="antialiased dark" data-color-scheme="dark">`, no `dark` for `light` and `system`, and the script; `resources/js/tests/views/vueappColorScheme.test.ts` cuts the script from `resources/views/vueapp.blade.php` and runs it in jsdom for default × choice × device and a throwing `localStorage`.  
   _Verification commands:_ `php artisan test --filter=ColorSchemePageTest`, `vp test resources/js/tests/views/vueappColorScheme.test.ts` (both fail). `SecureHeadersConfigTest` stays green until T-145-05 adds the script, then fails until the hash is listed.
 
-- [ ] T-145-05 – View and hash (FR-145-03).  
+- [x] T-145-05 – View and hash (FR-145-03).  
   _Intent:_ `vueapp.blade.php`: one `<body>` tag with the server class from the enum and `data-color-scheme`, the static script (spec appendix) as its first child; its SHA-256 in `config/secure-headers.php` with a comment line like the other two.  
   _Verification commands:_ `php artisan test --filter=SecureHeadersConfigTest`, `php artisan test --filter=ColorSchemePageTest`, `vp test resources/js/tests/views/vueappColorScheme.test.ts`.
 

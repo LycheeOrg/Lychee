@@ -479,6 +479,9 @@ return [
 					// resources/views/vueapp.blade.php: legacy v4 #album/photo redirect (LEGACY_V4_REDIRECT)
 					'/YUD5b5Ze0TEXHUw/Vl3MbJXEKRQ1Hg6jBoeNlyFnec=',
 
+					// resources/views/vueapp.blade.php: colour scheme before the first paint (Feature 145)
+					'hSu/nuVCeNxhnseMa7Tpmjzr+0AU7ji9FibILZl3Zio=',
+
 					// resources/views/update/error.blade.php: migration form
 					'hHvKTS0wUaMuiFMar2j4TbjYjlLQMR/c5b0bA9DLi6g=',
 				],

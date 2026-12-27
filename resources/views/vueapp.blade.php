@@ -38,11 +38,18 @@
 </script>
 @endif
 {{-- End of work around... --}}
-@if(request()->configs()->getValueAsEnum('color_scheme', \App\Enum\ColorScheme::class) === \App\Enum\ColorScheme::DARK)
-    <body class="antialiased dark">
-@else
-    <body class="antialiased">
-@endif
+@php($color_scheme = request()->configs()->getValueAsEnum('color_scheme', \App\Enum\ColorScheme::class))
+<body class="antialiased{{ $color_scheme === \App\Enum\ColorScheme::DARK ? ' dark' : '' }}" data-color-scheme="{{ $color_scheme?->value }}">
+{{-- Applies this browser's choice before the first paint. Static text: its SHA-256 is listed in config/secure-headers.php. --}}
+<script>
+(function () {
+	var scheme = document.body.dataset.colorScheme;
+	try {
+		scheme = localStorage.getItem("lychee-dark-mode-override") || scheme;
+	} catch (e) {}
+	document.body.classList.toggle("dark", scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+})();
+</script>
         <x-warning-misconfiguration />
     @include('includes.svg')
 	<div id="app" class="w-full3 isolate">
