@@ -1,6 +1,6 @@
 # Feature 145 Tasks – System Colour Scheme
 
-_Status: I1 … I4 done; T-145-14 (browser check) open_  
+_Status: I1 … I4 and T-145-14 done_  
 _Last updated: 2026-12-27_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -73,9 +73,10 @@ _Last updated: 2026-12-27_
 
 ### I5 – Gate and docs
 
-- [ ] T-145-14 – Browser check (NFR-145-01, NFR-145-05, S-145-13).  
+- [x] T-145-14 – Browser check (NFR-145-01, NFR-145-05, S-145-13).  
   _Intent:_ Chromium with emulated light and dark: each admin default × browser choice, reload with cache off and CPU throttled (no flash), flip the emulated scheme while open (System follows, Light/Dark stay), `<html>` never gets `dark`, General select by keyboard, Spotlight at 390 px.  
-  _Verification commands:_ manual or Playwright script; result noted in the plan.
+  _Verification commands:_ manual or Playwright script; result noted in the plan.  
+  _Result:_ passed after one fix: the inline script after `<body>` waited for the head stylesheets and let the server class paint first, so it moved into `<head>` (FR-145-03). Details in the plan's drift gate report.
 
 - [x] T-145-15 – Docs and drift gate.  
   _Intent:_ knowledge map (Security Headers: three hashes; new "Colour scheme (Feature 145)" entry), how-to `customize-v8-nuxt-ui.md` (dark-mode check and colour-mode paragraph), ADR-145-01 status to Accepted, roadmap row, drift gate table in the plan.  

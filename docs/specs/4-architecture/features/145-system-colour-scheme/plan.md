@@ -1,7 +1,7 @@
 # Feature Plan 145 – System Colour Scheme
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Implementation done except the browser check (T-145-14); Q-145-01 … Q-145-06 resolved (A each)  
+_Status:_ Implementation and browser check (T-145-14) done; Q-145-01 … Q-145-06 resolved (A each)  
 _Last updated:_ 2026-12-27
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -35,17 +35,17 @@ After the last task: re-read FR/NFR/S rows against code and tests, record a Requ
 
 ### Drift gate report – 2026-12-27
 
-Every task of tasks.md is done except T-145-14 (browser check), left to the owner; the gate below was run on the last commit of I4.
+Every task of tasks.md is done. The gate below was run on the last commit of I4, the browser check on the fix it led to.
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
 | FR-145-01 | `App\Enum\ColorScheme`, `2026_12_27_000001_replace_dark_mode_enabled_with_color_scheme` (plain `Migration`), `App.Enum.ColorScheme` in `lychee.d.ts` | `ColorSchemeMigrationTest`, `ConfigTranslationKeysTest` |
 | FR-145-02 | `stores/ColorSchemeState.ts` (`browser_scheme`, `scheme`), `useDarkMode().set()` | `ColorSchemeState.test.ts`, `useDarkMode.test.ts` |
-| FR-145-03, NFR-145-01, NFR-145-02, NFR-145-04 | `vueapp.blade.php` (`<body>` class and `data-color-scheme`, inline script), its hash in the non-PayPal list of `config/secure-headers.php` | `ColorSchemePageTest`, `vueappColorScheme.test.ts` (3 × 4 × 2 matrix and a throwing `localStorage`), `SecureHeadersConfigTest`; no-flash check in the browser open (T-145-14) |
+| FR-145-03, NFR-145-01, NFR-145-02, NFR-145-04 | `vueapp.blade.php` (`<body>` class and `data-color-scheme`, inline script), its hash in the non-PayPal list of `config/secure-headers.php` | `ColorSchemePageTest`, `vueappColorScheme.test.ts` (3 × 4 × 2 matrix and a throwing `localStorage`), `SecureHeadersConfigTest`; browser check (T-145-14) |
 | FR-145-04 | store `is_system_dark` (`usePreferredDark()`), `is_dark`, one `watch` on `<body>` | `ColorSchemeState.test.ts` |
 | FR-145-05 | `colorMode: false` in `vite.config.ts` | `nuxtUiColorMode.test.ts` |
 | FR-145-06 | `constants.ts` (`colorSchemeOptions`, `SelectBuilders.buildColorScheme`), `General.vue`, `ConfigGroup.vue`, `Settings.vue` (`applyGlobal()`), `useDarkMode().setGlobal()` | `General.colorScheme.test.ts`, `useDarkMode.test.ts` |
-| FR-145-07, NFR-145-05 | `useSpotlightSystemActions.ts`, `SpotlightSearch.vue` | `useSpotlightSystemActions.test.ts`, `General.colorScheme.test.ts` (label); keyboard pass open (T-145-14) |
+| FR-145-07, NFR-145-05 | `useSpotlightSystemActions.ts`, `SpotlightSearch.vue` | `useSpotlightSystemActions.test.ts`, `General.colorScheme.test.ts` (label); browser check (T-145-14) |
 | FR-145-08 | `useInsightsTheme.ts`, `ColorField.vue` | whole `vp test` run (Insights and settings tests green) |
 | FR-145-09 | `lang/<26 locales>/{all_settings,settings,search-palette}.php` | `LangTest`, `ConfigTranslationKeysTest` |
 | NFR-145-03 | none (`usePreferredDark()` from `@vueuse/core`) | `package.json` unchanged |
@@ -54,7 +54,14 @@ Every task of tasks.md is done except T-145-14 (browser check), left to the owne
 
 **Generated types.** `php artisan typescript:transform` throws after writing an unformatted `lychee.d.ts` (its Prettier step, as for Feature 140); that output was discarded and the one line `export type ColorScheme = "light" | "dark" | "system";` added by hand in its alphabetical place.
 
-**Hand check.** Not done (T-145-14): left to the owner.
+**Browser check (T-145-14).** Chromium (Playwright 1.48) against a throwaway SQLite instance, the device scheme emulated.
+- No flash: every admin default × browser choice × device scheme (24 cases), reloaded with the cache off and the CPU throttled 4×, a `MutationObserver` recording each class change of `<html>` and `<body>` per frame. After the fix the first painted frame has the final scheme in all 24 cases; before it, a browser choice or device that differed from the admin default painted the server class first (see Assumptions).
+- While open: with System, flipping the emulated device scheme follows without a reload; Light and Dark stay (6 cases).
+- `<html>` never had `dark` and `vueuse-color-scheme` was never written, on every page checked (S-145-13).
+- General: the select has the visible label "Colour scheme", is reached by Tab with a visible focus ring, opens with Enter or Arrow Down, and Escape closes it without saving and returns focus. A choice applies at once, clears this browser's choice and survives a reload. All settings shows the same select.
+- Spotlight at 390 and 1280 px, as admin and as guest: the two other schemes, each with a label and an icon; a choice applies and closes the palette (admin: saved as the default, guest: kept in this browser); no overflow.
+- axe (contrast, labels, names, target size) on General, the gallery and the Spotlight in both schemes: nothing from this feature.
+- Seen but older than this feature: the light-theme legend contrast (2.72:1) and the 11 px sideways scroll at 390 px from the closed colour picker, both handled in a separate fix; every `SelectOptionsField` is wider than a 320 px screen; the Spotlight asks `Search::init` for guests without public search (401 in the console).
 
 **Drift found and folded into the code (low impact).**
 - The view reads `color_scheme` from I1 on, so the page keeps its scheme between the commits of I1 and I2; it reads the config once with `@php(...)`.
@@ -65,7 +72,7 @@ Every task of tasks.md is done except T-145-14 (browser check), left to the owne
 - After a failed save the General select gets a fresh config object, so it shows the saved value again.
 - `General.colorScheme.test.ts` mocks `ColorField.vue`: its colour picker imports a stylesheet that Node cannot load.
 
-**Not verified here.** Browser behaviour (no flash, live device switch, keyboard, 390 px Spotlight; T-145-14). MySQL and PostgreSQL runs of the migration test (CI).
+**Not verified here.** Browsers other than Chromium. MySQL and PostgreSQL runs of the migration test (CI).
 
 ## Increment Map
 
