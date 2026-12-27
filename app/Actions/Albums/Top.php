@@ -93,7 +93,7 @@ readonly class Top
 			$tag_albums_key,
 			[$this->cache_key_provider->tagAlbumsListingTag(), $this->cache_key_provider->userTag($user_id), $this->cache_key_provider->albumListingGlobalTag()],
 			fn (): BaseCollection => $this->queryTagAlbums($user),
-			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (TagAlbum $a) => $a->id)->all()),
+			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (TagAlbum $a): string => $a->id)->all()),
 		);
 
 		// ── Person albums ───────────────────────────────────────────
@@ -106,7 +106,7 @@ readonly class Top
 				$person_albums_key,
 				[$this->cache_key_provider->personAlbumsListingTag(), $this->cache_key_provider->userTag($user_id), $this->cache_key_provider->albumListingGlobalTag()],
 				fn (): BaseCollection => $this->queryPersonAlbums($user),
-				fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (PersonAlbum $a) => $a->id)->all()),
+				fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (PersonAlbum $a): string => $a->id)->all()),
 			);
 		}
 
@@ -120,7 +120,7 @@ readonly class Top
 			$pinned_albums_key,
 			[$this->cache_key_provider->pinnedAlbumsListingTag(), $this->cache_key_provider->userTag($user_id), $this->cache_key_provider->albumListingGlobalTag()],
 			fn (): BaseCollection => $this->queryPinnedAlbums($user, $pinned_col, $pinned_order),
-			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (Album $a) => $a->id)->all()),
+			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (Album $a): string => $a->id)->all()),
 		);
 
 		// ── Root / shared albums ────────────────────────────────────
@@ -131,7 +131,7 @@ readonly class Top
 			$root_key,
 			[$this->cache_key_provider->albumChildrenTag(null), $this->cache_key_provider->userTag($user_id), $this->cache_key_provider->albumListingGlobalTag()],
 			fn (): BaseCollection => $this->queryRootAlbums($user, $user_id),
-			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (Album $a) => $a->id)->all()),
+			fn (BaseCollection $albums): array => $this->cache_key_provider->albumTags($albums->map(fn (Album $a): string => $a->id)->all()),
 		);
 
 		if ($user_id !== null) {

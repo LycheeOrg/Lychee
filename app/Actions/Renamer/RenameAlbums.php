@@ -50,7 +50,7 @@ class RenameAlbums
 				$renamed = $albums->toBase()->filter(fn (Album $album, int $index): bool => $values[$index]['title'] !== $album->title)->values();
 				AlbumSaved::dispatchIf(
 					$renamed->isNotEmpty(),
-					$renamed->map(fn (Album $album) => $album->id)->all(),
+					$renamed->map(fn (Album $album): string => $album->id)->all(),
 					$renamed->map(fn (Album $album) => $album->parent_id)->all(),
 				);
 			});

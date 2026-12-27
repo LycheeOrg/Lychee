@@ -11,7 +11,7 @@ Use this appendix to accelerate hand-offs and new-session spin-up. Update it whe
 - [ ] Check feature organization under `docs/specs/4-architecture/features/<NNN>-<feature-name>/` where NNN is a 3-digit number (001, 002, 003, etc.) and feature-name is hyphen-separated (see [docs/specs/4-architecture/spec-guidelines/feature-numbering-conventions.md](../4-architecture/spec-guidelines/feature-numbering-conventions.md)).
 - [ ] If scope introduces or modifies UI, confirm the spec includes an ASCII mock-up ([docs/specs/4-architecture/spec-guidelines/ui-ascii-mockups.md](../4-architecture/spec-guidelines/ui-ascii-mockups.md)).
 - [ ] If the last build is stale or after syncing, run quality checks to ensure the baseline is green (capture or resolve any failures before proceeding):
-  - PHP changes: `vendor/bin/php-cs-fixer fix && php artisan test --filter=<ClassName> && make phpstan`
+  - PHP changes: `vendor/bin/rector process && vendor/bin/php-cs-fixer fix && php artisan test --filter=<ClassName> && make phpstan`
   - Frontend changes: `vp check --fix && vp run typecheck`
 - [ ] When changing dependencies (approved): update `composer.json` or `package.json`, run `composer update` or `vp install`, and verify tests still pass.
 - [ ] Check [docs/specs/_current-session.md](../_current-session.md) for the active snapshot; refresh it with today's status and update the `## Next suggested actions` section before you hand off.
@@ -58,6 +58,7 @@ git diff --cached --stat                 # Summarise staged changes
 
 ### PHP Backend Quality Checks
 ```bash
+vendor/bin/rector process                # Apply the Rector rules (before php-cs-fixer)
 vendor/bin/php-cs-fixer fix              # Apply code style fixes (PSR-4)
 php artisan test --filter=AlbumTest      # Run a test class (always scope; CI runs the full suite)
 make phpstan                             # Static analysis (level from phpstan.neon)
@@ -94,10 +95,10 @@ vp update                                # Update frontend dependencies
 ### Full Quality Gate (Combined)
 ```bash
 # PHP + Frontend changes
-vendor/bin/php-cs-fixer fix && vp check --fix && vp run typecheck && php artisan test --filter=<ClassName> && make phpstan
+vendor/bin/rector process && vendor/bin/php-cs-fixer fix && vp check --fix && vp run typecheck && php artisan test --filter=<ClassName> && make phpstan
 
 # PHP only
-vendor/bin/php-cs-fixer fix && php artisan test && make phpstan
+vendor/bin/rector process && vendor/bin/php-cs-fixer fix && php artisan test --filter=<ClassName> && make phpstan
 
 # Frontend only
 vp check --fix && vp run typecheck

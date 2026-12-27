@@ -29,7 +29,7 @@ return new class() extends BaseConfigMigration {
 				'cat' => self::MOD_WATERMARKER,
 				'type_range' => self::BOOL,
 				'description' => 'Choose the light or dark watermark automatically',
-				'details' => 'Uses the dark watermark on a photo when the area under the watermark on its largest watermarked size is brighter than the threshold, otherwise the light one (Watermark photo id); all sizes of a photo get the same one. A photo can be set to Automatic, Light or Dark in its edit form; changing it watermarks that photo\'s copies again. Changing these settings applies to photos watermarked from now on and does not change existing copies.',
+				'details' => "Uses the dark watermark on a photo when the area under the watermark on its largest watermarked size is brighter than the threshold, otherwise the light one (Watermark photo id); all sizes of a photo get the same one. A photo can be set to Automatic, Light or Dark in its edit form; changing it watermarks that photo's copies again. Changing these settings applies to photos watermarked from now on and does not change existing copies.",
 				'is_secret' => false,
 				'is_expert' => false,
 				'level' => 1,

@@ -74,8 +74,8 @@ class VueController extends Controller
 				Gate::authorize(PhotoPolicy::CAN_SEE, [Photo::class, $photo]);
 				session()->now('photo', $photo);
 			}
-		} catch (ModelNotFoundException) {
-			throw new NotFoundHttpException();
+		} catch (ModelNotFoundException $e) {
+			throw new NotFoundHttpException('', $e);
 		}
 
 		if ($photo !== null) {
