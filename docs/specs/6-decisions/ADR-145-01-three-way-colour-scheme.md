@@ -25,7 +25,7 @@ Affected modules: configs (migration, `App\Enum\ColorScheme`), `vueapp.blade.php
 - One setting for one choice, in the enum shape used for other choices; existing installs keep their scheme.
 - No flash in any combination of admin default, browser choice and device, including today's flash for a browser override.
 - Light and Dark mean what they say on every device.
-- `script-src` keeps no `'unsafe-inline'`.
+- Without PayPal, `script-src` keeps no `'unsafe-inline'`; with PayPal it allows `'unsafe-inline'` and lists no hashes, as today.
 
 ### Negative
 - One more hash to keep in sync; `SecureHeadersConfigTest` then checks every inline script of the view, not only the first.

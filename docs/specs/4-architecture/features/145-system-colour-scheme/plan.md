@@ -44,7 +44,7 @@ _Drift gate record: pending (implementation not started)._
    - _Exit:_ migration both ways green, strings complete.
 2. **I2 – Page and first paint** (FR-145-03, NFR-145-01, NFR-145-02)
    - _Preconditions:_ I1.
-   - _Steps:_ red: `SecureHeadersConfigTest` reads every inline script; `ColorSchemePageTest` (S-145-16); `resources/js/tests/views/vueappColorScheme.test.ts` (S-145-12). Then `vueapp.blade.php` (`data-color-scheme`, server class from the enum, the script as first child of `<body>`) and its hash in `config/secure-headers.php`.
+   - _Steps:_ red: `SecureHeadersConfigTest` reads every inline script; `ColorSchemePageTest` (S-145-16); `resources/js/tests/views/vueappColorScheme.test.ts` (S-145-12). Then `vueapp.blade.php` (`data-color-scheme`, server class from the enum, the script as first child of `<body>`) and its hash in the non-PayPal hash list of `config/secure-headers.php` (with PayPal the list stays empty, NFR-145-02).
    - _Commands:_ `php artisan test --filter=SecureHeadersConfigTest`, `--filter=ColorSchemePageTest`, `vp test resources/js/tests/views/vueappColorScheme.test.ts`.
    - _Exit:_ page renders the scheme before any module script.
 3. **I3 – Store, composable, Nuxt UI off** (FR-145-02, FR-145-04, FR-145-05, FR-145-08)
@@ -96,6 +96,7 @@ _Drift gate record: pending (implementation not started)._
 ## Intent Log
 - 2026-12-26: spec-only phase for discussion #3294 ("light, dark, system"; maintainer: good first issue, Tailwind's system theme snippet). Read the discussion, `useDarkMode.ts`, `vueapp.blade.php`, `config/secure-headers.php`, `SecureHeadersConfigTest`, every `dark_mode_enabled` reader in v7 and v8, Spotlight, Settings and the Nuxt UI `ui()` plugin. Found that Nuxt UI's default `colorMode` already sets `dark` on `<html>` from the device (checked in headless Chromium against the built master bundle), which overrides Light on dark devices; FR-145-05 turns it off. Six questions logged, none answered yet.
 - 2026-12-27: owner chose A for Q-145-01 … Q-145-06; questions struck through, spec status Ready, open-questions gate rerun (pass). Pre-review: added ADR-145-01 for the two high-impact answers, the `ConfigGroup.vue` branch (All settings would show raw buttons), FR-145-10 (v7 dead code, `use_dark_mode` is still referenced there), the Spotlight error toast, the stale how-to, the script tag without attributes and the `matchMedia` stub that keeps its listener.
+- 2026-12-27, CodeRabbit on #5199: NFR-145-02 now names the PayPal case (`'unsafe-inline'` allowed and no hashes, as today; the new hash goes into the non-PayPal list only), likewise FR-145-03, I2 and ADR-145-01; N1 now says that a save in v7's All settings does not remove the browser choice, which still wins (FR-145-02). The ADR stays Proposed in the spec PR, as ADR-140-01 did, and becomes Accepted with the implementation (T-145-15).
 
 ## Follow-ups / Backlog
 - A visible scheme control for guests (header or footer), if Spotlight turns out to be too hidden.
