@@ -53,7 +53,7 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
 
 - [ ] T-146-10 – Release on save (FR-146-11).  
-  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: one `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, rejects a changed key whose new valid marker has no file (`ValidationException`), runs the update and the reference check, and calls `release()` before the commit, still inside the lock (service injected into the action, as `DockerVersionInfo`).  
+  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: a first `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, rejects a changed key whose new valid marker has no file (`SiteImages::file($value)->exists()` false → `ValidationException`) and runs the update; after its commit a second one that locks the same rows, rechecks which old markers no key holds and calls `release()` for those (service injected into the action, as `DockerVersionInfo`).  
   _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
 
 ### I4 – Editors and strings
