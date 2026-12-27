@@ -77,7 +77,7 @@ class AlbumTagController extends Controller
 			->toBase()
 			->get();
 
-		return $this->toCategoryResource($rows);
+		return $this->toCategoryResource($rows, $user);
 	}
 
 	// ── GET /Albums/tags/rights ──────────────────────────────────────

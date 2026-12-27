@@ -335,6 +335,20 @@ class AlbumListV3Test extends BaseApiWithDataTest
 		self::assertNull($json['cover_ids'][$idx], 'an auto-selected cover must not leak through the manual-cover-only setting');
 	}
 
+	public function testLockedAlbumShowsCoverToOwner(): void
+	{
+		$locked_album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3('Albums');
+		$response->assertOk();
+		$json = $response->json();
+		$idx = $this->indexOf($json['ids'], $locked_album->id);
+		self::assertSame($photo->id, $json['cover_ids'][$idx], 'the owner needs no password');
+	}
+
 	/**
 	 * The response is a bare SoA object with no pagination envelope
 	 * (NFR-057-02).

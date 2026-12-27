@@ -217,6 +217,17 @@ class AlbumCategoryV3Test extends BaseApiWithDataTest
 		self::assertCount(0, $eager_load_queries, 'Tags listing must not run any of the eager-load queries Top::queryTagAlbums() carries.');
 	}
 
+	public function testTagsShowLockedCoverToOwner(): void
+	{
+		DB::table('tag_albums')->where('id', '=', $this->tagAlbum1->id)->update(['cover_id' => $this->photo1->id]);
+		AccessPermission::factory()->public()->visible()->locked()->create(['base_album_id' => $this->tagAlbum1->id]);
+
+		$json = $this->actingAs($this->userMayUpload1)->getJsonV3('Albums/tags')->assertOk()->json();
+		$idx = array_search($this->tagAlbum1->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertSame($this->photo1->id, $json['cover_ids'][$idx], 'the owner needs no password');
+	}
+
 	public function testTagsRightsNonAdminGetsRealPerRowGrantsAdminGetsAllTrue(): void
 	{
 		$this->album1->tags()->sync([$this->tag_test->id]);
