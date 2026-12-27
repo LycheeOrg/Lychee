@@ -1,0 +1,102 @@
+# Feature Plan 146 – Site Images
+
+_Linked specification:_ [spec.md](spec.md)  
+_Status:_ Draft – Q-146-01 … Q-146-06 open; implementation not started  
+_Last updated:_ 2026-12-27
+
+> Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
+
+## Vision & Success Criteria
+An admin uploads the watermarks, logos, landing backgrounds and social media card next to their settings; the files live in `site/` on the uploads disk, survive Ghostbuster and are removed when replaced (G1 … G3). Success: S-146-01 … S-146-17 covered by the tests named in the spec; `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=` the PHP classes below green; `make phpstan` clean; browser check done.
+
+This plan follows option A of every open question. If an answer differs, the affected increments are named in the question's spec impact.
+
+## Scope Alignment
+- **In scope:** FR-146-01 … FR-146-13, NFR-146-01 … NFR-146-06.
+- **Out of scope:** N1 … N5 (v7, SVG/GIF/AVIF and image editing, a media library, other image settings, moving existing settings).
+
+## Dependencies & Interfaces
+- Backend: `app/Enum/` (new `SiteImageKey`), `app/Services/` (new `SiteImages`), `app/Http/Requests/Settings/` (new `UploadSiteImageRequest`), `app/Http/Controllers/Admin/` (new `SiteImageController`), `app/Http/Resources/Models/` (new `SiteImageResource`, `ConfigResource`), `routes/api_v2.php`, `app/Http/Controllers/Admin/SettingsController.php` (`setConfigs`), `app/Http/Resources/GalleryConfigs/InitConfig.php`, `app/Http/Resources/GalleryConfigs/LandingPageResource.php`, `app/View/Components/Meta.php`, `app/Image/Watermarker.php`, `app/Actions/Diagnostics/Pipes/Checks/WatermarkerEnabledCheck.php`, `app/Console/Commands/Ghostbuster.php`.
+- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageField.vue`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/lychee.d.ts` (regenerated).
+- Nuxt UI `UFileUpload`, `UButton`; Laravel `Storage`, `UrlGenerator`. No new dependency.
+- Tests: PHPUnit (`Unit`, `Feature_v2`, `ImageProcessing`), Vitest (`resources/js/tests/**/*.test.ts`).
+
+## Assumptions & Risks
+- **Assumptions:** the uploads disk is writable by PHP (photos already need it); the web server serves `uploads/` directly with a content type by extension (the shipped `nginx.conf` and `Caddyfile` do).
+- **Risks / Mitigations:**
+  - Ghostbuster deletes saved site images → `site/` branch in `isInUse()` lands in the same increment as the first write (I1), with its test (S-146-12).
+  - A marker typed by hand points outside `site/` → strict pattern before any disk access (FR-146-03, S-146-07).
+  - SVG with scripts on the own origin → SVG refused (Q-146-03 A, S-146-02).
+  - Switching `use-s3` on after uploading → the marker has no disk, the files stay on the local disk and the links break; rare, admins upload again; stated in the PR. Option B of Q-146-02 would avoid it.
+  - S3 temporary links in cached responses (`InitConfig`, landing) expire like photo links do today → same behaviour as photos; no new handling.
+  - An upload left unsaved is removed by a Ghostbuster run in between → acceptable: re-upload; Ghostbuster runs only by hand.
+  - `ConfigResource` resolves `SiteImages` per marker value (at most eight per response) → cheap, no query; if a single resolve is preferred, the URLs can be computed once in `getAll` and handed down.
+  - `secure_image_link_enabled` with a web server that blocks `uploads/` → site images are public assets and use the plain URL (FR-146-04); noted in the PR.
+
+## Implementation Drift Gate
+After the last task: re-read FR/NFR/S rows against code and tests, record a Requirement → Code → Tests table here, rerun the commands of every increment, and note the browser check.
+
+_Drift gate record: pending (implementation not started)._
+
+## Increment Map
+
+1. **I1 – Service, enum, Ghostbuster** (FR-146-02, FR-146-03, FR-146-04, FR-146-12, NFR-146-02, NFR-146-03)
+   - _Preconditions:_ Q-146-01, Q-146-02 answered.
+   - _Steps:_ red: `SiteImagesTest` (S-146-06, S-146-07), the write check in `UpdateSettingsTest`, Ghostbuster cases (S-146-12). Then `App\Enum\SiteImageKey`, `App\Services\SiteImages` (`store`, `url`, `file`), the `Configs::sanity()` branch, the `site/` branch in `Ghostbuster::isInUse()`.
+   - _Commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `--filter=GhostbusterTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+   - _Exit:_ markers resolve, bad markers never touch the disk, Ghostbuster keeps saved files.
+2. **I2 – Upload endpoint and config resource** (FR-146-01, FR-146-10, NFR-146-01)
+   - _Preconditions:_ I1; Q-146-03 answered.
+   - _Steps:_ red: `UploadSiteImageTest` (S-146-01 … 05), `GetAllSettingsTest` cases (S-146-13). Then `UploadSiteImageRequest`, `SiteImageController::upload`, `SiteImageResource`, the route, `ConfigResource` fields; `php artisan typescript:transform`.
+   - _Commands:_ `php artisan test --filter=UploadSiteImageTest`, `--filter=GetAllSettingsTest`, `make phpstan`.
+   - _Exit:_ admins upload, everyone else is refused, the settings list knows the keys.
+3. **I3 – Readers, watermark, release** (FR-146-05, FR-146-06, FR-146-11)
+   - _Preconditions:_ I1; Q-146-04, Q-146-05 answered.
+   - _Steps:_ red: reader cases in `LandingPageContentTest`, `MetaTest` and the init test (S-146-08); `WatermarkerTest`, `WatermarkLightDarkTest`, `WatermarkerDiagnosticTest` cases (S-146-09, S-146-10); `UpdateSettingsTest` release cases (S-146-11). Then the readers, the Watermarker members, the diagnostics check, `SiteImages::release()` and its call in `setConfigs`.
+   - _Commands:_ `php artisan test --filter=` each class above, `make phpstan`.
+   - _Exit:_ every key shows the uploaded file; replaced files are gone.
+4. **I4 – Editors and strings** (FR-146-07, FR-146-08, FR-146-09, FR-146-13, NFR-146-04, NFR-146-05)
+   - _Preconditions:_ I2; Q-146-06 answered.
+   - _Steps:_ red: `SiteImageField.test.ts` (S-146-14), `LandingBackgroundField.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
+   - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
+   - _Exit:_ every editor uploads and previews.
+5. **I5 – Gate and docs**
+   - _Steps:_ browser check (spec Test Strategy); knowledge map entry; roadmap; ADR-146-01 to Accepted; drift gate.
+   - _Commands:_ full gate of AGENTS.md (PHP and frontend).
+
+## Scenario Tracking
+
+| Scenario ID | Increment / Task reference | Notes |
+|-------------|---------------------------|-------|
+| S-146-01 … S-146-05 | I2 / T-146-04, T-146-05 | `UploadSiteImageTest` |
+| S-146-06, S-146-07 | I1 / T-146-01, T-146-02 | `SiteImagesTest`, `UpdateSettingsTest` (write check) |
+| S-146-08 | I3 / T-146-07, T-146-08 | reader tests |
+| S-146-09, S-146-10 | I3 / T-146-07, T-146-09 | watermark tests |
+| S-146-11 | I3 / T-146-07, T-146-10 | `UpdateSettingsTest`, `SiteImagesTest` |
+| S-146-12 | I1 / T-146-01, T-146-03 | `GhostbusterTest` |
+| S-146-13 | I2 / T-146-04, T-146-06 | `GetAllSettingsTest` |
+| S-146-14 … S-146-16 | I4 / T-146-11, T-146-12 | Vitest |
+| S-146-17 | I4 / T-146-13 | `LangTest` |
+
+## Analysis Gate
+2026-12-27, first run (spec author):
+1. Specification completeness: pass. Goals, non-goals, FR-146-01 … 13, NFR-146-01 … 06, three mock-ups, scenarios; each FR names the question it depends on.
+2. Open questions review: **fail**. Q-146-01 … Q-146-06 open; implementation is blocked until the maintainer and the owner answer them and this gate is rerun.
+3. Plan alignment: pass. Increments map to FRs; each names the questions it waits for.
+4. Tasks coverage: pass. Every FR maps to a task; every increment starts with red tests; success (S-146-01, S-146-06), validation (S-146-02 … 05, S-146-07) and failure branches (S-146-10, S-146-11, S-146-14) listed.
+5. Working-agreement compliance: pass. No dependency; no data migration (existing values stay valid as they are); one concern (images of settings); Ghostbuster change scoped to `site/`.
+6. Tooling readiness: pass. Commands per increment.
+
+## Exit Criteria
+- Commands of I1 … I4 green; `make phpstan` clean; `php artisan typescript:transform` rerun after the resources.
+- Nothing under `resources/js/v7/`.
+- Browser check done or listed as left for the maintainer.
+- Roadmap and knowledge map updated; ADR-146-01 Accepted; drift gate recorded.
+
+## Intent Log
+- 2026-12-27: spec-only phase for discussion #5198 (upload site images next to their settings; maintainer: "open to the idea", no preference on the storage). Read every reader of the eight keys, the Watermarker and its diagnostics check, `Ghostbuster::isInUse()` (Feature 141), album tracks and face crops as non-photo files on the uploads disk, `config/filesystems.php`, `UrlGenerator`, `docker-compose.yaml` (`public/dist` is not a volume), `SettingsController::setConfigs`, `ConfigGroup.vue`, `LandingBackgroundField.vue`, `WatermarkPreview.vue`. Six questions logged, none answered yet.
+
+## Follow-ups / Backlog
+- `gallery_header` as a ninth key (Q-146-05 B).
+- SVG logos, sanitised (Q-146-03 B), if asked for.
+- Store the disk with the file (Q-146-02 B) if switching to S3 after uploading turns out to matter.

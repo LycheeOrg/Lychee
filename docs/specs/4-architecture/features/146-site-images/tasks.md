@@ -1,0 +1,84 @@
+# Feature 146 Tasks – Site Images
+
+_Status: Draft – Q-146-01 … Q-146-06 open_  
+_Last updated: 2026-12-27_
+
+> Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
+> **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
+> When referencing requirements, keep feature IDs (`F-`), non-goal IDs (`N-`), and scenario IDs (`S-<NNN>-`) inside the same parentheses immediately after the task title (omit categories that do not apply).
+> When new high- or medium-impact questions arise during execution, add them to the feature's [open-questions.md](open-questions.md) instead of informal notes, and treat a task as fully resolved only once the governing spec sections (requirements/NFR/behaviour/telemetry) and, when required, ADRs under `docs/specs/6-decisions/` reflect the clarified behaviour.
+
+## Checklist
+
+### I1 – Service, enum, Ghostbuster
+
+- [ ] T-146-01 – Service and Ghostbuster tests, red (FR-146-02, FR-146-03, FR-146-04, FR-146-12, S-146-06, S-146-07, S-146-12).  
+  _Intent:_ `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()`: a photo ID and a URL pass `url()` unchanged; a valid marker gives the disk URL; `site:../x.png`, `site:a/b.png` and a 24-character name with `.svg` give `''` from `url()` and `null` from `file()`; `store()` writes `site/<name>` with the extension of the detected type. `UpdateSettingsTest`: `site_logo` = `site:../x.png` → 422. `GhostbusterTest`: a file under `site/` held by `site_logo` survives `--dryrun=0`, an unheld one is removed.  
+  _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `php artisan test --filter=GhostbusterTest` (fail); `php artisan test --filter=UpdateSettingsTest` (fails on the new case).
+
+- [ ] T-146-02 – Enum and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
+  _Intent:_ `app/Enum/SiteImageKey.php` (eight cases, `values()`); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; one pattern constant used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a site image key.  
+  _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+- [ ] T-146-03 – Ghostbuster branch (FR-146-12, NFR-146-03).  
+  _Intent:_ in `Ghostbuster::isInUse()`, before the watermarked-copy lookup: `str_starts_with($filename, 'site/')` → `Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', 'site:' . substr($filename, 5))->exists()`.  
+  _Verification commands:_ `php artisan test --filter=GhostbusterTest`, `make phpstan`.
+
+### I2 – Upload endpoint and config resource
+
+- [ ] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
+  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
+  _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
+
+- [ ] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
+  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)` next to `Settings::setCSS`. No `abort()`: a write failure throws `FileOperationException`.  
+  _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
+
+- [ ] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
+  _Intent:_ `ConfigResource::$is_site_image` and `$preview_url`; the service resolved only for marker values; `php artisan typescript:transform`.  
+  _Verification commands:_ `php artisan test --filter=GetAllSettingsTest`, `make phpstan`, `vp run typecheck`.
+
+### I3 – Readers, watermark, release
+
+- [ ] T-146-07 – Reader, watermark and release tests, red (FR-146-05, FR-146-06, FR-146-11, S-146-08 … S-146-11).  
+  _Intent:_ markers in `site_logo` (init response), `landing_logo`, `landing_header_logo`, a static background (`LandingPageContentTest`) and `sm_card_image_url` plus the background fallback (`MetaTest`) give the file URL. `WatermarkerTest` and `WatermarkLightDarkTest`: a marker watermark is applied, light and dark pick between two files, a missing file skips. `WatermarkerDiagnosticTest`: marker with and without file. `UpdateSettingsTest`: replace, clear, shared marker, failing delete.  
+  _Verification commands:_ `php artisan test --filter=` each class named (fail).
+
+- [ ] T-146-08 – Readers (FR-146-05).  
+  _Intent:_ `InitConfig`, `LandingPageResource` (`landing_logo`, `landing_header_logo`, `resolveStatic()`) and `Meta` (card and fallback, before the photo lookup) call `SiteImages::url()`; each resolves the service once.  
+  _Verification commands:_ `php artisan test --filter=LandingPageContentTest`, `--filter=MetaTest`, `make phpstan`.
+
+- [ ] T-146-09 – Watermarker and diagnostics (FR-146-06).  
+  _Intent:_ `Watermarker` keeps one `FlysystemFile` per tone instead of `$size_variant_watermark` and `$size_variant_watermark_dark`, from `SiteImages::file()` for a marker or the original's `getFile()` otherwise, cached by value; `exists()` false → `Log::error` and no watermark. `WatermarkerEnabledCheck::validatePhotoId()` checks the file for a marker.  
+  _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
+
+- [ ] T-146-10 – Release on save (FR-146-11).  
+  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure logs a warning. In `setConfigs`: read the old values of the requested keys that are in `SiteImageKey::values()` before the update, call `release()` after it (service injected into the action, as `DockerVersionInfo`).  
+  _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
+
+### I4 – Editors and strings
+
+- [ ] T-146-11 – Editor tests, red (FR-146-07, FR-146-08, FR-146-09, NFR-146-05, S-146-14 … S-146-16).  
+  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode, upload sets `value` and `resolvedUrl`); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview, saved marker shows `preview_url`). `SiteImageService` mocked.  
+  _Verification commands:_ `vp test` (those files, fail).
+
+- [ ] T-146-12 – Service and editors (FR-146-07, FR-146-08, FR-146-09, DO-146-06).  
+  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` with the `open` slot around a `UButton`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch; the same button in `LandingBackgroundField.vue` (static mode) and next to both inputs of `WatermarkPreview.vue`.  
+  _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
+
+- [ ] T-146-13 – Strings (FR-146-13, S-146-17).  
+  _Intent:_ `settings.site_image.upload`, `settings.site_image.preview`, `settings.site_image.upload_failed` in all 26 `lang/*/settings.php` with the English text (scripted copy). No rewording of other locales.  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
+
+### I5 – Gate and docs
+
+- [ ] T-146-14 – Browser check (NFR-146-05, NFR-146-06).  
+  _Intent:_ local install: upload a site logo, a landscape background and both watermarks, save, reload; watermark a new upload; replace the logo and check `uploads/site/` keeps one file; run `lychee:ghostbuster` dry and see no site image listed; 390 px width; keyboard reaches the upload button.  
+  _Verification commands:_ manual or Playwright script; result noted in the plan.
+
+- [ ] T-146-15 – Docs and drift gate.  
+  _Intent:_ knowledge map entry "Site images (Feature 146)", ADR-146-01 to Accepted, roadmap row, drift gate table in the plan.  
+  _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
+
+## Notes / TODOs
+- Q-146-01 … Q-146-06 open; every task assumes option A. I1 waits for Q-146-01 and Q-146-02, I2 for Q-146-03, I3 for Q-146-04 and Q-146-05, I4 for Q-146-06.
