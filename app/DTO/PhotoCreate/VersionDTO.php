@@ -37,9 +37,9 @@ class VersionDTO extends StandaloneDTO
 	 */
 	public array $previous_person_ids = [];
 
-	public static function ofTarget(InitDTO $init_dto, Photo $photo): VersionDTO
+	public static function ofTarget(InitDTO $init_dto, Photo $photo): self
 	{
-		$dto = new VersionDTO(
+		$dto = new self(
 			photo: $photo,
 			source_file: $init_dto->source_file,
 			exif_info: $init_dto->exif_info,

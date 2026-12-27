@@ -30,7 +30,7 @@ enum WatermarkTone: string
 	 *
 	 * @param \Closure(): ?float $measure_luma
 	 */
-	public static function choose(WatermarkTone $photo_tone, bool $auto_color, bool $has_dark_watermark, int $threshold, \Closure $measure_luma): self
+	public static function choose(self $photo_tone, bool $auto_color, bool $has_dark_watermark, int $threshold, \Closure $measure_luma): self
 	{
 		return match (true) {
 			!$auto_color || !$has_dark_watermark => self::LIGHT,
