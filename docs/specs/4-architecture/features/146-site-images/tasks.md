@@ -77,7 +77,7 @@ _Last updated: 2026-12-27_
   _Verification commands:_ manual or Playwright script; result noted in the plan.
 
 - [ ] T-146-15 – Docs and drift gate.  
-  _Intent:_ knowledge map entry "Site images (Feature 146)", ADR-146-01 to Accepted, roadmap row, drift gate table in the plan.  
+  _Intent:_ knowledge map entry "Site images (Feature 146)", ADR-146-01 to Accepted, roadmap row, drift gate table in the plan; rollback note for the upgrade docs (copy `site/` from the active uploads disk, local or S3, then clear the site image settings, then roll back).  
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs
