@@ -1,7 +1,7 @@
 # Feature 145 Tasks – System Colour Scheme
 
 _Status: Ready – Q-145-01 … Q-145-06 resolved_  
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -56,20 +56,20 @@ _Last updated: 2026-12-26_
 ### I4 – Controls and strings
 
 - [ ] T-145-10 – Control tests, red (FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17).  
-  _Intent:_ `resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts` (two inactive schemes with label and icon; admin → `setGlobal`, guest → `set`); `resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (select shows the three options, a change calls `setGlobal`, failure keeps the previous value).  
+  _Intent:_ `resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts` (two inactive schemes with label and icon; admin → `setGlobal`, guest → `set`); `resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (select shows the three options, a change calls `setGlobal`, failure keeps the previous value; `ConfigGroup` renders `color_scheme` as the select); the Spotlight test also covers a failing `setGlobal` (error toast).  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (fail).
 
 - [ ] T-145-11 – Settings controls (FR-145-06).  
-  _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through `setGlobal()` with the usual toast and `refresh`; `Settings.vue`: the hack sets the store's `default_scheme` when `color_scheme` was saved.  
+  _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through `setGlobal()` with the usual toast and `refresh`; `ConfigGroup.vue`: a `SelectOptionsField` branch for `color_scheme` before the generic `|` branch; `Settings.vue`: the hack sets the store's `default_scheme` and clears this browser's choice when `color_scheme` was saved.  
   _Verification commands:_ `vp test resources/js/tests/v8/components/settings/General.colorScheme.test.ts`, `vp check --fix`, `vp run typecheck`.
 
 - [ ] T-145-12 – Spotlight (FR-145-07).  
-  _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them.  
+  _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and catches a failing `setGlobal` with an error toast.  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts`, `vp run typecheck`.
 
-- [ ] T-145-13 – UI strings (FR-145-09, DO-145-04, S-145-19).  
-  _Intent:_ `settings.system.color_scheme`, `color_scheme_light`, `color_scheme_dark`, `color_scheme_system` and `search-palette.system_mode` in all 26 locales with English text (scripted copy); `settings.system.use_dark_mode` removed everywhere. No rewording of other locales.  
-  _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
+- [ ] T-145-13 – UI strings and v7 dead code (FR-145-09, FR-145-10, DO-145-04, S-145-19).  
+  _Intent:_ `settings.system.color_scheme`, `color_scheme_light`, `color_scheme_dark`, `color_scheme_system` and `search-palette.system_mode` in all 26 locales with English text (scripted copy); `settings.system.use_dark_mode` removed everywhere. No rewording of other locales. v7 (FR-145-10): the dark-mode switch, `dark_mode_enabled` ref and `saveDarkMode` in `components/settings/General.vue` and the `dark_mode_enabled` branch in `views/admin/Settings.vue` removed.  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`.
 
 ### I5 – Gate and docs
 
@@ -78,7 +78,7 @@ _Last updated: 2026-12-26_
   _Verification commands:_ manual or Playwright script; result noted in the plan.
 
 - [ ] T-145-15 – Docs and drift gate.  
-  _Intent:_ knowledge map (Security Headers: three hashes; new "Colour scheme (Feature 145)" entry), roadmap row, drift gate table in the plan.  
+  _Intent:_ knowledge map (Security Headers: three hashes; new "Colour scheme (Feature 145)" entry), how-to `customize-v8-nuxt-ui.md` (dark-mode check and colour-mode paragraph), ADR-145-01 status to Accepted, roadmap row, drift gate table in the plan.  
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs

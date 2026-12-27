@@ -6,8 +6,8 @@ Open questions for [Feature 145](spec.md). Log every high- and medium-impact que
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
-| ~~Q-145-01~~ | 145 | High | Where the choice lives: admin default becomes a three-way `color_scheme` replacing `dark_mode_enabled`, browser choice gains System (A); admin stays boolean, System only per browser (B); a second admin boolean `dark_mode_follow_system_enabled` (C); per browser only through Nuxt UI's own colour mode (D) | Resolved (A; contributor 2026-12-27, spec FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16) | 2026-12-26 | 2026-12-27 |
-| ~~Q-145-02~~ | 145 | High | No flash at first paint: static inline script as the first child of `<body>`, class stays on `<body>`, hash in `script-src` (A); same script in `<head>` with the class moved to `<html>` (B); CSS only (C); no first-paint handling (D) | Resolved (A; contributor 2026-12-27, spec FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-01~~ | 145 | High | Where the choice lives: admin default becomes a three-way `color_scheme` replacing `dark_mode_enabled`, browser choice gains System (A); admin stays boolean, System only per browser (B); a second admin boolean `dark_mode_follow_system_enabled` (C); per browser only through Nuxt UI's own colour mode (D) | Resolved (A; contributor 2026-12-27, spec FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16; ADR-145-01) | 2026-12-26 | 2026-12-27 |
+| ~~Q-145-02~~ | 145 | High | No flash at first paint: static inline script as the first child of `<body>`, class stays on `<body>`, hash in `script-src` (A); same script in `<head>` with the class moved to `<html>` (B); CSS only (C); no first-paint handling (D) | Resolved (A; contributor 2026-12-27, spec FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18; ADR-145-01) | 2026-12-26 | 2026-12-27 |
 | ~~Q-145-03~~ | 145 | Medium | Device changes while the page is open: follow at once with `usePreferredDark()` (A); only at the next load (B) | Resolved (A; contributor 2026-12-27, spec FR-145-04, S-145-03 … 05) | 2026-12-26 | 2026-12-27 |
 | ~~Q-145-04~~ | 145 | Medium | Controls: select in General + the two inactive schemes in Spotlight (A); segmented control + one cycling Spotlight action (B); select + three Spotlight actions with a check (C) | Resolved (A; contributor 2026-12-27, spec FR-145-06, FR-145-07, NFR-145-05, S-145-11, S-145-17) | 2026-12-26 | 2026-12-27 |
 | ~~Q-145-05~~ | 145 | Medium | Landing, login, frame, embed: no special case, embed and Blade-only pages out of scope (A); embed follows the device too (B); landing and frame always dark (C) | Resolved (A; contributor 2026-12-27, spec FR-145-08, N2) | 2026-12-26 | 2026-12-27 |
@@ -17,7 +17,7 @@ Open questions for [Feature 145](spec.md). Log every high- and medium-impact que
 
 ### ~~Q-145-01~~ — Where the choice lives
 
-**Outcome (contributor 2026-12-27): A.** New admin config `color_scheme` (light, dark, system) replaces `dark_mode_enabled`; each browser can still choose its own, now including System (FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16).
+**Outcome (contributor 2026-12-27): A.** New admin config `color_scheme` (light, dark, system) replaces `dark_mode_enabled`; each browser can still choose its own, now including System (FR-145-01, FR-145-02, DO-145-01, DO-145-02, S-145-14 … 16, ADR-145-01).
 
 **Context.** The admin setting `dark_mode_enabled` (boolean, default `1`) is baked into `<body>`; each browser can override it with `dark` or `light` (`lychee-dark-mode-override`, written by the Spotlight action for non-admins). The discussion asks for "three options for Lychee". Config conventions: booleans are `is_*`/`*_enabled`, choices are a `type_range` like `date_prefix|alphabetical` with an enum in `app/Enum` read through `getValueAsEnum()`. `BaseConfigMigration` only inserts and deletes rows (`up()`/`down()` are final), so carrying a value over from another key is a plain `Migration`, as `2026_05_30_000001_add_timeline_albums_root_enabled.php` does.
 
@@ -48,7 +48,7 @@ Open questions for [Feature 145](spec.md). Log every high- and medium-impact que
 
 ### ~~Q-145-02~~ — No flash at first paint
 
-**Outcome (contributor 2026-12-27): A.** Static inline script as the first child of `<body>`, class stays on `<body>`, its hash in `script-src`; no ADR (existing hashed-script pattern) (FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18).
+**Outcome (contributor 2026-12-27): A.** Static inline script as the first child of `<body>`, class stays on `<body>`, its hash in `script-src` (FR-145-03, NFR-145-01, NFR-145-02, S-145-12, S-145-16, S-145-18, ADR-145-01).
 
 **Context.** Module scripts (`@vite`) run after the first paint, so a scheme decided in `app-v8.ts` flashes; this already happens today for a browser override. The CSP allows inline scripts only by SHA-256 hash (`config/secure-headers.php`, `script-src.hashes.sha256` lists the legacy v4 redirect in `vueapp.blade.php` and the form in `update/error.blade.php`; no nonces, `add-generated-nonce` is `false`; with PayPal configured the hashes are dropped and `'unsafe-inline'` is allowed). `SecureHeadersConfigTest::testScriptHashesMatchTheInlineScripts` compares the list with the scripts, but reads only the first `<script>` of each view. `<x-style />` sets admin-picked palettes as `--ui-color-*` on `:root`, while `app-v8.css` sets the dark neutral palette under `.dark` with the same specificity.
 
