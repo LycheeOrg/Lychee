@@ -104,6 +104,20 @@ describe("useDarkMode", () => {
 		expect(document.body.classList.contains("dark")).toBe(false);
 	});
 
+	it("keeps an admin default saved elsewhere when a pending save fails", async () => {
+		let fail: () => void = () => {};
+		setConfigs.mockReturnValueOnce(new Promise((_, reject) => (fail = () => reject(new Error("boom")))));
+		const store = useColorSchemeStore();
+		const { setGlobal, applyGlobal } = useDarkMode();
+
+		const pending = setGlobal("light");
+		applyGlobal("light");
+		fail();
+		await pending.catch(() => undefined);
+
+		expect(store.default_scheme).toBe("light");
+	});
+
 	it("sends two quick saves in order (S-145-10)", async () => {
 		let release: () => void = () => {};
 		setConfigs.mockReturnValueOnce(new Promise((resolve) => (release = () => resolve({} as never)))).mockResolvedValueOnce({} as never);

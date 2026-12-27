@@ -45,6 +45,7 @@ export function useDarkMode() {
 
 	/** Applies an admin default that was saved, and drops this browser's choice so it stops shadowing it. */
 	function applyGlobal(scheme: App.Enum.ColorScheme): void {
+		confirmed = { default_scheme: scheme, browser_scheme: null };
 		store.default_scheme = scheme;
 		store.browser_scheme = null;
 		forgetBrowserScheme();
