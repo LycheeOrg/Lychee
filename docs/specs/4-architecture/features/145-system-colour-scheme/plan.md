@@ -44,13 +44,13 @@ Every task of tasks.md is done. The gate below was run on the last commit of I4,
 | FR-145-03, NFR-145-01, NFR-145-02, NFR-145-04 | `vueapp.blade.php` (`<body>` class and `data-color-scheme`, inline script), its hash in the non-PayPal list of `config/secure-headers.php` | `ColorSchemePageTest`, `vueappColorScheme.test.ts` (3 × 4 × 2 matrix and a throwing `localStorage`), `SecureHeadersConfigTest`; browser check (T-145-14) |
 | FR-145-04 | store `is_system_dark` (`usePreferredDark()`), `is_dark`, one `watch` on `<body>` | `ColorSchemeState.test.ts` |
 | FR-145-05 | `colorMode: false` in `vite.config.ts` | `nuxtUiColorMode.test.ts` |
-| FR-145-06 | `constants.ts` (`colorSchemeOptions`, `SelectBuilders.buildColorScheme`), `General.vue`, `ConfigGroup.vue`, `Settings.vue` (`applyGlobal()`), `useDarkMode().setGlobal()` | `General.colorScheme.test.ts`, `useDarkMode.test.ts` |
+| FR-145-06 | `constants.ts` (`colorSchemeOptions`, `SelectBuilders.buildColorScheme`), `General.vue` (settings store `write`, then `applyGlobal()`), `ConfigGroup.vue`, `Settings.vue` (`applyColorScheme()`, `applyGlobal()`) | `General.colorScheme.test.ts`, `General.test.ts`, `Settings.test.ts`, `useDarkMode.test.ts` |
 | FR-145-07, NFR-145-05 | `useSpotlightSystemActions.ts`, `SpotlightSearch.vue` | `useSpotlightSystemActions.test.ts`, `General.colorScheme.test.ts` (label); browser check (T-145-14) |
 | FR-145-08 | `useInsightsTheme.ts`, `ColorField.vue` | whole `vp test` run (Insights and settings tests green) |
 | FR-145-09 | `lang/<26 locales>/{all_settings,settings,search-palette}.php` | `LangTest`, `ConfigTranslationKeysTest` |
 | NFR-145-03 | none (`usePreferredDark()` from `@vueuse/core`) | `package.json` unchanged |
 
-**Results of the last runs.** PHP, one class at a time on SQLite: `ColorSchemeMigrationTest` 5 (64 assertions), `ColorSchemePageTest` 3 (33), `SecureHeadersConfigTest` 9 (30), `ConfigTranslationKeysTest` 8 (24), `LangTest` 2 (5), `ClientCacheMetaTest` 2 (20). `phpstan analyse` (whole project): no errors. `rector process --dry-run` and `php-cs-fixer fix --dry-run` on the changed PHP files: nothing to change. Frontend: `vp check` 0 errors, 11 warnings, all in files this feature does not touch; `npm run typecheck` clean; `vp test` 164 files, 1316 tests passed. Nothing under `resources/js/v7` changed (N1).
+**Results of the last runs.** PHP, one class at a time on SQLite: `ColorSchemeMigrationTest` 5 (64 assertions), `ColorSchemePageTest` 4 (43), `SecureHeadersConfigTest` 9 (30), `ConfigTranslationKeysTest` 8 (24), `LangTest` 2 (5), `ClientCacheMetaTest` 2 (20). `phpstan analyse` (whole project): no errors. `rector process --dry-run` and `php-cs-fixer fix --dry-run` on the changed PHP files: nothing to change. Frontend: `vp check` 0 errors, 11 warnings, all in files this feature does not touch; `npm run typecheck` clean; `vp test` 173 files, 1511 tests passed (after the rebase on Feature 139). Nothing under `resources/js/v7` changed (N1).
 
 **Generated types.** `php artisan typescript:transform` throws after writing an unformatted `lychee.d.ts` (its Prettier step, as for Feature 140); that output was discarded and the one line `export type ColorScheme = "light" | "dark" | "system";` added by hand in its alphabetical place.
 
@@ -69,7 +69,7 @@ Every task of tasks.md is done. The gate below was run on the last commit of I4,
 - `useDarkMode()` has a third write, `applyGlobal()`, for a `color_scheme` saved through All settings (`Settings.vue`); DO-145-03 updated.
 - The Spotlight error toast is raised in `useSpotlightSystemActions`, which gets the toast passed in like `useSpotlightGalleryActions`, so the test covers it; FR-145-07 and T-145-12 updated.
 - The store falls back to `light` when `<body>` has no `data-color-scheme` (only `vueapp.blade.php` loads v8, and it always writes the attribute).
-- After a failed save the General select gets a fresh config object, so it shows the saved value again.
+- Rebased on Feature 139: General saves `color_scheme` through the settings store (one write at a time, FR-139-18) and applies it with `applyGlobal()` once the write resolves true, as All settings does after a Save; `setGlobal()` is left to the Spotlight. A failed save applies nothing, and the store's reload puts the saved value back in the select.
 - `General.colorScheme.test.ts` mocks `ColorField.vue`: its colour picker imports a stylesheet that Node cannot load.
 
 **Not verified here.** Browsers other than Chromium. MySQL and PostgreSQL runs of the migration test (CI).

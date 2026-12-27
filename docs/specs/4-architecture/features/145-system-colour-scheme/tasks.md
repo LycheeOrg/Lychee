@@ -60,7 +60,7 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts resources/js/tests/v8/components/settings/General.colorScheme.test.ts` (fail).
 
 - [x] T-145-11 – Settings controls (FR-145-06).  
-  _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through `setGlobal()` with the usual toast and `refresh`; `ConfigGroup.vue`: a `SelectOptionsField` branch for `color_scheme` before the generic `|` branch; `Settings.vue`: the hack sets the store's `default_scheme` and clears this browser's choice when `color_scheme` was saved.  
+  _Intent:_ options and `SelectBuilders.buildColorScheme` in `resources/js/config/constants.ts`; General: `SelectOptionsField` for `color_scheme` instead of the `BoolField`, saved through the settings store with the usual toast, then applied with `applyGlobal()`; `ConfigGroup.vue`: a `SelectOptionsField` branch for `color_scheme` before the generic `|` branch; `Settings.vue`: `applyColorScheme()` replaces the dark-mode hack and applies a saved `color_scheme` with `applyGlobal()`.  
   _Verification commands:_ `vp test resources/js/tests/v8/components/settings/General.colorScheme.test.ts`, `vp check --fix`, `vp run typecheck`.
 
 - [x] T-145-12 – Spotlight (FR-145-07).  
