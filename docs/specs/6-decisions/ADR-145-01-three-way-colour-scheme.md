@@ -29,7 +29,7 @@ Affected modules: configs (migration, `App\Enum\ColorScheme`), `vueapp.blade.php
 
 ### Negative
 - One more hash to keep in sync; `SecureHeadersConfigTest` then checks every inline script of the view, not only the first.
-- v7's dark-mode switch goes away (its code is removed as dead); v7 still edits `color_scheme` in its All settings list.
+- v7's dark-mode switch hides itself (its config is gone); v7 is otherwise left as it is and still edits `color_scheme` in its All settings list.
 - Visitors on dark devices who saw dark on an instance set to light now see light, as configured.
 
 ## Alternatives Considered

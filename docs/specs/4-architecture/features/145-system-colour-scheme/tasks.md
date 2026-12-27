@@ -67,9 +67,9 @@ _Last updated: 2026-12-27_
   _Intent:_ `useSpotlightSystemActions` takes the scheme and `set`/`setGlobal` and builds the two items; `SpotlightSearch.vue` passes them and catches a failing `setGlobal` with an error toast.  
   _Verification commands:_ `vp test resources/js/tests/v8/composables/spotlight/useSpotlightSystemActions.test.ts`, `vp run typecheck`.
 
-- [ ] T-145-13 – UI strings and v7 dead code (FR-145-09, FR-145-10, DO-145-04, S-145-19).  
-  _Intent:_ `settings.system.color_scheme`, `color_scheme_light`, `color_scheme_dark`, `color_scheme_system` and `search-palette.system_mode` in all 26 locales with English text (scripted copy); `settings.system.use_dark_mode` removed everywhere. No rewording of other locales. v7 (FR-145-10): the dark-mode switch, `dark_mode_enabled` ref and `saveDarkMode` in `components/settings/General.vue` and the `dark_mode_enabled` branch in `views/admin/Settings.vue` removed.  
-  _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`.
+- [ ] T-145-13 – UI strings (FR-145-09, DO-145-04, S-145-19).  
+  _Intent:_ `settings.system.color_scheme`, `color_scheme_light`, `color_scheme_dark`, `color_scheme_system` and `search-palette.system_mode` in all 26 locales with English text (scripted copy); `settings.system.use_dark_mode` kept, v7's `General.vue` still reads it (N1). No rewording of other locales. Nothing under `resources/js/v7` changes (FR-145-10 dropped).  
+  _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
 
 ### I5 – Gate and docs
 
@@ -83,3 +83,4 @@ _Last updated: 2026-12-27_
 
 ## Notes / TODOs
 - Q-145-01 … Q-145-06 resolved as A on 2026-12-27; no task is blocked.
+- 2026-12-27: FR-145-10 and the v7 part of T-145-13 dropped (maintainer on #5199: v8 only); see the plan's Intent Log.

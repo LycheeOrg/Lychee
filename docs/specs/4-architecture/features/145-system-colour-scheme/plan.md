@@ -12,12 +12,12 @@ Light, Dark or System, set by the admin as the default and by each browser for i
 This plan follows option A of every open question, as resolved on 2026-12-27.
 
 ## Scope Alignment
-- **In scope:** FR-145-01 … FR-145-10, NFR-145-01 … NFR-145-05.
-- **Out of scope:** N1 … N4 (new behaviour in v7, embed and Blade-only pages, per-account sync and a guest control outside Spotlight, clean-up of `vueuse-color-scheme`).
+- **In scope:** FR-145-01 … FR-145-09, NFR-145-01 … NFR-145-05 (FR-145-10 dropped).
+- **Out of scope:** N1 … N4 (any change in v7, embed and Blade-only pages, per-account sync and a guest control outside Spotlight, clean-up of `vueuse-color-scheme`).
 
 ## Dependencies & Interfaces
 - Backend: `app/Enum/` (new `ColorScheme`), `database/migrations/` (one plain `Migration`, see Q-145-01 context), `resources/views/vueapp.blade.php`, `config/secure-headers.php`.
-- Frontend: `resources/js/stores/` (new `ColorSchemeState.ts`), `resources/js/v8/composables/useDarkMode.ts`, `resources/js/app-v8.ts`, `resources/js/v8/components/settings/General.vue`, `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/views/admin/Settings.vue`, v7 `components/settings/General.vue` and `views/admin/Settings.vue` (removals only), `resources/js/v8/composables/spotlight/useSpotlightSystemActions.ts`, `resources/js/v8/components/modals/SpotlightSearch.vue`, `resources/js/v8/composables/insights/useInsightsTheme.ts`, `resources/js/v8/components/forms/settings/ColorField.vue`, `resources/js/config/constants.ts` (select options and `SelectBuilders`), `vite.config.ts` (`colorMode: false`).
+- Frontend: `resources/js/stores/` (new `ColorSchemeState.ts`), `resources/js/v8/composables/useDarkMode.ts`, `resources/js/app-v8.ts`, `resources/js/v8/components/settings/General.vue`, `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/views/admin/Settings.vue`, `resources/js/v8/composables/spotlight/useSpotlightSystemActions.ts`, `resources/js/v8/components/modals/SpotlightSearch.vue`, `resources/js/v8/composables/insights/useInsightsTheme.ts`, `resources/js/v8/components/forms/settings/ColorField.vue`, `resources/js/config/constants.ts` (select options and `SelectBuilders`), `vite.config.ts` (`colorMode: false`).
 - `@vueuse/core` (`usePreferredDark`), Nuxt UI `USelectMenu` through `SelectOptionsField`. No new dependency.
 - Tests: Vitest (`resources/js/tests/**/*.test.ts`, jsdom, `matchMedia` stubbed), PHPUnit (`Feature_v3`, `Unit`).
 
@@ -27,7 +27,7 @@ This plan follows option A of every open question, as resolved on 2026-12-27.
   - Turning off Nuxt UI's colour mode changes what dark-device visitors see on instances set to light (they now get light, as configured) → stated in the PR; admins who liked it pick System.
   - The hash list drifts from the script → `SecureHeadersConfigTest` hashes every inline script of the view (S-145-18).
   - The virtual plugin module does not resolve under Vitest → keep S-145-13 in the browser check and drop `nuxtUiColorMode.test.ts`, noted in tasks.
-  - v7 loses its dark-mode switch (Q-145-01 A) → its dead code is removed (FR-145-10) and the PR says so; v7's All settings list still edits `color_scheme`.
+  - v7 loses its dark-mode switch (Q-145-01 A): it hides itself once `dark_mode_enabled` is gone; v7 is otherwise left as it is (N1) and the PR says so; v7's All settings list still edits `color_scheme`.
   - State in a Pinia store instead of the module ref ildyria wrote in #4656 → follows the maintainer's store rule and gives each test a fresh store (`setActivePinia(createPinia())`) instead of re-importing a module that reads the DOM at import.
 
 ## Implementation Drift Gate
@@ -52,9 +52,9 @@ _Drift gate record: pending (implementation not started)._
    - _Steps:_ red: `ColorSchemeState.test.ts` (S-145-01 … 05), `useDarkMode.test.ts` (S-145-06 … 10), `nuxtUiColorMode.test.ts` (S-145-13). Then the store, `useDarkMode` (`set`, `setGlobal`; old exports removed), store creation in `app-v8.ts` instead of `applyStoredDarkModePreference()`, `colorMode: false`, `useInsightsTheme` and `ColorField` read `is_dark`.
    - _Commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
    - _Exit:_ one source for the class, live switching.
-4. **I4 – Controls and strings** (FR-145-06, FR-145-07, FR-145-09, FR-145-10, NFR-145-05)
+4. **I4 – Controls and strings** (FR-145-06, FR-145-07, FR-145-09, NFR-145-05)
    - _Preconditions:_ I3.
-   - _Steps:_ red: `useSpotlightSystemActions.test.ts` (S-145-11), `General.colorScheme.test.ts` (S-145-17). Then select options in `constants.ts`, General select, the `ConfigGroup.vue` branch for `color_scheme`, `Settings.vue` hack on `color_scheme`, Spotlight items and `SpotlightSearch.vue` wiring with the error toast; `settings.php` and `search-palette.php` keys in 26 locales, dead keys removed; v7 dark-mode code removed.
+   - _Steps:_ red: `useSpotlightSystemActions.test.ts` (S-145-11), `General.colorScheme.test.ts` (S-145-17). Then select options in `constants.ts`, General select, the `ConfigGroup.vue` branch for `color_scheme`, `Settings.vue` hack on `color_scheme`, Spotlight items and `SpotlightSearch.vue` wiring with the error toast; `settings.php` and `search-palette.php` keys in 26 locales (`settings.system.use_dark_mode` kept, v7 reads it).
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every control writes the right place.
 5. **I5 – Gate and docs**
@@ -89,7 +89,7 @@ _Drift gate record: pending (implementation not started)._
 
 ## Exit Criteria
 - Commands of I1 … I4 green; `make phpstan` clean; `php artisan typescript:transform` rerun after the enum.
-- Under `resources/js/v7/` only the removals of FR-145-10.
+- Nothing under `resources/js/v7/` changes (N1).
 - Browser check done or listed as left for the maintainer.
 - Roadmap and knowledge map updated; drift gate recorded.
 
@@ -97,6 +97,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-26: spec-only phase for discussion #3294 ("light, dark, system"; maintainer: good first issue, Tailwind's system theme snippet). Read the discussion, `useDarkMode.ts`, `vueapp.blade.php`, `config/secure-headers.php`, `SecureHeadersConfigTest`, every `dark_mode_enabled` reader in v7 and v8, Spotlight, Settings and the Nuxt UI `ui()` plugin. Found that Nuxt UI's default `colorMode` already sets `dark` on `<html>` from the device (checked in headless Chromium against the built master bundle), which overrides Light on dark devices; FR-145-05 turns it off. Six questions logged, none answered yet.
 - 2026-12-27: owner chose A for Q-145-01 … Q-145-06; questions struck through, spec status Ready, open-questions gate rerun (pass). Pre-review: added ADR-145-01 for the two high-impact answers, the `ConfigGroup.vue` branch (All settings would show raw buttons), FR-145-10 (v7 dead code, `use_dark_mode` is still referenced there), the Spotlight error toast, the stale how-to, the script tag without attributes and the `matchMedia` stub that keeps its listener.
 - 2026-12-27, CodeRabbit on #5199: NFR-145-02 now names the PayPal case (`'unsafe-inline'` allowed and no hashes, as today; the new hash goes into the non-PayPal list only), likewise FR-145-03, I2 and ADR-145-01; N1 now says that a save in v7's All settings does not remove the browser choice, which still wins (FR-145-02). The ADR stays Proposed in the spec PR, as ADR-140-01 did, and becomes Accepted with the implementation (T-145-15).
+- 2026-12-27, maintainer on #5199: "Don't care about v7 with this. Just focus on v8. :)". FR-145-10 (v7 dead-code removal) dropped and N1 reworded: nothing under `resources/js/v7` changes. DO-145-04 keeps `settings.system.use_dark_mode`, which v7's `General.vue` still reads; T-145-13 loses its v7 part. Rule for the implementation: grep `resources/js/v7` before deleting a lang key as dead.
 
 ## Follow-ups / Backlog
 - A visible scheme control for guests (header or footer), if Spotlight turns out to be too hidden.
