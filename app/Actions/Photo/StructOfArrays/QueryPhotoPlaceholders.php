@@ -36,7 +36,7 @@ class QueryPhotoPlaceholders
 	 * Stands for "no limit" when only an offset is given: SQL has no
 	 * `OFFSET` without `LIMIT` on MySQL and SQLite.
 	 */
-	private const NO_LIMIT = PHP_INT_MAX;
+	private const int NO_LIMIT = PHP_INT_MAX;
 
 	/**
 	 * @param string[]|null $bucket_ids `null`: the whole album

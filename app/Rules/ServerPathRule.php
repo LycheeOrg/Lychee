@@ -24,9 +24,9 @@ final class ServerPathRule implements ValidationRule
 {
 	use ValidateTrait;
 
-	public const MAX_LENGTH = 4096;
+	public const int MAX_LENGTH = 4096;
 
-	private const FORBIDDEN_SEQUENCES = ['..', '%2e', '%2f', '\\'];
+	private const array FORBIDDEN_SEQUENCES = ['..', '%2e', '%2f', '\\'];
 
 	/**
 	 * Normalised value to store: `null` when empty, otherwise without trailing or repeated separators.

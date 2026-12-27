@@ -44,7 +44,7 @@ use LycheeVerify\Contract\VerifyInterface;
 class FindVersionTarget extends AbstractInitPipe
 {
 	/** Titles are cut to this length when taken from the file name ({@see LoadFileMetadata}). */
-	private const NAME_LENGTH = 100;
+	private const int NAME_LENGTH = 100;
 
 	public function __construct(
 		private readonly ConfigManager $config_manager,

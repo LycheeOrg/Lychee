@@ -30,7 +30,7 @@ class QueryAlbumMapPoints
 	 * Photo ids per album-id lookup, kept under every database's bound
 	 * parameter limit (SQLite: 32766).
 	 */
-	private const ALBUM_ID_CHUNK = 1000;
+	private const int ALBUM_ID_CHUNK = 1000;
 
 	public function do(AbstractAlbum $album, ?User $user, bool $include_sub_albums): MapPointResource
 	{

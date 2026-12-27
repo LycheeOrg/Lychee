@@ -40,7 +40,7 @@ class QueryPhotoUrls
 	use ResolvesPhotoSource;
 
 	/** Grid tiles take the first existing row along the chain of their density; `thumb` is a square crop, so it comes last. */
-	private const GRID_CHAINS = [
+	private const array GRID_CHAINS = [
 		1 => [SizeVariantType::SMALL, SizeVariantType::SMALL2X, SizeVariantType::THUMB],
 		2 => [SizeVariantType::SMALL2X, SizeVariantType::SMALL, SizeVariantType::THUMB],
 	];

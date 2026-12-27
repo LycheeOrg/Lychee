@@ -30,7 +30,7 @@ use Illuminate\Support\LazyCollection;
  */
 class C2paBackfillCandidates
 {
-	private const CHECKED_TYPES = [SizeVariantType::ORIGINAL->value, SizeVariantType::RAW->value];
+	private const array CHECKED_TYPES = [SizeVariantType::ORIGINAL->value, SizeVariantType::RAW->value];
 
 	public function __construct(
 		private readonly TrustStore $trust_store,

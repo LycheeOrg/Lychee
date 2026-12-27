@@ -52,9 +52,9 @@ class WebAuthnCredential extends Model
 	use UTCBasedTimes;
 	use ThrowsConsistentExceptions;
 
-	private const NIL_AAGUID = '00000000-0000-0000-0000-000000000000';
+	private const string NIL_AAGUID = '00000000-0000-0000-0000-000000000000';
 	/** CBOR major type of a map, which every COSE key is. */
-	private const CBOR_MAP_MAJOR_TYPE = 5;
+	private const int CBOR_MAP_MAJOR_TYPE = 5;
 
 	protected $table = 'webauthn_credentials';
 	public $incrementing = false;

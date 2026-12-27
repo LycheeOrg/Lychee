@@ -20,9 +20,9 @@ use App\Models\Photo;
  */
 final class GpsModification
 {
-	public const LATITUDE_DECIMALS = 8;
-	public const LONGITUDE_DECIMALS = 8;
-	public const ALTITUDE_DECIMALS = 4;
+	public const int LATITUDE_DECIMALS = 8;
+	public const int LONGITUDE_DECIMALS = 8;
+	public const int ALTITUDE_DECIMALS = 4;
 
 	/**
 	 * True when latitude, longitude or altitude differs from its `initial_*` value.
