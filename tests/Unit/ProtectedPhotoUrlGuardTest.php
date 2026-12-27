@@ -75,6 +75,8 @@ class ProtectedPhotoUrlGuardTest extends TestCase
 			'app/Actions/Photo/StructOfArrays/QueryPhotoUrls.php',
 			// Passes the protected flag (FR-121-08 C7).
 			'app/Actions/RSS/Generate.php',
+			// Full-photo access for guests only, checked in `ListSitemapPhotos` (Feature 141, ADR-141-01).
+			'app/Actions/Sitemap/SitemapImages.php',
 			// Admins only (A.2 N3).
 			'app/Http/Resources/Models/Duplicates/Duplicate.php',
 		],
