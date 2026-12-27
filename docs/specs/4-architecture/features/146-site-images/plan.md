@@ -1,7 +1,7 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Draft – Q-146-01 … Q-146-06 open; implementation not started  
+_Status:_ Ready – Q-146-01 … Q-146-06 answered (A each); implementation not started  
 _Last updated:_ 2026-12-27
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -81,7 +81,7 @@ _Drift gate record: pending (implementation not started)._
 ## Analysis Gate
 2026-12-27, first run (spec author):
 1. Specification completeness: pass. Goals, non-goals, FR-146-01 … 13, NFR-146-01 … 06, three mock-ups, scenarios; each FR names the question it depends on.
-2. Open questions review: **fail**. Q-146-01 … Q-146-06 open; implementation is blocked until the maintainer and the owner answer them and this gate is rerun.
+2. Open questions review: ~~**fail**. Q-146-01 … Q-146-06 open; implementation is blocked until the maintainer and the owner answer them and this gate is rerun.~~ Rerun 2026-12-27: **pass**. All six answered with A, which the spec was written for; no requirement changed.
 3. Plan alignment: pass. Increments map to FRs; each names the questions it waits for.
 4. Tasks coverage: pass. Every FR maps to a task; every increment starts with red tests; success (S-146-01, S-146-06), validation (S-146-02 … 05, S-146-07) and failure branches (S-146-10, S-146-11, S-146-14) listed.
 5. Working-agreement compliance: pass. No dependency; no data migration (existing values stay valid as they are); one concern (images of settings); Ghostbuster change scoped to `site/`.
@@ -95,6 +95,7 @@ _Drift gate record: pending (implementation not started)._
 
 ## Intent Log
 - 2026-12-27: spec-only phase for discussion #5198 (upload site images next to their settings; maintainer: "open to the idea", no preference on the storage). Read every reader of the eight keys, the Watermarker and its diagnostics check, `Ghostbuster::isInUse()` (Feature 141), album tracks and face crops as non-photo files on the uploads disk, `config/filesystems.php`, `UrlGenerator`, `docker-compose.yaml` (`public/dist` is not a volume), `SettingsController::setConfigs`, `ConfigGroup.vue`, `LandingBackgroundField.vue`, `WatermarkPreview.vue`. Six questions logged, none answered yet.
+- 2026-12-27: contributor chose A for Q-146-01 … Q-146-06; questions struck through, spec status Ready, open-questions gate rerun (pass). ADR-146-01 stays Proposed in the spec PR and becomes Accepted with the implementation (I5).
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).

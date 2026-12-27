@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Draft – Q-146-01 … Q-146-06 open (spec written for option A each) |
+| Status | Ready – Q-146-01 … Q-146-06 answered (A each) |
 | Last updated | 2026-12-27 |
 | Owners | Siddo987 |
 | Linked plan | [plan.md](plan.md) |
@@ -28,7 +28,7 @@ So an admin either uploads the image as a photo, where it then sits in an album 
 
 This feature adds one upload endpoint and one small service. An uploaded file goes to `site/<random>.<ext>` on the uploads disk. The setting then holds `site:<random>.<ext>`. Every reader passes the value through the service, which turns this marker into a URL or a file and leaves photo IDs and URLs as they are (ADR-146-01). Layers: one service and one enum, one request, one controller action and one resource, the readers above, `SettingsController::setConfigs`, `Ghostbuster`, three v8 editors, strings in every locale.
 
-Each requirement names the question it depends on. All six are open; the spec assumes option A each.
+Each requirement names the question it rests on; the contributor chose option A for all six (2026-12-27).
 
 ## Goals
 - G1: an admin uploads the image of each setting above right next to it, without creating a photo.

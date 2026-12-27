@@ -1,6 +1,6 @@
 # Feature 146 Tasks – Site Images
 
-_Status: Draft – Q-146-01 … Q-146-06 open_  
+_Status: Ready – Q-146-01 … Q-146-06 answered (A each)_  
 _Last updated: 2026-12-27_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
@@ -81,4 +81,4 @@ _Last updated: 2026-12-27_
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs
-- Q-146-01 … Q-146-06 open; every task assumes option A. I1 waits for Q-146-01 and Q-146-02, I2 for Q-146-03, I3 for Q-146-04 and Q-146-05, I4 for Q-146-06.
+- Q-146-01 … Q-146-06 answered with A (2026-12-27); no task waits on a question.

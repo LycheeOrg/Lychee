@@ -6,16 +6,18 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 
 | Question ID | Feature | Priority | Summary | Status | Opened | Updated |
 |-------------|---------|----------|---------|--------|--------|---------|
-| Q-146-01 | 146 | High | Where the files live: `site/` on the uploads disk, local or S3 (A); `public/dist` next to `user.css` (B); a new disk `site-images` (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
-| Q-146-02 | 146 | High | How a setting points to a file: marker `site:<name>` in the existing string value (A); a `site_images` table and its ID in the value (B); a new config type `site_image` (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
-| Q-146-03 | 146 | Medium | File types: PNG, JPEG, WebP only (A); also SVG, sanitised (B); also SVG as is (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
-| Q-146-04 | 146 | Medium | The replaced file: deleted when the setting is saved (A); left for Ghostbuster (B); kept (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
-| Q-146-05 | 146 | Medium | Scope: the eight keys named in the discussion (A); those plus `gallery_header` (B); the watermark only (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
-| Q-146-06 | 146 | Medium | UI: an upload button next to each field where it is edited today (A); one "Site images" admin page (B); both (C) | Open (spec assumes A) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-01~~ | 146 | High | Where the files live: `site/` on the uploads disk, local or S3 (A); `public/dist` next to `user.css` (B); a new disk `site-images` (C) | Resolved (A; contributor 2026-12-27, spec FR-146-02, FR-146-04, FR-146-12, NFR-146-06; ADR-146-01) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-02~~ | 146 | High | How a setting points to a file: marker `site:<name>` in the existing string value (A); a `site_images` table and its ID in the value (B); a new config type `site_image` (C) | Resolved (A; contributor 2026-12-27, spec FR-146-03, FR-146-05, FR-146-06, FR-146-10, DO-146-01 … DO-146-03; ADR-146-01) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-03~~ | 146 | Medium | File types: PNG, JPEG, WebP only (A); also SVG, sanitised (B); also SVG as is (C) | Resolved (A; contributor 2026-12-27, spec FR-146-01, FR-146-02, NFR-146-01) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-04~~ | 146 | Medium | The replaced file: deleted when the setting is saved (A); left for Ghostbuster (B); kept (C) | Resolved (A; contributor 2026-12-27, spec FR-146-11, S-146-11) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-05~~ | 146 | Medium | Scope: the eight keys named in the discussion (A); those plus `gallery_header` (B); the watermark only (C) | Resolved (A; contributor 2026-12-27, spec DO-146-01, FR-146-05, FR-146-06) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-06~~ | 146 | Medium | UI: an upload button next to each field where it is edited today (A); one "Site images" admin page (B); both (C) | Resolved (A; contributor 2026-12-27, spec FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03) | 2026-12-27 | 2026-12-27 |
 
 ## Question Details
 
-### Q-146-01 — Where the files live
+### ~~Q-146-01~~ — Where the files live
+
+**Outcome (contributor 2026-12-27): A.** Files in `site/` on the active upload disk (`s3` with `use-s3`, else `images`); `Ghostbuster::isInUse()` keeps saved ones (FR-146-02, FR-146-04, FR-146-12, NFR-146-06; ADR-146-01).
 
 **Context.** The discussion asks for "the same disk as the uploads (so S3 works too)". The uploads disk is `images` (`LYCHEE_UPLOADS`, default `public/uploads/`) or `s3` when `use-s3` is active. Album tracks already live there as non-photo files (`tracks/`, `Track::$disk`), and face crops (`faces/`). `lychee:ghostbuster` walks every file of the active upload disk and deletes the ones no row names; Feature 141 taught `isInUse()` about `tracks/` and `faces/`. The `dist` disk (`public/dist/`, holds `user.css` and `custom.js`) is not a volume in `docker-compose.yaml` (only `./lychee/uploads` is), so files there are lost when the container is recreated.
 
@@ -37,7 +39,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Pros: ✅ fully apart from photos; ✅ admins can place it anywhere.
 - Cons: ❌ one more disk to configure, mount and back up; ❌ S3 needs a second bucket setup; ❌ more than the feature needs.
 
-### Q-146-02 — How a setting points to a file
+### ~~Q-146-02~~ — How a setting points to a file
+
+**Outcome (contributor 2026-12-27): A.** A marker `site:<name>` in the existing string value, resolved by one service `App\Services\SiteImages`; photo IDs and URLs unchanged, no migration (FR-146-03, FR-146-05, FR-146-06, FR-146-10, DO-146-01 … DO-146-03; ADR-146-01).
 
 **Context.** The keys are plain `string` configs (`configs.value`, 200 characters). Each reader already tells photo IDs (24 characters) from URLs (`://` or a leading `/`, see `Meta::resolveSmCardImageUrl()`). `ConfigValueRule` checks values by `type_range` only. The landing backgrounds have their own mode config (`landing_background_*_mode`, `LandingBackgroundModeType`).
 
@@ -59,7 +63,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Pros: ✅ the field choice and the validation follow from the type, as for colours and passwords.
 - Cons: ❌ a migration for what is still a string; ❌ `landing_background_*` mean an album ID in some modes, so the type would be wrong there; ❌ v7 would need a branch for the new type.
 
-### Q-146-03 — File types
+### ~~Q-146-03~~ — File types
+
+**Outcome (contributor 2026-12-27): A.** PNG, JPEG and WebP only, checked on the content; no SVG (FR-146-01, FR-146-02, NFR-146-01).
 
 **Context.** Logos are often SVG. An SVG can carry scripts; `<img src>` does not run them, but opening the file's URL directly does, on Lychee's own origin when the disk is local. The Watermarker needs a raster image for Imagick. Laravel 13's `image` rule already excludes SVG unless `allow_svg` is given.
 
@@ -81,7 +87,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Pros: ✅ simplest for SVG logos.
 - Cons: ❌ stored XSS by anyone who can edit settings, on a URL that also works for guests.
 
-### Q-146-04 — The replaced file
+### ~~Q-146-04~~ — The replaced file
+
+**Outcome (contributor 2026-12-27): A.** The replaced file is deleted after a successful save when no site image key holds it any more; uploads never saved are left to Ghostbuster (FR-146-11, S-146-11).
 
 **Context.** A setting can be replaced by a new upload, cleared or reset. Each upload makes a new file name, so the old file is no longer used unless another key holds the same marker. Ghostbuster runs only by hand and dry by default.
 
@@ -103,7 +111,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Pros: ✅ an admin can go back to an old image by its marker.
 - Cons: ❌ files pile up with no way to find or remove them from the UI.
 
-### Q-146-05 — Scope
+### ~~Q-146-05~~ — Scope
+
+**Outcome (contributor 2026-12-27): A.** The eight keys of the discussion; `gallery_header` stays a follow-up (DO-146-01, FR-146-05, FR-146-06).
 
 **Context.** The discussion names the watermark (light and dark), the site logo, the landing logo and header logo, the landing backgrounds and the social media card. `gallery_header` (the header image of the gallery, `RootConfig::$header_image_url`) is a URL setting of the same kind.
 
@@ -125,7 +135,9 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Pros: ✅ smallest first step.
 - Cons: ❌ the logos and backgrounds, which are just as awkward today, wait for a second PR with the same plumbing.
 
-### Q-146-06 — UI
+### ~~Q-146-06~~ — UI
+
+**Outcome (contributor 2026-12-27): A.** An upload button next to each field: All settings, the landing page editor and the watermark page (FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03).
 
 **Context.** The logos and the card are edited in Settings › All settings (`ConfigGroup.vue`, `StringField.vue`); the backgrounds in the landing page editor (`LandingBackgroundField.vue`); the watermarks on the watermark page (`WatermarkPreview.vue`) and in All settings. No v8 view uses `UFileUpload` yet; the existing uploads use a hidden native input (`AlbumTracks.vue`).
 
