@@ -303,6 +303,68 @@ class AlbumsTest extends BaseApiWithDataTest
 		self::assertNull($found['thumb'], 'an auto-selected cover must not leak through the manual-cover-only setting');
 	}
 
+	public function testLockedAlbumShowsThumbToOwner(): void
+	{
+		$locked_album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$this->actingAs($this->userMayUpload1);
+		$found = $this->findAlbumInListing($locked_album->id);
+
+		self::assertNotNull($found);
+		self::assertTrue($found['is_password_required']);
+		self::assertFalse($found['is_locked'], 'the owner needs no password');
+		self::assertSame($photo->id, $found['thumb']['id']);
+	}
+
+	public function testLockedAlbumShowsThumbToAdmin(): void
+	{
+		$locked_album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$this->actingAs($this->admin);
+		$found = $this->findAlbumInListing($locked_album->id);
+
+		self::assertNotNull($found);
+		self::assertFalse($found['is_locked'], 'an admin needs no password');
+		self::assertSame($photo->id, $found['thumb']['id']);
+	}
+
+	public function testLockedAlbumShowsThumbToSharedUser(): void
+	{
+		$locked_album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		AccessPermission::factory()->for_user($this->userMayUpload2)->visible()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$this->actingAs($this->userMayUpload2);
+		$found = $this->findAlbumInListing($locked_album->id);
+
+		self::assertNotNull($found);
+		self::assertFalse($found['is_locked'], 'a direct share needs no password');
+		self::assertSame($photo->id, $found['thumb']['id']);
+	}
+
+	public function testLockedAlbumHidesThumbFromOtherUser(): void
+	{
+		$locked_album = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		Photo::factory()->owned_by($this->userMayUpload1)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$this->actingAs($this->userMayUpload2);
+		$found = $this->findAlbumInListing($locked_album->id);
+
+		self::assertNotNull($found);
+		self::assertTrue($found['is_locked'], 'neither owner, admin nor shared: the password is needed');
+		self::assertNull($found['thumb']);
+	}
+
 	/**
 	 * @return array<string,mixed>|null
 	 */
@@ -311,7 +373,7 @@ class AlbumsTest extends BaseApiWithDataTest
 		$response = $this->getJson('Albums');
 		$this->assertOk($response);
 
-		foreach ($response->json('albums') as $album) {
+		foreach ([...$response->json('albums'), ...$response->json('shared_albums')] as $album) {
 			if ($album['id'] === $album_id) {
 				return $album;
 			}

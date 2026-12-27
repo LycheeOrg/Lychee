@@ -359,6 +359,69 @@ class AlbumRootV3Test extends BaseApiWithDataTest
 		self::assertNull($json['cover_ids'][$idx], 'an auto-selected cover must not leak through the manual-cover-only setting');
 	}
 
+	public function testLockedAlbumShowsCoverToOwner(): void
+	{
+		$owner = User::factory()->create();
+		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
+		$photo = Photo::factory()->owned_by($owner)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$json = $this->actingAs($owner)->getJsonV3('Albums/root?scope=own')->assertOk()->json();
+		$idx = array_search($locked_album->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertTrue($json['is_password_requireds'][$idx]);
+		self::assertSame($photo->id, $json['cover_ids'][$idx], 'the owner needs no password');
+	}
+
+	public function testLockedAlbumShowsCoverToAdmin(): void
+	{
+		$owner = User::factory()->create();
+		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
+		$photo = Photo::factory()->owned_by($owner)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$json = $this->actingAs($this->admin)->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
+		$idx = array_search($locked_album->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertSame($photo->id, $json['cover_ids'][$idx], 'an admin needs no password');
+	}
+
+	/**
+	 * A direct share already joins the user's own permission row, which has
+	 * no password, so `password` is null for that viewer.
+	 */
+	public function testLockedAlbumShowsCoverToSharedUser(): void
+	{
+		$owner = User::factory()->create();
+		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
+		$photo = Photo::factory()->owned_by($owner)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		AccessPermission::factory()->for_user($this->userMayUpload2)->visible()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$json = $this->actingAs($this->userMayUpload2)->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
+		$idx = array_search($locked_album->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertFalse($json['is_password_requireds'][$idx]);
+		self::assertSame($photo->id, $json['cover_ids'][$idx]);
+	}
+
+	public function testLockedAlbumHidesCoverFromOtherUser(): void
+	{
+		$owner = User::factory()->create();
+		$locked_album = Album::factory()->as_root()->owned_by($owner)->create();
+		Photo::factory()->owned_by($owner)->in($locked_album)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked_album)->create();
+		new RecomputeAlbumStatsJob($locked_album->id)->handle();
+
+		$json = $this->actingAs($this->userMayUpload2)->getJsonV3('Albums/root?scope=shared')->assertOk()->json();
+		$idx = array_search($locked_album->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertNull($json['cover_ids'][$idx], 'neither owner, admin nor shared: the password is needed');
+	}
+
 	// ── rights (S-062-08/09) ─────────────────────────────────────────
 
 	public function testAdminRootRightsAllTrueAndOwnerIdKeyAbsent(): void

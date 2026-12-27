@@ -20,6 +20,7 @@ use App\Models\TagAlbum;
 use App\Policies\AlbumPolicy;
 use App\SmartAlbums\BaseSmartAlbum;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -88,7 +89,7 @@ class ThumbAlbumResource extends Data
 		}
 
 		$this->id = $data->id;
-		$is_locked = $policy->is_password_required && !resolve(AlbumPolicy::class)->isUnlocked($data);
+		$is_locked = $policy->is_password_required && !Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $data]);
 		if ($is_locked && !$this->shallShowLockedCover($data)) {
 			$this->thumb = null;
 		} else {

@@ -304,13 +304,13 @@ class AlbumListController extends Controller
 	 * already-selected columns only — no relation load, no extra query.
 	 *
 	 * Then gated through {@see self::applyLockedCoverGate()} for a
-	 * password-protected album the viewer hasn't unlocked, per #4704.
+	 * password-protected album the viewer cannot enter yet, per #4704.
 	 *
 	 * @param array<int,string> $unlocked_album_ids {@see AlbumPolicy::getUnlockedAlbumIDs()}, computed once per request/batch by the caller
 	 */
 	public static function resolveCoverId(object $row, ?User $user, array $unlocked_album_ids): ?string
 	{
-		return self::applyLockedCoverGate(self::rawCoverId($row, $user), $row, $unlocked_album_ids);
+		return self::applyLockedCoverGate(self::rawCoverId($row, $user), $row, $user, $unlocked_album_ids);
 	}
 
 	/**
@@ -326,28 +326,37 @@ class AlbumListController extends Controller
 			return $row->cover_id;
 		}
 
-		if ($user?->may_administrate === true || (int) $row->owner_id === $user?->id) {
+		if (self::isOwnerOrAdmin($row, $user)) {
 			return $row->auto_cover_id_max_privilege;
 		}
 
 		return $row->auto_cover_id_least_privilege;
 	}
 
+	private static function isOwnerOrAdmin(object $row, ?User $user): bool
+	{
+		return $user?->may_administrate === true || (int) $row->owner_id === $user?->id;
+	}
+
 	/**
 	 * Mirrors {@see \App\Http\Resources\Models\ThumbAlbumResource::shallShowLockedCover()}
 	 * (#4704) for the v3 struct-of-arrays listings: a password-protected
-	 * album the viewer hasn't unlocked yields `null` unless
+	 * album the viewer cannot enter yet yields `null` unless
 	 * `show_cover_of_locked_albums` is on, or `show_selected_cover_on_locked_albums`
 	 * is on and the cover was manually chosen (`cover_id` explicitly set,
 	 * as opposed to an auto-selected fallback).
 	 *
-	 * @param object{id:string,cover_id:?string,password?:?string} $row
-	 * @param array<int,string>                                    $unlocked_album_ids
+	 * The owner and admins need no password, as in {@see AlbumPolicy::canAccess()}.
+	 * A user or group share needs no check here: `password` comes from the
+	 * viewer's own permission row then, which has none.
+	 *
+	 * @param object{id:string,cover_id:?string,owner_id:int|string,password?:?string} $row
+	 * @param array<int,string>                                                        $unlocked_album_ids
 	 */
-	public static function applyLockedCoverGate(?string $cover_id, object $row, array $unlocked_album_ids): ?string
+	public static function applyLockedCoverGate(?string $cover_id, object $row, ?User $user, array $unlocked_album_ids): ?string
 	{
 		$is_locked = ($row->password ?? null) !== null && !in_array($row->id, $unlocked_album_ids, true);
-		if (!$is_locked) {
+		if (!$is_locked || self::isOwnerOrAdmin($row, $user)) {
 			return $cover_id;
 		}
 

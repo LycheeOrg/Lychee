@@ -302,6 +302,24 @@ class AlbumChildrenDataV3Test extends BaseApiWithDataTest
 		self::assertNull($json['cover_ids'][$idx], 'an auto-selected cover must not leak through the manual-cover-only setting');
 	}
 
+	public function testLockedChildAlbumShowsCoverToOwner(): void
+	{
+		$parent = Album::factory()->as_root()->owned_by($this->userMayUpload1)->create();
+		$this->recompute($parent);
+
+		$locked = Album::factory()->children_of($parent)->owned_by($this->userMayUpload1)->create();
+		$photo = Photo::factory()->owned_by($this->userMayUpload1)->in($locked)->create();
+		AccessPermission::factory()->public()->visible()->locked()->for_album($locked)->create();
+		$this->recompute($locked);
+
+		$response = $this->actingAs($this->userMayUpload1)->getJsonV3("Albums/{$parent->id}");
+		$this->assertOk($response);
+		$json = $response->json();
+		$idx = array_search($locked->id, $json['ids'], true);
+		self::assertNotFalse($idx);
+		self::assertSame($photo->id, $json['cover_ids'][$idx], 'the owner needs no password');
+	}
+
 	// ── Edge branches ─────────────────────────────────────────────
 
 	public function testZeroChildrenParentReturnsEmptyArrays(): void

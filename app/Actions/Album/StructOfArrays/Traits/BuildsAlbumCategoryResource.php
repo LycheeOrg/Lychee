@@ -27,7 +27,7 @@ trait BuildsAlbumCategoryResource
 	/**
 	 * @param Collection<int,covariant object{id:string,title:string,cover_id:?string,owner_id:int,auto_cover_id_max_privilege?:?string,auto_cover_id_least_privilege?:?string,password?:?string}> $rows
 	 */
-	private function toCategoryResource(Collection $rows, bool $resolve_cover = false, ?User $user = null): AlbumCategoryResource
+	private function toCategoryResource(Collection $rows, ?User $user, bool $resolve_cover = false): AlbumCategoryResource
 	{
 		$ids = [];
 		$titles = [];
@@ -38,7 +38,7 @@ trait BuildsAlbumCategoryResource
 			$ids[] = $row->id;
 			$titles[] = $row->title;
 			$raw_cover_id = $resolve_cover ? AlbumListController::rawCoverId($row, $user) : $row->cover_id;
-			$cover_ids[] = AlbumListController::applyLockedCoverGate($raw_cover_id, $row, $unlocked_album_ids);
+			$cover_ids[] = AlbumListController::applyLockedCoverGate($raw_cover_id, $row, $user, $unlocked_album_ids);
 			$owner_ids[] = (string) $row->owner_id;
 		}
 

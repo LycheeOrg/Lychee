@@ -91,7 +91,7 @@ class AlbumPinnedController extends Controller
 			->toBase()
 			->get();
 
-		return $this->toCategoryResource($rows, resolve_cover: true, user: $user);
+		return $this->toCategoryResource($rows, $user, resolve_cover: true);
 	}
 
 	/**
