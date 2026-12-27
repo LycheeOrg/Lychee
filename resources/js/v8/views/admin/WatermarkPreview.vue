@@ -344,7 +344,7 @@
 					variant="solid"
 					:label="$t('watermark.preview.save')"
 					:loading="saving"
-					:disabled="!is_se_enabled"
+					:disabled="!is_se_enabled || !isLoaded"
 					icon="lucide:save"
 					color="primary"
 					@click="save"
@@ -356,7 +356,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, onMounted, watch, type Ref } from "vue";
+import { ref, computed, watch, type Ref } from "vue";
 import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
 import { useResizeObserver } from "@vueuse/core";
@@ -375,6 +375,8 @@ const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
 const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enabled.value);
 
 // Settings state
+// Save stays off until the settings are loaded: it would overwrite them with the default form.
+const isLoaded = ref(false);
 const watermarkPhotoId = ref("");
 const watermarkPhotoIdDark = ref("");
 // Sent on Save only when changed: changing it flushes every cached photo listing (FR-140-09).
@@ -650,6 +652,9 @@ function loadPreviewPhoto() {
 }
 
 function save() {
+	if (!isLoaded.value) {
+		return;
+	}
 	saving.value = true;
 	const darkId = watermarkPhotoIdDark.value.trim();
 	const dark = darkId !== loadedPhotoIdDark.value ? [{ key: "watermark_photo_id_dark", value: darkId }] : [];
@@ -720,12 +725,18 @@ function loadSettings() {
 				watermarkShiftYDirection.value = (config.value as App.Enum.ShiftY) ?? "up";
 			}
 		});
+		isLoaded.value = true;
 	});
 }
 
-onMounted(() => {
-	if (isSeAvailable.value) {
-		loadSettings();
-	}
-});
+// The SE state may arrive after mount, e.g. when the page is opened directly: load the settings once it allows it.
+watch(
+	isSeAvailable,
+	(available) => {
+		if (available) {
+			loadSettings();
+		}
+	},
+	{ immediate: true },
+);
 </script>

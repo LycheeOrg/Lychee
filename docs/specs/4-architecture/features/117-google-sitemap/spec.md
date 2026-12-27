@@ -21,7 +21,7 @@ Lychee has no sitemap, so search engines only find public albums by crawling the
 - The sitemap lists exactly the regular albums a guest can browse from the root, built without hydrating Eloquent models.
 
 ## Non-Goals
-- N-117-01: photos, and image or video sitemap extensions (`<image:image>`) (owner directive).
+- N-117-01: photos, and image or video sitemap extensions (`<image:image>`) (owner directive). Since [Feature 141](../141-sitemap-photos/spec.md), two settings, off by default, add photos and images.
 - N-117-02: tag albums, smart albums, person albums, and the `/flow`, `/timeline`, `/map`, `/frame`, `/search` pages (Q-117-04 B).
 - N-117-03: a sitemap index over several files. The protocol allows 50,000 URLs per file, and the sitemap is capped there (FR-117-08).
 - N-117-04: `<changefreq>` and `<priority>`: Google ignores them.
@@ -37,7 +37,7 @@ Lychee has no sitemap, so search engines only find public albums by crawling the
 | FR-117-02 | `sitemap_root_only` setting: `0\|1`, default `0`, level 0, category Basics, `required_keys = sitemap_enable`. On: the sitemap lists the gallery root and the browsable albums whose `parent_id` is `NULL`. Nested albums are left out. | Top-level browsable albums only. | Standard config validation. | — | None. | Owner directive, Q-117-01 A. |
 | FR-117-03 | The sitemap is computed from a guest's view whatever the requester: `user = null`, no unlocked albums. An admin or an owner requesting it gets the same document as a guest. | Same XML for every requester. | — | — | None. | Owner directive. |
 | FR-117-04 | Only browsable regular albums are listed: `AlbumQueryPolicy::applyVisibilityFilter()` and `applyBrowsabilityFilter()` from the root, guest view. This excludes private albums, password-protected albums, albums that require a direct link, and any album below one of those, for example a public album inside a private one. | Browsable albums are listed. | — | — | None. | Owner directive. |
-| FR-117-05 | Photos are never listed. | — | — | — | None. | Owner directive, N-117-01. |
+| FR-117-05 | Photos are not listed unless `sitemap_photos` is on ([Feature 141](../141-sitemap-photos/spec.md)). | — | — | — | None. | Owner directive, N-117-01. |
 | FR-117-06 | Each album URL is absolute: `route('gallery', ['albumId' => …])`, with the album's slug when it has one and its ID otherwise. The gallery root (`route('gallery')`) is always the first entry, without `<lastmod>`. | Canonical URLs that `ResolveAlbumSlug` resolves. | — | — | None. | Slug support (`base_albums.slug`). |
 | FR-117-07 | The response is `Content-Type: application/xml; charset=UTF-8`, with `<loc>` values XML-escaped. Any `Accept` header is accepted. | Well-formed `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`. | — | — | None. | sitemaps.org protocol. |
 | FR-117-08 | At most 50,000 `<url>` entries including the root, in tree order (`albums._lft`), so the cut is deterministic. | — | — | Above the cap, the remaining albums are left out and a warning is logged when the list is computed. | `Log::warning` with the cap. | sitemaps.org protocol limit. |
@@ -91,7 +91,7 @@ Admin › Settings › Sensitive
 | S-117-07 | Album with a slug: `<loc>` uses the slug. |
 | S-117-08 | Requested by an admin: same XML as a guest. |
 | S-117-09 | `sitemap_root_only` on: the public child is left out, the public root album stays. |
-| S-117-10 | Photos never appear. |
+| S-117-10 | Photos do not appear while `sitemap_photos` is off (Feature 141). |
 | S-117-11 | `login_required` on: 404. |
 | S-117-12 | `login_required` and `login_required_root_only` on: 404. |
 | S-117-13 | Gallery password set: 404. |
