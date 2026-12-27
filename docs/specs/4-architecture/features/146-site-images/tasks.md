@@ -27,11 +27,11 @@ _Last updated: 2026-12-27_
 ### I2 – Upload endpoint and config resource
 
 - [ ] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
-  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
+  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, a PNG with a valid header and broken pixel data (nothing stored), over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
 
 - [ ] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
-  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `dimensions:min_width=1,min_height=1`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()` and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
+  _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `dimensions:min_width=1,min_height=1`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()`, which loads the file with `ImageHandler::load()` first and turns its `MediaFileOperationException` into `MediaFileUnsupportedException` (422) and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
 
 - [ ] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
@@ -41,7 +41,7 @@ _Last updated: 2026-12-27_
 ### I3 – Readers, watermark, release
 
 - [ ] T-146-07 – Reader, watermark and release tests, red (FR-146-05, FR-146-06, FR-146-11, S-146-08 … S-146-11).  
-  _Intent:_ markers in `site_logo` (init response), `landing_logo`, `landing_header_logo`, a static background (`LandingPageContentTest`) and `sm_card_image_url` plus the background fallback (`MetaTest`) give the file URL. `WatermarkerTest` and `WatermarkLightDarkTest`: a marker watermark is applied, light and dark pick between two files, a missing file skips. `WatermarkerDiagnosticTest`: marker with and without file. `UpdateSettingsTest`: replace, clear, shared marker, failing delete.  
+  _Intent:_ markers in `site_logo` (init response), `landing_logo`, `landing_header_logo`, a static background (`LandingPageContentTest`) and `sm_card_image_url` plus the background fallback (`MetaTest`) give the file URL. `WatermarkerTest` and `WatermarkLightDarkTest`: a marker watermark is applied, light and dark pick between two files, a missing file skips. `WatermarkerDiagnosticTest`: marker with and without file. `UpdateSettingsTest`: replace, clear, shared marker, failing delete, a marker whose file does not exist (422, nothing changed).  
   _Verification commands:_ `php artisan test --filter=` each class named (fail).
 
 - [ ] T-146-08 – Readers (FR-146-05).  
@@ -53,7 +53,7 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
 
 - [ ] T-146-10 – Release on save (FR-146-11).  
-  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: one `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, runs the update and the reference check; `release()` after the commit (service injected into the action, as `DockerVersionInfo`).  
+  _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: one `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, rejects a changed key whose new valid marker has no file (`ValidationException`), runs the update and the reference check, and calls `release()` before the commit, still inside the lock (service injected into the action, as `DockerVersionInfo`).  
   _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
 
 ### I4 – Editors and strings

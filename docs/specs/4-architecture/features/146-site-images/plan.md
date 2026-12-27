@@ -29,8 +29,10 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
   - S3 temporary links in cached responses (`InitConfig`, landing) expire like photo links do today → same behaviour as photos; no new handling.
   - An upload left unsaved is removed by a Ghostbuster run in between → acceptable: re-upload; Ghostbuster runs only by hand.
   - The settings editors put a marker where a URL or photo ID is expected (landing preview, watermark preview) → FR-146-08 and FR-146-09 say how each editor turns a marker into a URL; S-146-15 and S-146-16 test load, upload, refresh and Enter.
-  - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` locks the site image key rows for the read, update and reference check (FR-146-11); not testable in one PHPUnit process, checked in review.
+  - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` holds the row lock on the site image keys through the read, the file check, the update, the reference check and the delete; a save that writes a marker waits and then finds the file or gets a 422 (FR-146-11). The test suite runs SQLite in one process, so the interleaving is checked in review; the 422 for a missing file is tested.
+  - The commit fails after a file was deleted → the old value points to a missing file and shows no image until the admin uploads again; rare, preferred over a saved marker whose file is gone.
   - The `images` disk does not throw on a failed write or delete → `store()` and `release()` check the return value as well as catching (FR-146-01, FR-146-11).
+  - A file with a valid header and broken pixel data → `store()` decodes it with `ImageHandler::load()` before writing; one decode per admin upload (FR-146-01).
   - `secure_image_link_enabled` with a web server that blocks `uploads/` → site images are public assets and use the plain URL (FR-146-04); noted in the PR.
 
 ## Implementation Drift Gate
@@ -98,6 +100,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-27: contributor chose A for Q-146-01 … Q-146-06; questions struck through, spec status Ready, open-questions gate rerun (pass). ADR-146-01 stays Proposed in the spec PR and becomes Accepted with the implementation (I5).
 - 2026-12-27: self-review before the spec PR, checked against the code: the upload route needs `content_type:multipart` (the `api` group enforces JSON); the landing and watermark previews would pass a marker on as a URL or photo ID, so FR-146-08 and FR-146-09 now say how each turns a marker into a URL; `SiteImages` is resolved once and handed to the config resources; the `images` disk does not throw, so return values are checked; marker pattern anchored with `\z`; mock-ups use the existing labels and the existing changed-field icon (no reset that deletes a file); Old settings style keeps the plain field; the diagnostics check still covers only the light watermark.
 - 2026-12-27: CodeRabbit on #5207: header-size check on upload (`dimensions`), one marker → URL map for the landing preview fed by all `preview_url`s (a copied marker resolves, an unknown one shows no image), watermark refresh reloads `preview_url` (temporary S3 links), row lock around the reference check in `setConfigs`, browser check names the files to look for.
+- 2026-12-27: CodeRabbit round 2 on #5207: the upload decodes the file with `ImageHandler::load()` (broken pixel data → 422); `setConfigs` deletes replaced files inside the locked transaction and rejects a changed key whose marker has no file (422), so a save never keeps a marker whose file another save deletes.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
