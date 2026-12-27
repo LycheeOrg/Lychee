@@ -12,10 +12,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const TAG_ID = 'tag_id';
-	private const ALBUM_ID = 'album_id';
-	private const SHOW_TAGS = 'show_tags';
-	private const RANDOM_ID_LENGTH = 24;
+	private const string TAG_ID = 'tag_id';
+	private const string ALBUM_ID = 'album_id';
+	private const string SHOW_TAGS = 'show_tags';
+	private const int RANDOM_ID_LENGTH = 24;
 
 	/**
 	 * Run the migrations.

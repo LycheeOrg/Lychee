@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const BASE_ALBUM = 'base_albums';
-	private const PHOTO_LAYOUT_COLUMN_NAME = 'photo_layout';
+	private const string BASE_ALBUM = 'base_albums';
+	private const string PHOTO_LAYOUT_COLUMN_NAME = 'photo_layout';
 
 	/**
 	 * Run the migrations.

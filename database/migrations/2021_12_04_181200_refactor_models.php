@@ -78,8 +78,8 @@ return new class() extends Migration {
 	private ConsoleSectionOutput $msgSection;
 	private readonly OptimizeTables $optimize;
 
-	private const SQL_TIMEZONE_NAME = 'UTC';
-	private const SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
+	private const string SQL_TIMEZONE_NAME = 'UTC';
+	private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
 
 	public const THUMBNAIL_DIM = 200;
 	public const THUMBNAIL2X_DIM = 400;

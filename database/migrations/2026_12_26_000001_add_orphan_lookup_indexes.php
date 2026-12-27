@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class() extends Migration {
 	/** table => [column, index] */
-	private const INDEXES = [
+	private const array INDEXES = [
 		'size_variants' => ['short_path_watermarked', 'size_variants_short_path_watermarked_index'],
 		'tracks' => ['file_name', 'tracks_file_name_index'],
 		'faces' => ['crop_token', 'faces_crop_token_index'],

@@ -9,7 +9,7 @@
 use Illuminate\Database\Migrations\Migration;
 
 return new class() extends Migration {
-	private const REMOVED_VALUES = ['title_strict', 'description', 'description_strict'];
+	private const array REMOVED_VALUES = ['title_strict', 'description', 'description_strict'];
 
 	/**
 	 * Run the migrations.

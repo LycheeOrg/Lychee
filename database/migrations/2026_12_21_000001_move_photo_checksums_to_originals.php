@@ -22,10 +22,10 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * current original, where the older versions' already are.
  */
 return new class() extends Migration {
-	private const TABLE = 'photo_version_checksums';
-	private const ORIGINAL = 1;
-	private const CURRENT_VERSION = 0;
-	private const COLUMNS = ['checksum', 'original_checksum'];
+	private const string TABLE = 'photo_version_checksums';
+	private const int ORIGINAL = 1;
+	private const int CURRENT_VERSION = 0;
+	private const array COLUMNS = ['checksum', 'original_checksum'];
 
 	private readonly OptimizeTables $optimize;
 

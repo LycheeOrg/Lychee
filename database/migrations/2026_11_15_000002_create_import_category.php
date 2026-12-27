@@ -20,7 +20,7 @@ return new class() extends Migration {
 	 *
 	 * @var array<string,array{0:string,1:int}>
 	 */
-	private const MOVED = [
+	private const array MOVED = [
 		'delete_imported' => ['Image Processing', 20],
 		'import_via_symlink' => ['Image Processing', 21],
 		'skip_duplicates_early' => ['Image Processing', 23],

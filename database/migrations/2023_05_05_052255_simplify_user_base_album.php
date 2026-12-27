@@ -17,12 +17,12 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'access_permissions';
+	private const string TABLE_NAME = 'access_permissions';
 
-	private const USER_ID = 'user_id';
-	private const BASE_ALBUM_ID = 'base_album_id';
+	private const string USER_ID = 'user_id';
+	private const string BASE_ALBUM_ID = 'base_album_id';
 
-	private const RANDOM_ID_LENGTH = 24;
+	private const int RANDOM_ID_LENGTH = 24;
 
 	private readonly OptimizeTables $optimize;
 

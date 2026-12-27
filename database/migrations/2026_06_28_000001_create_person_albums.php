@@ -11,9 +11,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const RANDOM_ID_LENGTH = 24;
-	private const PERSON_ID = 'person_id';
-	private const ALBUM_ID = 'album_id';
+	private const int RANDOM_ID_LENGTH = 24;
+	private const string PERSON_ID = 'person_id';
+	private const string ALBUM_ID = 'album_id';
 
 	public function up(): void
 	{

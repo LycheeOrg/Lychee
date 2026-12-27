@@ -18,23 +18,23 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 return new class() extends Migration {
 	private readonly OptimizeTables $optimize;
 
-	private const TABLE_NAME = 'access_permissions';
+	private const string TABLE_NAME = 'access_permissions';
 
-	private const BASE_ALBUM_ID = 'base_album_id';
-	private const USER_ID = 'user_id';
-	private const USER_GROUP_ID = 'user_group_id';
+	private const string BASE_ALBUM_ID = 'base_album_id';
+	private const string USER_ID = 'user_id';
+	private const string USER_GROUP_ID = 'user_group_id';
 
 	// Generated columns coalescing the nullable USER_ID / USER_GROUP_ID so that
 	// a plain unique index can actually enforce uniqueness for both of them.
 	// (A unique index ignores NULL, so [base_album_id, user_id, user_group_id]
 	// alone would never catch duplicate group permissions, since user_id is
 	// always NULL for those rows.)
-	private const USER_ID_UNIQUE_KEY = 'user_id_unique_key';
-	private const USER_GROUP_ID_UNIQUE_KEY = 'user_group_id_unique_key';
+	private const string USER_ID_UNIQUE_KEY = 'user_id_unique_key';
+	private const string USER_GROUP_ID_UNIQUE_KEY = 'user_group_id_unique_key';
 
 	// Explicit name because Laravel's auto-generated name (concatenating all
 	// four column names) exceeds MySQL's 64-character identifier limit.
-	private const UNIQUE_INDEX_NAME = 'access_permissions_dedup_unique';
+	private const string UNIQUE_INDEX_NAME = 'access_permissions_dedup_unique';
 
 	public function __construct()
 	{

@@ -38,10 +38,10 @@ use Illuminate\Support\Facades\Schema;
  * recover it from) — only future writes benefit from the fix.
  */
 return new class() extends Migration {
-	private const TABLE = 'photos';
-	private const COLUMN = 'initial_taken_at';
-	private const NEW_PRECISION = 6;
-	private const OLD_PRECISION = 0;
+	private const string TABLE = 'photos';
+	private const string COLUMN = 'initial_taken_at';
+	private const int NEW_PRECISION = 6;
+	private const int OLD_PRECISION = 0;
 
 	/**
 	 * Run the migrations.

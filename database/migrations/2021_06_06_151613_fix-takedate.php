@@ -10,8 +10,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 return new class() extends Migration {
-	private const TAKESTAMP = 'takestamp';
-	private const TAKEN_AT = 'taken_at';
+	private const string TAKESTAMP = 'takestamp';
+	private const string TAKEN_AT = 'taken_at';
 
 	/**
 	 * Run the migrations.

@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
 	public const RANDOM_ID_LENGTH = 24;
-	private const CREATED_AT_COL_NAME = 'created_at';
-	private const UPDATED_AT_COL_NAME = 'updated_at';
-	private const DATETIME_PRECISION = 0;
+	private const string CREATED_AT_COL_NAME = 'created_at';
+	private const string UPDATED_AT_COL_NAME = 'updated_at';
+	private const int DATETIME_PRECISION = 0;
 
 	/**
 	 * Run the migrations.

@@ -28,10 +28,10 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * the foreign key on `photo_id` needs an index starting with that column.
  */
 return new class() extends Migration {
-	private const OLD_UNIQUE = 'size_variants_photo_id_type_unique';
-	private const NEW_UNIQUE = 'size_variants_photo_id_type_version_unique';
-	private const OLD_WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
-	private const NEW_WIDE = 'sv_photo_type_version_ratio_dims_index';
+	private const string OLD_UNIQUE = 'size_variants_photo_id_type_unique';
+	private const string NEW_UNIQUE = 'size_variants_photo_id_type_version_unique';
+	private const string OLD_WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
+	private const string NEW_WIDE = 'sv_photo_type_version_ratio_dims_index';
 
 	private readonly OptimizeTables $optimize;
 

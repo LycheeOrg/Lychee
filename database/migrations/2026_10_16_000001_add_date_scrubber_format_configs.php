@@ -19,7 +19,7 @@ use App\Models\Extensions\BaseConfigMigration;
 return new class() extends BaseConfigMigration {
 	public const TIMELINE = 'Mod Timeline';
 	public const STRING_REQ = 'string_required';
-	private const DETAILS = 'See <a class="underline" href="https://www.php.net/manual/en/datetime.format.php">datetime.format.php</a>. The rail is 64 px wide: longer labels are cut.';
+	private const string DETAILS = 'See <a class="underline" href="https://www.php.net/manual/en/datetime.format.php">datetime.format.php</a>. The rail is 64 px wide: longer labels are cut.';
 
 	public function getConfigs(): array
 	{

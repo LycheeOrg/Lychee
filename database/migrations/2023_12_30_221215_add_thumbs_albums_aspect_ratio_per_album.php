@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUM = 'albums';
-	private const ASPECT_RATIO_COLUMN_NAME = 'album_thumb_aspect_ratio';
+	private const string ALBUM = 'albums';
+	private const string ASPECT_RATIO_COLUMN_NAME = 'album_thumb_aspect_ratio';
 
 	/**
 	 * Run the migrations.

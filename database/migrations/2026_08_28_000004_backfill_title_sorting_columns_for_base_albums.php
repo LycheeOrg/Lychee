@@ -22,7 +22,7 @@ require_once __DIR__ . '/TemporaryModels/TitleSplitBaseAlbum.php';
  * yields the same result, so a re-run is a safe no-op (S-060-11).
  */
 return new class() extends Migration {
-	private const CHUNK_SIZE = 1000;
+	private const int CHUNK_SIZE = 1000;
 
 	/**
 	 * Run the migrations.

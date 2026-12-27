@@ -21,8 +21,8 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  * from randomly placed table rows.
  */
 return new class() extends Migration {
-	private const NARROW = 'size_variants_photo_id_type_ratio_index';
-	private const WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
+	private const string NARROW = 'size_variants_photo_id_type_ratio_index';
+	private const string WIDE = 'size_variants_photo_id_type_ratio_filesize_width_height_index';
 
 	private readonly OptimizeTables $optimize;
 

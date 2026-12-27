@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUMS = 'albums';
-	private const MIN = 'min_takestamp';
-	private const MAX = 'max_takestamp';
+	private const string ALBUMS = 'albums';
+	private const string MIN = 'min_takestamp';
+	private const string MAX = 'max_takestamp';
 
 	/**
 	 * Run the migrations.

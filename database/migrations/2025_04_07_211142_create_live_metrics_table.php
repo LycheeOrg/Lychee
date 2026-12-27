@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const CREATED_AT_COL_NAME = 'created_at';
-	private const DATETIME_PRECISION = 0;
+	private const string CREATED_AT_COL_NAME = 'created_at';
+	private const int DATETIME_PRECISION = 0;
 	public const RANDOM_ID_LENGTH = 24;
 
 	/**

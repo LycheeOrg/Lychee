@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class() extends Migration {
 	/** key => [old default, new default] */
-	private const DEFAULTS = [
+	private const array DEFAULTS = [
 		'timeline_photo_date_format_hour' => ['g:i', 'H:00'],
 		'timeline_album_date_format_day' => ['j M', 'j M Y'],
 	];

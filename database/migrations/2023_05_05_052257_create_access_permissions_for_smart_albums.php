@@ -10,14 +10,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'access_permissions';
-	private const TABLE_CONFIGS = 'configs';
+	private const string TABLE_NAME = 'access_permissions';
+	private const string TABLE_CONFIGS = 'configs';
 
 	public const SMART_ALBUMS = 'Smart Albums';
 
-	private const BASE_ALBUM_ID = 'base_album_id';
-	private const GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
-	private const GRANTS_DOWNLOAD = 'grants_download';
+	private const string BASE_ALBUM_ID = 'base_album_id';
+	private const string GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
+	private const string GRANTS_DOWNLOAD = 'grants_download';
 
 	/**
 	 * Run the migrations.

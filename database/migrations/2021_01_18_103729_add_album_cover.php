@@ -11,8 +11,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUMS = 'albums';
-	private const COVER = 'cover_id';
+	private const string ALBUMS = 'albums';
+	private const string COVER = 'cover_id';
 
 	/**
 	 * Run the migrations.

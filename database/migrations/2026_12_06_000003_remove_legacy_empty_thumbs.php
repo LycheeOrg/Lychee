@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
  * skips their video because it already "has" a thumb.
  */
 return new class() extends Migration {
-	private const THUMB = 7;
+	private const int THUMB = 7;
 
 	public function up(): void
 	{

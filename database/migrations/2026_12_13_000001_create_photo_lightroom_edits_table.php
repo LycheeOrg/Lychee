@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Schema;
  * row goes with the photo (`ON DELETE CASCADE`).
  */
 return new class() extends Migration {
-	private const RANDOM_ID_LENGTH = 24;
+	private const int RANDOM_ID_LENGTH = 24;
 
 	public function up(): void
 	{

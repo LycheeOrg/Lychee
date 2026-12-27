@@ -35,7 +35,7 @@ use LycheeVerify\Contract\VerifyInterface;
  * Resolve it once the request middleware have run: it reads the settings and
  * the licence on each call.
  */
-final class MagicLinkSigner
+final readonly class MagicLinkSigner
 {
 	use DerivesAppKey;
 
@@ -47,9 +47,9 @@ final class MagicLinkSigner
 	private const string DOMAIN = 'lychee-magic-link-v1';
 
 	public function __construct(
-		private readonly ConfigManager $configs,
-		private readonly VerifyInterface $verify,
-		private readonly MailConfiguration $mail_configuration,
+		private ConfigManager $configs,
+		private VerifyInterface $verify,
+		private MailConfiguration $mail_configuration,
 	) {
 	}
 

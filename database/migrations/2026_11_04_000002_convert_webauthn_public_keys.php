@@ -42,10 +42,10 @@ use function Safe\preg_replace;
  * break it.
  */
 return new class() extends Migration {
-	private const TABLE = 'webauthn_credentials';
-	private const PEM_HEADER = '-----BEGIN PUBLIC KEY-----';
+	private const string TABLE = 'webauthn_credentials';
+	private const string PEM_HEADER = '-----BEGIN PUBLIC KEY-----';
 	/** DER of an Ed25519 SubjectPublicKeyInfo (RFC 8410) up to the 32-byte key. */
-	private const ED25519_SPKI_PREFIX = '302a300506032b6570032100';
+	private const string ED25519_SPKI_PREFIX = '302a300506032b6570032100';
 
 	/**
 	 * Run the migrations.

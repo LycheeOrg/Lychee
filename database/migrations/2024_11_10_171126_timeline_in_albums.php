@@ -11,10 +11,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class() extends Migration {
-	private const ALBUMS = 'albums';
-	private const BASE_ALBUMS = 'base_albums';
-	private const ALBUM_TIMELINE_COLUMN_NAME = 'album_timeline';
-	private const PHOTO_TIMELINE_COLUMN_NAME = 'photo_timeline';
+	private const string ALBUMS = 'albums';
+	private const string BASE_ALBUMS = 'base_albums';
+	private const string ALBUM_TIMELINE_COLUMN_NAME = 'album_timeline';
+	private const string PHOTO_TIMELINE_COLUMN_NAME = 'photo_timeline';
 
 	/**
 	 * Run the migrations.

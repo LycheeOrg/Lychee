@@ -13,9 +13,9 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/NestedSetForAlbums_AlbumModel.php';
 
 return new class() extends Migration {
-	private const ALBUMS = 'albums';
-	private const LEFT = '_lft';
-	private const RIGHT = '_rgt';
+	private const string ALBUMS = 'albums';
+	private const string LEFT = '_lft';
+	private const string RIGHT = '_rgt';
 
 	/**
 	 * Run the migrations.

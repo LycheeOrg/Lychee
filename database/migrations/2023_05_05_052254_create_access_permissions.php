@@ -17,22 +17,22 @@ use Illuminate\Support\Facades\Schema;
 require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
 
 return new class() extends Migration {
-	private const TABLE_NAME = 'access_permissions';
+	private const string TABLE_NAME = 'access_permissions';
 
-	private const USER_ID = 'user_id';
-	private const BASE_ALBUM_ID = 'base_album_id';
-	private const IS_LINK_REQUIRED = 'is_link_required';
-	private const PASSWORD = 'password';
-	private const GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
-	private const GRANTS_DOWNLOAD = 'grants_download';
-	private const GRANTS_UPLOAD = 'grants_upload';
-	private const GRANTS_EDIT = 'grants_edit';
-	private const GRANTS_DELETE = 'grants_delete';
+	private const string USER_ID = 'user_id';
+	private const string BASE_ALBUM_ID = 'base_album_id';
+	private const string IS_LINK_REQUIRED = 'is_link_required';
+	private const string PASSWORD = 'password';
+	private const string GRANTS_FULL_PHOTO_ACCESS = 'grants_full_photo_access';
+	private const string GRANTS_DOWNLOAD = 'grants_download';
+	private const string GRANTS_UPLOAD = 'grants_upload';
+	private const string GRANTS_EDIT = 'grants_edit';
+	private const string GRANTS_DELETE = 'grants_delete';
 
-	private const CREATED_AT_COL_NAME = 'created_at';
-	private const UPDATED_AT_COL_NAME = 'updated_at';
-	private const DATETIME_PRECISION = 0;
-	private const RANDOM_ID_LENGTH = 24;
+	private const string CREATED_AT_COL_NAME = 'created_at';
+	private const string UPDATED_AT_COL_NAME = 'updated_at';
+	private const int DATETIME_PRECISION = 0;
+	private const int RANDOM_ID_LENGTH = 24;
 
 	private readonly OptimizeTables $optimize;
 

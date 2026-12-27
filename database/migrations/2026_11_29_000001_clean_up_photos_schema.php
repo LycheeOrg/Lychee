@@ -25,13 +25,13 @@ require_once __DIR__ . '/TemporaryModels/OptimizeTables.php';
  *   `sorting_photos_col` config and in the per-album `sorting_col`.
  */
 return new class() extends Migration {
-	private const TABLE = 'photos';
-	private const FILESIZE_COL = 'filesize';
-	private const OLD_COL = 'type';
-	private const NEW_COL = 'mime_type';
-	private const OLD_INDEX = 'photos_album_id_is_highlighted_type_index';
-	private const NEW_INDEX = 'photos_is_highlighted_mime_type_index';
-	private const SORTING_CONFIG = 'sorting_photos_col';
+	private const string TABLE = 'photos';
+	private const string FILESIZE_COL = 'filesize';
+	private const string OLD_COL = 'type';
+	private const string NEW_COL = 'mime_type';
+	private const string OLD_INDEX = 'photos_album_id_is_highlighted_type_index';
+	private const string NEW_INDEX = 'photos_is_highlighted_mime_type_index';
+	private const string SORTING_CONFIG = 'sorting_photos_col';
 
 	private readonly OptimizeTables $optimize;
 
