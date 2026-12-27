@@ -16,9 +16,6 @@ use App\Exceptions\Internal\LycheeDomainException;
 use App\Exceptions\MediaFileOperationException;
 use App\Exceptions\MediaFileUnsupportedException;
 
-/**
- * Interface ImageHandlerInterface.
- */
 interface ImageHandlerInterface
 {
 	/**

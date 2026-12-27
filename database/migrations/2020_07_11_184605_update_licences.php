@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 return new class() extends Migration {
 	/**
-	 * Update the fields.
-	 *
 	 * @param array{key:string,value:string,cat:string,type_range:string,confidentiality:string}[] $default_values
 	 */
 	private function update_fields(array &$default_values): void

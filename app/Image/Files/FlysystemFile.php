@@ -17,9 +17,6 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use function Safe\fclose;
 
-/**
- * Class FlysystemFile.
- */
 class FlysystemFile extends BaseMediaFile
 {
 	protected FilesystemAdapter $disk;

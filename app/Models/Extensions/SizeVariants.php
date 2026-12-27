@@ -23,9 +23,6 @@ use App\Models\SizeVariant;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Collection as BaseCollection;
 
-/**
- * Class SizeVariants.
- */
 class SizeVariants
 {
 	/** @var Photo the parent object this object is tied to */

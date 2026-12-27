@@ -21,9 +21,6 @@ return new class() extends Migration {
 		});
 	}
 
-	/**
-	 * Refactor the photos to avoid duplicates.
-	 */
 	private function refactorPhotosAvoidDuplicates(): void
 	{
 		$result = DB::table('photos')

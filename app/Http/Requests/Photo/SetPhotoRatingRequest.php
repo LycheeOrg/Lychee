@@ -17,9 +17,6 @@ use App\Rules\RandomIDRule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Class SetPhotoRatingRequest.
- */
 class SetPhotoRatingRequest extends BaseApiRequest implements HasPhoto
 {
 	public protected(set) ?Photo $photo = null;

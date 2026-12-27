@@ -15,9 +15,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Class SetUpAdminController.
- */
 class SetUpAdminController extends Controller
 {
 	/**
