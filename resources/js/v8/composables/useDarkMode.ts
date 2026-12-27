@@ -20,6 +20,12 @@ function forgetBrowserScheme(): void {
 // concurrent requests could be processed out of order and leave `color_scheme`
 // mismatched with the scheme shown.
 let globalSetPending: Promise<void> = Promise.resolve();
+// The scheme the server holds, restored when a save fails; taken from the store when no save is queued.
+let confirmed: { default_scheme: App.Enum.ColorScheme; browser_scheme: App.Enum.ColorScheme | null } = {
+	default_scheme: "light",
+	browser_scheme: null,
+};
+let queued = 0;
 
 /**
  * Writes of the colour scheme (Feature 145, DO-145-03); the store holds it.
@@ -46,10 +52,13 @@ export function useDarkMode() {
 
 	/**
 	 * Admin variant: saves the instance-wide `color_scheme` and applies it at once;
-	 * a failed save restores the previous scheme and rethrows.
+	 * a failed save restores the scheme the server holds and rethrows.
 	 */
 	function setGlobal(scheme: App.Enum.ColorScheme): Promise<void> {
-		const previous = { default_scheme: store.default_scheme, browser_scheme: store.browser_scheme };
+		if (queued === 0) {
+			confirmed = { default_scheme: store.default_scheme, browser_scheme: store.browser_scheme };
+		}
+		queued++;
 		store.default_scheme = scheme;
 		store.browser_scheme = null;
 		// A later queued call may have applied another scheme meanwhile.
@@ -60,20 +69,21 @@ export function useDarkMode() {
 			.then(() => SettingsService.setConfigs({ configs: [{ key: "color_scheme", value: scheme }] }))
 			.then(
 				() => {
+					confirmed = { default_scheme: scheme, browser_scheme: null };
 					if (isCurrent()) {
 						forgetBrowserScheme();
 					}
 				},
 				(error: unknown) => {
 					if (isCurrent()) {
-						store.default_scheme = previous.default_scheme;
-						store.browser_scheme = previous.browser_scheme;
+						store.default_scheme = confirmed.default_scheme;
+						store.browser_scheme = confirmed.browser_scheme;
 					}
 					throw error;
 				},
 			);
 
-		globalSetPending = run.catch(() => undefined);
+		globalSetPending = run.catch(() => undefined).finally(() => queued--);
 		return run;
 	}
 

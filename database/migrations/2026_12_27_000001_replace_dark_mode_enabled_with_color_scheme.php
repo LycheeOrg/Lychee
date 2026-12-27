@@ -21,37 +21,41 @@ return new class() extends Migration {
 
 	public function up(): void
 	{
-		$dark_mode = DB::table('configs')->where('key', 'dark_mode_enabled')->value('value');
-		DB::table('configs')->insert([
-			'key' => 'color_scheme',
-			'value' => $dark_mode === '0' ? 'light' : 'dark',
-			'cat' => self::CONFIG,
-			'type_range' => 'light|dark|system',
-			'description' => 'Colour scheme of Lychee',
-			'details' => "System follows the light or dark setting of each visitor's device. Each browser can still choose its own scheme in the search palette.",
-			'is_secret' => false,
-			'is_expert' => false,
-			'level' => 0,
-			'order' => 0,
-		]);
-		DB::table('configs')->where('key', 'dark_mode_enabled')->delete();
+		DB::transaction(function (): void {
+			$dark_mode = DB::table('configs')->where('key', 'dark_mode_enabled')->value('value');
+			DB::table('configs')->insert([
+				'key' => 'color_scheme',
+				'value' => $dark_mode === '0' ? 'light' : 'dark',
+				'cat' => self::CONFIG,
+				'type_range' => 'light|dark|system',
+				'description' => 'Colour scheme of Lychee',
+				'details' => "System follows the light or dark setting of each visitor's device. Visitors can still pick their own scheme in the search palette; an administrator's pick there changes this setting.",
+				'is_secret' => false,
+				'is_expert' => false,
+				'level' => 0,
+				'order' => 0,
+			]);
+			DB::table('configs')->where('key', 'dark_mode_enabled')->delete();
+		});
 	}
 
 	public function down(): void
 	{
-		$color_scheme = DB::table('configs')->where('key', 'color_scheme')->value('value');
-		DB::table('configs')->insert([
-			'key' => 'dark_mode_enabled',
-			'value' => $color_scheme === 'light' ? '0' : '1',
-			'cat' => self::CONFIG,
-			'type_range' => '0|1',
-			'description' => 'Use dark mode for Lychee',
-			'details' => '',
-			'is_secret' => false,
-			'is_expert' => false,
-			'level' => 0,
-			'order' => 0,
-		]);
-		DB::table('configs')->where('key', 'color_scheme')->delete();
+		DB::transaction(function (): void {
+			$color_scheme = DB::table('configs')->where('key', 'color_scheme')->value('value');
+			DB::table('configs')->insert([
+				'key' => 'dark_mode_enabled',
+				'value' => $color_scheme === 'light' ? '0' : '1',
+				'cat' => self::CONFIG,
+				'type_range' => '0|1',
+				'description' => 'Use dark mode for Lychee',
+				'details' => '',
+				'is_secret' => false,
+				'is_expert' => false,
+				'level' => 0,
+				'order' => 0,
+			]);
+			DB::table('configs')->where('key', 'color_scheme')->delete();
+		});
 	}
 };

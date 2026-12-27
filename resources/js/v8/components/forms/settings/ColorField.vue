@@ -169,6 +169,17 @@ function revertHexInputIfInvalid() {
 	}
 }
 
+// An empty neutral colour follows the colour scheme; an untouched field follows along.
+watch(
+	() => getDefaultColor(props.config.key),
+	(next, previous) => {
+		if (startValue(props.config) === "" && hexInput.value === previous.toUpperCase()) {
+			val.value = hexToBlossomValue(next);
+			hexInput.value = next.toUpperCase();
+		}
+	},
+);
+
 // We watch props in case of updates.
 watch(
 	() => props.config,

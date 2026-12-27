@@ -11,9 +11,14 @@ import { usePreferredDark } from "@vueuse/core";
 /** This browser's choice, read by the inline script of vueapp.blade.php too. */
 export const COLOR_SCHEME_STORAGE_KEY = "lychee-dark-mode-override";
 
+// Any other stored value counts as light, as in the inline script (FR-145-02).
 function readBrowserScheme(): App.Enum.ColorScheme | null {
 	try {
-		return (localStorage.getItem(COLOR_SCHEME_STORAGE_KEY) || null) as App.Enum.ColorScheme | null;
+		const value = localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+		if (!value) {
+			return null;
+		}
+		return ["light", "dark", "system"].includes(value) ? (value as App.Enum.ColorScheme) : "light";
 	} catch {
 		return null;
 	}

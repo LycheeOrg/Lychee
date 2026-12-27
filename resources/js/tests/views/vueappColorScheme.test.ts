@@ -11,7 +11,9 @@ import view from "../../../views/vueapp.blade.php?raw";
 // of the page picks the scheme before the first paint. It runs in <head>, before
 // the parser has created <body>, and sets the class in the microtask after <body>
 // is inserted, so no frame shows the server class.
-const script = [...view.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("lychee-dark-mode-override"));
+const script = [...new DOMParser().parseFromString(view, "text/html").scripts]
+	.map((s) => s.textContent ?? "")
+	.find((s) => s.includes("lychee-dark-mode-override"));
 
 type Scheme = "light" | "dark" | "system";
 

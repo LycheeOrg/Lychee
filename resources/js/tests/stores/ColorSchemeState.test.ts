@@ -87,4 +87,10 @@ describe("ColorSchemeState", () => {
 		expect(store.browser_scheme).toBeNull();
 		expect(store.scheme).toBe("dark");
 	});
+
+	it("reads an unknown browser choice as light, as the inline script does (FR-145-02)", () => {
+		const { store } = createStore("dark", "invalid" as App.Enum.ColorScheme, true);
+		expect(store.scheme).toBe("light");
+		expect(store.is_dark).toBe(false);
+	});
 });

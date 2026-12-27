@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Implementation in progress – I1 … I4 done, browser check (T-145-14) open |
+| Status | In review – I1 … I4 and the browser check (T-145-14) done, [#5205](https://github.com/LycheeOrg/Lychee/pull/5205) |
 | Last updated | 2026-12-27 |
 | Owners | Siddo987 |
 | Linked plan | [plan.md](plan.md) |
@@ -45,7 +45,7 @@ Each requirement names the question it settles (all resolved as option A).
 | FR-145-05 | Single source: the Nuxt UI colour mode is turned off (`colorMode: false` in the `ui()` options of `vite.config.ts`), so nothing writes `dark` on `<html>`. | Light stays light on a dark device. | — | — | — | G3; Overview. |
 | FR-145-06 | Settings › General: the "Use dark mode" switch becomes a select "Colour scheme" (Light, Dark, System). Settings › All settings: `ConfigGroup.vue` renders `color_scheme` with the same `SelectOptionsField` (the generic branch for `|` types would show the raw values as buttons). Saving `color_scheme` in either place applies it at once and removes this browser's own choice, as the admin Spotlight action does today (replaces the `dark_mode_enabled` hack in `Settings.vue`). | Toast as for other General settings. | — | Save fails: the scheme stays as it was; the error is reported as for every other setting. | — | Q-145-04 A. |
 | FR-145-07 | Spotlight: the actions group lists the two schemes that are not active ("Switch to light mode", "Switch to dark mode", "Follow the system theme"). Admins (`settings.can_edit`) save the admin default, as today; everyone else saves the browser choice. | Choice applied at once, palette closes. | — | Admin save fails: previous scheme restored, error toast (`useSpotlightSystemActions` catches the rejection with the toast `SpotlightSearch.vue` passes in, as `useSpotlightGalleryActions` does; unhandled today). | — | Q-145-04 A. |
-| FR-145-08 | Readers: `useInsightsTheme` and `ColorField` (default swatch of `neutral_color`) read `is_dark` from the store instead of the `<body>` class or the old module ref. Landing, login and the photo frame get no special case: they render inside `#app` and follow `<body>`; the frame keeps its fixed `bg-neutral-950`. | — | — | — | — | Q-145-05 A. |
+| FR-145-08 | Readers: `useInsightsTheme` and `ColorField` (default swatch of `neutral_color`) read `is_dark` from the store instead of the `<body>` class or the old module ref; an empty `neutral_color` the admin has not touched follows a scheme change. Landing, login and the photo frame get no special case: they render inside `#app` and follow `<body>`; the frame keeps its fixed `bg-neutral-950`. | — | — | — | — | Q-145-05 A. |
 | FR-145-09 | Strings: new keys with English text in all 26 locales; dead keys removed in all locales, keys v7 still reads kept (DO-145-04). | `LangTest`, `ConfigTranslationKeysTest` green. | — | — | — | Q-145-06 A; maintainer checklist (lang). |
 | ~~FR-145-10~~ | Dropped (2026-12-27): v7 is left as it is, its dark-mode code included (N1). | — | — | — | — | Maintainer on #5199. |
 
@@ -107,7 +107,7 @@ UI-145-02 – Spotlight, actions group (scheme currently Dark):
 | S-145-06 | `set('system')` stores `system` and applies it. |
 | S-145-07 | `localStorage` throws: `set()` still applies to the page, no error. |
 | S-145-08 | Admin `setGlobal('system')`: one `setConfigs` with `color_scheme=system`, browser choice removed. |
-| S-145-09 | `setGlobal()` fails: previous scheme restored, error passed on. |
+| S-145-09 | `setGlobal()` fails: the scheme the server holds is restored, also when two queued saves both fail; error passed on. |
 | S-145-10 | Two quick `setGlobal()` calls reach the server in order. |
 | S-145-11 | Spotlight lists the two inactive schemes; an admin's pick calls `setGlobal`, a guest's `set`; a failing `setGlobal` shows an error toast. |
 | S-145-12 | Inline script, every admin default × choice (none, light, dark, system) × device: `dark` exactly when expected; throwing `localStorage` falls back to the admin default. |
@@ -136,7 +136,7 @@ Tests are written first and fail before the code they cover (plan, increments I1
 | DO-145-01 | `App\Enum\ColorScheme: string` (`LIGHT='light'`, `DARK='dark'`, `SYSTEM='system'`), transformed to `App.Enum.ColorScheme`. | backend, TS types |
 | DO-145-02 | Config `color_scheme` (FR-145-01), read in the view with `request()->configs()->getValueAsEnum('color_scheme', ColorScheme::class)`. | migration, view |
 | DO-145-03 | Pinia store `resources/js/stores/ColorSchemeState.ts` (`useColorSchemeStore`, created in `app-v8.ts` before mount): state `default_scheme` (from `data-color-scheme`; a `data-` attribute and not `InitConfig`, because the script needs it before the first paint and before any request), `browser_scheme` (`localStorage` value, an empty value read as `null` like the script does); `scheme`, `is_system_dark` (`usePreferredDark()`), `is_dark`; one `watch` toggles `dark` on `<body>`. `useDarkMode()` keeps the writes: `set(scheme)` and `setGlobal(scheme)` (serialised `setConfigs`, rollback, clears the browser choice), plus `applyGlobal(scheme)` for a `color_scheme` already saved through the settings store by General or All settings (applies it and clears the browser choice); `applyStoredDarkModePreference()`, `toggle()` and `toggleGlobal()` are removed. | v8 |
-| DO-145-04 | Strings. New: `settings.system.color_scheme` "Colour scheme", `settings.system.color_scheme_light` "Light", `…_dark` "Dark", `…_system` "System"; `search-palette.system_mode` "Follow the system theme"; `all_settings.documentation.color_scheme` "Colour scheme of Lychee", `all_settings.details.color_scheme` "System follows the light or dark setting of each visitor's device. Each browser can still choose its own scheme in the search palette.". Removed: `all_settings.*.dark_mode_enabled` (no config left to describe; `ConfigTranslationKeysTest` rejects orphans). Kept: `settings.system.use_dark_mode`, which v8 no longer reads but v7's `General.vue` still does (N1). Reused: `search-palette.dark_mode`, `search-palette.light_mode`. | `lang/*` |
+| DO-145-04 | Strings. New: `settings.system.color_scheme` "Colour scheme", `settings.system.color_scheme_light` "Light", `…_dark` "Dark", `…_system` "System"; `search-palette.system_mode` "Follow the system theme"; `all_settings.documentation.color_scheme` "Colour scheme of Lychee", `all_settings.details.color_scheme` "System follows the light or dark setting of each visitor's device. Visitors can still pick their own scheme in the search palette; an administrator's pick there changes this setting.". Removed: `all_settings.*.dark_mode_enabled` (no config left to describe; `ConfigTranslationKeysTest` rejects orphans). Kept: `settings.system.use_dark_mode`, which v8 no longer reads but v7's `General.vue` still does (N1). Reused: `search-palette.dark_mode`, `search-palette.light_mode`. | `lang/*` |
 
 ### API Routes / Services
 | ID | Transport | Description | Notes |

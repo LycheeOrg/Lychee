@@ -779,7 +779,7 @@ return [
         'header_min_max_order' => '',
         'autoplay_enabled' => '',
         'video_loop_enabled' => '사용하면 동영상이 끝까지 재생된 뒤 처음부터 다시 재생됩니다.',
-        'color_scheme' => 'System follows the light or dark setting of each visitor\'s device. Each browser can still choose its own scheme in the search palette.',
+        'color_scheme' => 'System follows the light or dark setting of each visitor\'s device. Visitors can still pick their own scheme in the search palette; an administrator\'s pick there changes this setting.',
         'show_keybinding_help_popup' => '',
         'show_keybinding_help_button' => '',
         'email' => '',

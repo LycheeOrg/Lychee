@@ -50,7 +50,7 @@ Every task of tasks.md is done. The gate below was run on the last commit of I4,
 | FR-145-09 | `lang/<26 locales>/{all_settings,settings,search-palette}.php` | `LangTest`, `ConfigTranslationKeysTest` |
 | NFR-145-03 | none (`usePreferredDark()` from `@vueuse/core`) | `package.json` unchanged |
 
-**Results of the last runs.** PHP, one class at a time on SQLite: `ColorSchemeMigrationTest` 5 (64 assertions), `ColorSchemePageTest` 4 (43), `SecureHeadersConfigTest` 9 (30), `ConfigTranslationKeysTest` 8 (24), `LangTest` 2 (5), `ClientCacheMetaTest` 2 (20). `phpstan analyse` (whole project): no errors. `rector process --dry-run` and `php-cs-fixer fix --dry-run` on the changed PHP files: nothing to change. Frontend: `vp check` 0 errors, 11 warnings, all in files this feature does not touch; `npm run typecheck` clean; `vp test` 173 files, 1511 tests passed (after the rebase on Feature 139). Nothing under `resources/js/v7` changed (N1).
+**Results of the last runs.** PHP, one class at a time on SQLite: `ColorSchemeMigrationTest` 5 (64 assertions), `ColorSchemePageTest` 4 (43), `SecureHeadersConfigTest` 9 (30), `ConfigTranslationKeysTest` 8 (24), `LangTest` 2 (5), `ClientCacheMetaTest` 2 (20). `phpstan analyse` (whole project): no errors. `rector process --dry-run` and `php-cs-fixer fix --dry-run` on the changed PHP files: nothing to change. Frontend: `vp check` 0 errors, 11 warnings, all in files this feature does not touch; `npm run typecheck` clean; `vp test` 174 files, 1515 tests passed (after the review round on #5205). Nothing under `resources/js/v7` changed (N1).
 
 **Generated types.** `php artisan typescript:transform` throws after writing an unformatted `lychee.d.ts` (its Prettier step, as for Feature 140); that output was discarded and the one line `export type ColorScheme = "light" | "dark" | "system";` added by hand in its alphabetical place.
 
@@ -70,6 +70,7 @@ Every task of tasks.md is done. The gate below was run on the last commit of I4,
 - The Spotlight error toast is raised in `useSpotlightSystemActions`, which gets the toast passed in like `useSpotlightGalleryActions`, so the test covers it; FR-145-07 and T-145-12 updated.
 - The store falls back to `light` when `<body>` has no `data-color-scheme` (only `vueapp.blade.php` loads v8, and it always writes the attribute).
 - Rebased on Feature 139: General saves `color_scheme` through the settings store (one write at a time, FR-139-18) and applies it with `applyGlobal()` once the write resolves true, as All settings does after a Save; `setGlobal()` is left to the Spotlight. A failed save applies nothing, and the store's reload puts the saved value back in the select.
+- Review on #5205 (CodeRabbit): the migration runs each direction in a transaction; the store reads an unknown browser value as `light`, as the inline script does (FR-145-02); `setGlobal()` restores the scheme the server holds, so two queued failures no longer leave the first optimistic scheme; an untouched empty `neutral_color` follows a scheme change instead of showing the reset mark (FR-145-08); the `color_scheme` details say that an administrator's pick in the search palette changes the setting (DO-145-04). The test of the inline script finds it with `DOMParser` instead of a regular expression (CodeQL).
 - `General.colorScheme.test.ts` mocks `ColorField.vue`: its colour picker imports a stylesheet that Node cannot load.
 
 **Not verified here.** Browsers other than Chromium. MySQL and PostgreSQL runs of the migration test (CI).
@@ -143,6 +144,7 @@ Every task of tasks.md is done. The gate below was run on the last commit of I4,
 - 2026-12-27: I3 implemented (T-145-06 … T-145-09, T-145-12). Store and composable tests red first; `nuxtUiColorMode.test.ts` resolved under Vitest and was red ("expected 'auto' to be null") until `colorMode: false`. Spotlight moved into this commit because `toggle()` and `toggleGlobal()` are removed here; its `system_mode` string came with it.
 - 2026-12-27: I4 implemented (T-145-10, T-145-11, T-145-13). `General.colorScheme.test.ts` red (4 of 4), then the options, General, `ConfigGroup.vue`, `Settings.vue` and the `settings.system` strings in 26 locales; `use_dark_mode` kept (v7).
 - 2026-12-27: T-145-15. Knowledge map (Security Headers three hashes, new "Colour scheme (Feature 145, v8)" entry), how-to `customize-v8-nuxt-ui.md`, ADR-145-01 Accepted, roadmap row Testing, drift gate report above. T-145-14 left to the owner.
+- 2026-12-27: review round on #5205 (CodeRabbit, CodeQL), see the drift list; `ColorField.test.ts` added (red without the watch), `useDarkMode.test.ts` and `ColorSchemeState.test.ts` one case each.
 
 ## Follow-ups / Backlog
 - A visible scheme control for guests (header or footer), if Spotlight turns out to be too hidden.

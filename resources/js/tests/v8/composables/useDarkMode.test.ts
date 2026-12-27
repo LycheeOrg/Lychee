@@ -77,6 +77,21 @@ describe("useDarkMode", () => {
 		expect(localStorage.getItem(KEY)).toBe("light");
 	});
 
+	it("restores the scheme the server holds when two queued saves fail", async () => {
+		localStorage.setItem(KEY, "light");
+		setConfigs.mockRejectedValue(new Error("boom"));
+		const store = useColorSchemeStore();
+		const { setGlobal } = useDarkMode();
+
+		const first = setGlobal("system");
+		const second = setGlobal("dark");
+		await Promise.allSettled([first, second]);
+
+		expect(store.default_scheme).toBe("dark");
+		expect(store.browser_scheme).toBe("light");
+		expect(localStorage.getItem(KEY)).toBe("light");
+	});
+
 	it("applies an admin default saved elsewhere and clears the browser choice", async () => {
 		localStorage.setItem(KEY, "dark");
 		const store = useColorSchemeStore();
