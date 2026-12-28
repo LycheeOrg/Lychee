@@ -138,6 +138,38 @@ class AlbumSearchTest extends BaseApiWithDataTest
 	}
 
 	// ---------------------------------------------------------------------------
+	// Upper and lower case (`LIKE` is case-sensitive on PostgreSQL only)
+	// ---------------------------------------------------------------------------
+
+	#[DataProvider('termsInAnotherCase')]
+	public function testMatchingIgnoresCase(string $terms): void
+	{
+		DB::table('base_albums')->where('id', $this->album1->id)->update(['title' => 'Summer in Rome', 'description' => 'With the Family']);
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$this->assertContains($this->album1->id, collect($response->json('albums'))->pluck('id')->all(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function termsInAnotherCase(): array
+	{
+		return [
+			'plain, title' => ['summer'],
+			'plain, description' => ['family'],
+			'title' => ['title:ROME'],
+			'title prefix' => ['title:summer*'],
+			'description' => ['description:family'],
+		];
+	}
+
+	// ---------------------------------------------------------------------------
 	// Invalid date token still returns 422 (shared validation)
 	// ---------------------------------------------------------------------------
 

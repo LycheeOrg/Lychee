@@ -50,14 +50,14 @@ class AlbumFieldLikeStrategy implements AlbumSearchTokenStrategy
 		$pattern = $token->is_prefix ? $escaped . '%' : '%' . $escaped . '%';
 
 		if ($this->column !== null) {
-			$query->whereRaw('base_albums.' . $this->column . " LIKE ? ESCAPE '!'", [$pattern]);
+			$query->whereRaw($this->likeSql('base_albums.' . $this->column), [$pattern]);
 		} else {
 			// Plain-text fallback: match title, description, and (Album only) tags.
 			$query->where(function (Builder $q) use ($pattern): void {
-				$q->whereRaw("base_albums.title LIKE ? ESCAPE '!'", [$pattern])
-					->orWhereRaw("base_albums.description LIKE ? ESCAPE '!'", [$pattern]);
+				$q->whereRaw($this->likeSql('base_albums.title'), [$pattern])
+					->orWhereRaw($this->likeSql('base_albums.description'), [$pattern]);
 				if ($this->include_tags) {
-					$q->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+					$q->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw($this->likeSql('name'), [$pattern]));
 				}
 			});
 		}
