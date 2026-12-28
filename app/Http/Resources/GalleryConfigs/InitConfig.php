@@ -30,6 +30,7 @@ use App\Providers\AuthServiceProvider;
 use App\Rules\DescriptionRule;
 use App\Services\Auth\MagicLinkSigner;
 use App\Services\GalleryLockState;
+use App\Services\SiteImages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use LycheeVerify\Verify;
@@ -355,7 +356,7 @@ class InitConfig extends Data
 		// Site title & dropbox key if logged in as admin.
 		// dd(request()->config());
 		$this->title = request()->configs()->getValueAsString('site_title');
-		$this->site_logo = request()->configs()->getValueAsString('site_logo');
+		$this->site_logo = resolve(SiteImages::class)->url(request()->configs()->getValueAsString('site_logo'));
 		$this->dropbox_api_key = Auth::user()?->may_administrate === true ? request()->configs()->getValueAsString('dropbox_key') : 'disabled';
 
 		$this->is_basic_auth_enabled = AuthServiceProvider::isBasicAuthEnabled();

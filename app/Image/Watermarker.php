@@ -16,9 +16,11 @@ use App\Enum\SizeVariantType;
 use App\Enum\WatermarkTone;
 use App\Exceptions\Internal\LycheeLogicException;
 use App\Exceptions\MediaFileOperationException;
+use App\Image\Files\FlysystemFile;
 use App\Image\Handlers\ImagickHandler;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use App\Services\SiteImages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -26,14 +28,19 @@ use Illuminate\Support\Facades\Log;
 class Watermarker
 {
 	private string $watermark_photo_id = '';
-	private ?SizeVariant $size_variant_watermark = null;
-	private ?SizeVariant $size_variant_watermark_dark = null;
+	/** Feature 146 (FR-146-06): the light watermark and the setting value it was found for. */
+	private ?FlysystemFile $watermark_file = null;
+	private string $watermark_file_value = '';
+	/** Feature 146 (FR-146-06): the dark watermark and the setting value it was found for. */
+	private ?FlysystemFile $watermark_dark_file = null;
+	private string $watermark_dark_file_value = '';
 	/** Feature 140 (FR-140-11): photo id and version of the kept measurement. */
 	private ?string $luma_key = null;
 	/** Feature 140 (FR-140-11): the kept measurement; null when it failed. */
 	private ?float $luma = null;
 	private readonly WatermarkGroupedWithRandomSuffixNamingStrategy $naming_strategy;
 	private readonly ConfigManager $config_manager;
+	private readonly SiteImages $site_images;
 
 	/**
 	 * Create a watermarker.
@@ -42,6 +49,7 @@ class Watermarker
 	{
 		$this->naming_strategy = new WatermarkGroupedWithRandomSuffixNamingStrategy();
 		$this->config_manager = resolve(ConfigManager::class);
+		$this->site_images = resolve(SiteImages::class);
 
 		try {
 			if (!$this->is_watermark_enabled()) {
@@ -122,28 +130,42 @@ class Watermarker
 	 */
 	private function check_watermark_image(): bool
 	{
-		if ($this->size_variant_watermark !== null && $this->size_variant_watermark->photo_id === $this->watermark_photo_id) {
+		if ($this->watermark_file !== null && $this->watermark_file_value === $this->watermark_photo_id) {
 			return true;
 		}
 
 		// If the id is different or the image is null, we fetch the image.
-		$watermark = SizeVariant::query()
-			->where('photo_id', '=', $this->watermark_photo_id)
-			->where('type', '=', SizeVariantType::ORIGINAL->value)
-			// A watermark photo waiting in the trash counts as missing (Feature 119, FR-119-03).
-			->whereHas('photo')
-			->first();
+		$this->watermark_file = $this->find_watermark_file($this->watermark_photo_id);
+		$this->watermark_file_value = $this->watermark_photo_id;
 
-		if ($watermark === null) {
+		if ($this->watermark_file === null) {
 			// If no watermark is found, we cannot watermark
 			Log::error('Watermark original size_variant not found for id:' . $this->watermark_photo_id);
 
 			return false;
 		}
 
-		$this->size_variant_watermark = $watermark;
-
 		return true;
+	}
+
+	/**
+	 * Feature 146 (FR-146-06): the file of a site image marker when it exists, else the original of the photo.
+	 */
+	private function find_watermark_file(string $value): ?FlysystemFile
+	{
+		if (str_starts_with($value, SiteImages::MARKER_PREFIX)) {
+			$file = $this->site_images->file($value);
+
+			return $file?->exists() === true ? $file : null;
+		}
+
+		return SizeVariant::query()
+			->where('photo_id', '=', $value)
+			->where('type', '=', SizeVariantType::ORIGINAL->value)
+			// A watermark photo waiting in the trash counts as missing (Feature 119, FR-119-03).
+			->whereHas('photo')
+			->first()
+			?->getFile();
 	}
 
 	/**
@@ -253,7 +275,7 @@ class Watermarker
 			$size_variant_handler->load($size_variant->getFile());
 
 			$watermark_handler = app(ImagickHandler::class);
-			$watermark_handler->load($this->size_variant_watermark->getFile());
+			$watermark_handler->load($this->watermark_file);
 
 			/** @var ImageDimension $sv_dimentions */
 			$sv_dimentions = $size_variant_handler->getDimensions();
@@ -394,15 +416,12 @@ class Watermarker
 			return false;
 		}
 
-		if ($this->size_variant_watermark_dark?->photo_id !== $dark_photo_id) {
-			$this->size_variant_watermark_dark = SizeVariant::query()
-				->where('photo_id', '=', $dark_photo_id)
-				->where('type', '=', SizeVariantType::ORIGINAL->value)
-				->whereHas('photo')
-				->first();
+		if ($this->watermark_dark_file === null || $this->watermark_dark_file_value !== $dark_photo_id) {
+			$this->watermark_dark_file = $this->find_watermark_file($dark_photo_id);
+			$this->watermark_dark_file_value = $dark_photo_id;
 		}
 
-		if ($this->size_variant_watermark_dark === null) {
+		if ($this->watermark_dark_file === null) {
 			$this->warn_light($size_variant, 'dark photo not found');
 
 			return false;
@@ -420,7 +439,7 @@ class Watermarker
 		if ($tone === WatermarkTone::DARK) {
 			try {
 				$dark_handler = app(ImagickHandler::class);
-				$dark_handler->load($this->size_variant_watermark_dark->getFile());
+				$dark_handler->load($this->watermark_dark_file);
 
 				return $dark_handler->cloneAndScale($box);
 			} catch (\Throwable) {

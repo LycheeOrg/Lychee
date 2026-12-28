@@ -40,19 +40,19 @@ _Last updated: 2026-12-29_
 
 ### I3 – Readers, watermark, release
 
-- [ ] T-146-07 – Reader, watermark and release tests, red (FR-146-05, FR-146-06, FR-146-11, S-146-08 … S-146-11).  
+- [x] T-146-07 – Reader, watermark and release tests, red (FR-146-05, FR-146-06, FR-146-11, S-146-08 … S-146-11).  
   _Intent:_ markers in `site_logo` (init response), `landing_logo`, `landing_header_logo`, a static background (`LandingPageContentTest`) and `sm_card_image_url` plus the background fallback (`MetaTest`) give the file URL. `WatermarkerTest` and `WatermarkLightDarkTest`: a marker watermark is applied, light and dark pick between two files, a missing file skips. `WatermarkerDiagnosticTest`: marker with and without file. `UpdateSettingsTest`: replace, clear, shared marker, failing delete, failing cleanup transaction (200 with the new values, old file left), a marker whose file does not exist (422, nothing changed).  
   _Verification commands:_ `php artisan test --filter=` each class named (fail).
 
-- [ ] T-146-08 – Readers (FR-146-05).  
+- [x] T-146-08 – Readers (FR-146-05).  
   _Intent:_ `InitConfig`, `LandingPageResource` (`landing_logo`, `landing_header_logo`, `resolveStatic()`) and `Meta` (card and fallback, before the photo lookup) call `SiteImages::url()`; each resolves the service once.  
   _Verification commands:_ `php artisan test --filter=LandingPageContentTest`, `--filter=MetaTest`, `make phpstan`.
 
-- [ ] T-146-09 – Watermarker and diagnostics (FR-146-06).  
+- [x] T-146-09 – Watermarker and diagnostics (FR-146-06).  
   _Intent:_ `Watermarker` keeps one `FlysystemFile` per tone instead of `$size_variant_watermark` and `$size_variant_watermark_dark`, from `SiteImages::file()` for a marker or the original's `getFile()` otherwise, cached by value; `exists()` false → `Log::error` and no watermark. `WatermarkerEnabledCheck::validatePhotoId()` checks the file for a marker in `watermark_photo_id` (the dark key stays unchecked, as today).  
   _Verification commands:_ `php artisan test --filter=WatermarkerTest`, `--filter=WatermarkLightDarkTest`, `--filter=WatermarkerDiagnosticTest`, `make phpstan`.
 
-- [ ] T-146-10 – Release on save (FR-146-11).  
+- [x] T-146-10 – Release on save (FR-146-11).  
   _Intent:_ `SiteImages::release(array $old_values)`: for each valid old marker no site image key holds any more, delete `site/<name>`; a failure (`delete()` returns `false` or throws) logs a warning. In `setConfigs`, only when the request holds a site image key: a first `DB::transaction` that locks the site image key rows (`lockForUpdate()`), reads their old values, rejects a changed key whose new valid marker has no file (`SiteImages::file($value)->exists()` false → `ValidationException`) and runs the update; after its commit a second one that locks the same rows, rechecks which old markers no key holds and calls `release()` for those, after `invalidateCache()` and the flush events; an exception from it is caught and logged, the response stays the committed update (service injected into the action, as `DockerVersionInfo`).  
   _Verification commands:_ `php artisan test --filter=UpdateSettingsTest`, `--filter=SiteImagesTest`, `make phpstan`.
 

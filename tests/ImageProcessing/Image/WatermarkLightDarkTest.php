@@ -54,6 +54,9 @@ class WatermarkLightDarkTest extends BaseImageHandler
 
 	private const WARNING = 'Watermark light/dark: using the light watermark';
 
+	/** @var string[] files put under site/ by the test */
+	private array $site_files = [];
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -63,6 +66,7 @@ class WatermarkLightDarkTest extends BaseImageHandler
 
 	protected function tearDown(): void
 	{
+		Storage::disk(StorageDiskType::LOCAL->value)->delete($this->site_files);
 		$this->resetSe();
 		$this->tearDownRequiresImageHandler();
 		parent::tearDown();
@@ -450,6 +454,51 @@ class WatermarkLightDarkTest extends BaseImageHandler
 
 		$this->expectException(ImageProcessingException::class);
 		$handler->meanLuma(new ImageDimension(400, 600), 1200, 0);
+	}
+
+	/** Feature 146 (FR-146-06, S-146-11): uploaded site images are picked like the photos (S-140-03, S-140-04). */
+	public function testSiteImagesPickBetweenLightAndDark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_photo_id', $this->putSiteImage(TestConstants::SAMPLE_FILE_WATERMARK_WHITE));
+		Configs::set('watermark_photo_id_dark', $this->putSiteImage(TestConstants::SAMPLE_FILE_WATERMARK_BLACK));
+
+		$this->stampAll($white);
+		$this->stampAll($black);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertDark($variant, $this->centre($variant));
+		}
+		foreach ($this->stampable($black) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+	}
+
+	/** Feature 146 (FR-146-06): a dark marker whose file is gone gives the light watermark (S-140-07). */
+	public function testAMissingDarkSiteImageGivesTheLightWatermark(): void
+	{
+		[$white, $black] = $this->uploadWatermarks();
+		$this->enableLightDark($white, $black);
+		Configs::set('watermark_photo_id_dark', 'site:' . str_repeat('a', 24) . '.jpg');
+		Log::spy();
+
+		$this->stampAll($white);
+
+		foreach ($this->stampable($white) as $variant) {
+			$this->assertBright($variant, $this->centre($variant));
+		}
+		$this->assertWarned($white, 'dark photo not found');
+	}
+
+	/** Feature 146: puts `$sample` under site/ as an upload does and returns its marker. */
+	private function putSiteImage(string $sample): string
+	{
+		$name = Str::random(24) . '.jpg';
+		Storage::disk(StorageDiskType::LOCAL->value)->put('site/' . $name, \Safe\file_get_contents(base_path($sample)));
+		$this->site_files[] = 'site/' . $name;
+
+		return 'site:' . $name;
 	}
 
 	/**

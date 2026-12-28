@@ -26,6 +26,7 @@ use App\Models\LandingLink;
 use App\Models\Photo;
 use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
+use App\Services\SiteImages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use LycheeVerify\Verify;
@@ -86,22 +87,23 @@ class LandingPageResource extends Data
 	{
 		$this->footer = new FooterConfig();
 		$this->landing_page_enable = request()->configs()->getValueAsBool('landing_page_enable');
+		$site_images = resolve(SiteImages::class);
 
 		// Resolve dynamic backgrounds based on mode configs
 		$landscape_mode = request()->configs()->getValueAsEnum('landing_background_landscape_mode', LandingBackgroundModeType::class);
 		$landscape_value = request()->configs()->getValueAsString('landing_background_landscape');
-		$this->landing_background_landscape = $this->resolveBackgroundUrl($landscape_mode, $landscape_value);
+		$this->landing_background_landscape = $this->resolveBackgroundUrl($landscape_mode, $landscape_value, $site_images);
 
 		$portrait_mode = request()->configs()->getValueAsEnum('landing_background_portrait_mode', LandingBackgroundModeType::class);
 		$portrait_value = request()->configs()->getValueAsString('landing_background_portrait');
-		$this->landing_background_portrait = $this->resolveBackgroundUrl($portrait_mode, $portrait_value);
+		$this->landing_background_portrait = $this->resolveBackgroundUrl($portrait_mode, $portrait_value, $site_images);
 
 		$this->landing_subtitle = request()->configs()->getValueAsString('landing_subtitle');
 		$this->landing_title = request()->configs()->getValueAsString('landing_title');
 		$this->site_owner = request()->configs()->getValueAsString('site_owner');
 		$this->site_title = request()->configs()->getValueAsString('site_title');
-		$this->landing_logo = request()->configs()->getValueAsString('landing_logo');
-		$this->landing_header_logo = request()->configs()->getValueAsString('landing_header_logo');
+		$this->landing_logo = $site_images->url(request()->configs()->getValueAsString('landing_logo'));
+		$this->landing_header_logo = $site_images->url(request()->configs()->getValueAsString('landing_header_logo'));
 
 		$is_se_enabled = $this->isSeEnabled();
 
@@ -268,12 +270,13 @@ class LandingPageResource extends Data
 	 * Resolves background URL based on mode and value.
 	 * Always returns a valid URL string - never throws exceptions.
 	 *
-	 * @param LandingBackgroundModeType|null $mode  The resolution mode enum
-	 * @param string                         $value The value to use (URL, photo ID, or album ID depending on mode)
+	 * @param LandingBackgroundModeType|null $mode        The resolution mode enum
+	 * @param string                         $value       The value to use (URL, site image marker, photo ID, or album ID depending on mode)
+	 * @param SiteImages                     $site_images Resolves a site image marker in static mode (Feature 146)
 	 *
 	 * @return string The resolved URL or fallback image
 	 */
-	private function resolveBackgroundUrl(?LandingBackgroundModeType $mode, string $value): string
+	private function resolveBackgroundUrl(?LandingBackgroundModeType $mode, string $value, SiteImages $site_images): string
 	{
 		try {
 			if ($mode === null) {
@@ -281,7 +284,7 @@ class LandingPageResource extends Data
 			}
 
 			return match ($mode) {
-				LandingBackgroundModeType::STATIC => $this->resolveStatic($value),
+				LandingBackgroundModeType::STATIC => $this->resolveStatic($site_images->url($value)),
 				LandingBackgroundModeType::PHOTO_ID => $this->resolvePhotoById($value),
 				LandingBackgroundModeType::RANDOM => $this->resolveRandomPhoto(),
 				LandingBackgroundModeType::LATEST_ALBUM_COVER => $this->resolveLatestAlbumCover(),

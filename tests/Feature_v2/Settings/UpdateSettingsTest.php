@@ -18,14 +18,21 @@
 
 namespace Tests\Feature_v2\Settings;
 
+use App\Enum\StorageDiskType;
 use App\Events\AlbumListingCacheFlushRequested;
 use App\Events\MapListingCacheFlushRequested;
 use App\Events\PhotoBucketsRecomputed;
 use App\Events\PhotoListingCacheFlushRequested;
 use App\Jobs\RecomputeAllAlbumBucketsJob;
 use App\Jobs\RecomputeAllPhotoBucketsJob;
+use App\Models\Configs;
+use App\Services\SiteImages;
+use App\Services\UrlGenerator;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
@@ -356,6 +363,126 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		]);
 		$this->assertUnprocessable($response);
 		$response->assertSee('is not a valid configuration value');
+	}
+
+	// ── Feature 146 (FR-146-11, S-146-06): replace and clear ──
+
+	public function testReplacingASiteImageDeletesTheOldFile(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$old = $this->putSiteImage('a');
+		$new = $this->putSiteImage('b');
+		Configs::set('site_logo', $old);
+
+		$response = $this->saveConfigs(['site_logo' => $new]);
+
+		$this->assertOk($response);
+		self::assertSame($new, Configs::query()->where('key', '=', 'site_logo')->value('value'));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($this->path($old));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($this->path($new));
+	}
+
+	public function testClearingASiteImageDeletesItsFile(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$old = $this->putSiteImage('a');
+		Configs::set('site_logo', $old);
+
+		$response = $this->saveConfigs(['site_logo' => '']);
+
+		$this->assertOk($response);
+		self::assertSame('', Configs::query()->where('key', '=', 'site_logo')->value('value'));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($this->path($old));
+	}
+
+	public function testASiteImageAnotherKeyHoldsIsKept(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$shared = $this->putSiteImage('a');
+		Configs::set('site_logo', $shared);
+		Configs::set('landing_logo', $shared);
+
+		$response = $this->saveConfigs(['site_logo' => '']);
+
+		$this->assertOk($response);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($this->path($shared));
+	}
+
+	public function testAFailingDeleteIsLoggedAndTheSaveStands(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$old = $this->putSiteImage('a');
+		Configs::set('site_logo', $old);
+		$disk = Storage::disk(StorageDiskType::LOCAL->value);
+		$refusing = \Mockery::mock($disk::class, [$disk->getDriver(), $disk->getAdapter(), $disk->getConfig()])->makePartial();
+		$refusing->shouldReceive('delete')->andReturn(false);
+		Storage::set(StorageDiskType::LOCAL->value, $refusing);
+		Log::spy();
+
+		$response = $this->saveConfigs(['site_logo' => '']);
+
+		$this->assertOk($response);
+		self::assertSame('', Configs::query()->where('key', '=', 'site_logo')->value('value'));
+		$disk->assertExists($this->path($old));
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => str_contains($message, $this->path($old)))->once();
+	}
+
+	public function testAFailingCleanupKeepsTheCommittedSave(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$old = $this->putSiteImage('a');
+		Configs::set('site_logo', $old);
+		$site_images = \Mockery::mock(SiteImages::class, [resolve(UrlGenerator::class)])->makePartial();
+		$site_images->shouldReceive('release')->andThrow(new \RuntimeException('Lock wait timeout exceeded'));
+		$this->app->instance(SiteImages::class, $site_images);
+		Log::spy();
+
+		$response = $this->saveConfigs(['site_logo' => '']);
+
+		$this->assertOk($response);
+		self::assertSame('', Configs::query()->where('key', '=', 'site_logo')->value('value'));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($this->path($old));
+		Log::shouldHaveReceived('warning')->withArgs(fn (string $message): bool => str_contains($message, 'Lock wait timeout exceeded'))->once();
+	}
+
+	public function testAMarkerWithoutItsFileIsRejected(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$title = Configs::query()->where('key', '=', 'site_title')->value('value');
+		$marker = 'site:' . str_repeat('a', 24) . '.png';
+
+		$response = $this->saveConfigs(['site_title' => 'Changed', 'site_logo' => $marker]);
+
+		$this->assertUnprocessable($response);
+		self::assertSame($title, Configs::query()->where('key', '=', 'site_title')->value('value'));
+		self::assertNotSame($marker, Configs::query()->where('key', '=', 'site_logo')->value('value'));
+	}
+
+	/**
+	 * @param array<string,string> $values key => value
+	 */
+	private function saveConfigs(array $values): TestResponse
+	{
+		$configs = [];
+		foreach ($values as $key => $value) {
+			$configs[] = ['key' => $key, 'value' => $value];
+		}
+
+		return $this->actingAs($this->admin)->postJson('Settings::setConfigs', ['configs' => $configs]);
+	}
+
+	/** A file under site/ on the faked images disk; returns its marker. */
+	private function putSiteImage(string $letter): string
+	{
+		$marker = 'site:' . str_repeat($letter, 24) . '.png';
+		Storage::disk(StorageDiskType::LOCAL->value)->put($this->path($marker), 'png');
+
+		return $marker;
+	}
+
+	private function path(string $marker): string
+	{
+		return 'site/' . substr($marker, 5);
 	}
 
 	public function testUpdateCssForbidden(): void
