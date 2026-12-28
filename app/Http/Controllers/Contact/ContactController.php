@@ -8,6 +8,7 @@
 
 namespace App\Http\Controllers\Contact;
 
+use App\Actions\Search\Strategies\Traits\EscapesLikeWildcards;
 use App\Exceptions\ConsentRequiredException;
 use App\Exceptions\IncorrectSecurityAnswerException;
 use App\Http\Requests\Contact\ContactMessagesListRequest;
@@ -21,9 +22,12 @@ use App\Http\Resources\Models\ContactMessageSubmitResource;
 use App\Models\ContactMessage;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
 
 class ContactController extends Controller
 {
+	use EscapesLikeWildcards;
+
 	/**
 	 * Return the contact form configuration values.
 	 */
@@ -79,11 +83,13 @@ class ContactController extends Controller
 		$query = ContactMessage::query()->orderBy('created_at', 'desc');
 
 		if (is_string($search) && $search !== '') {
-			$escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
-			$query->where(function ($q) use ($escaped): void {
-				$q->where('name', 'like', '%' . $escaped . '%')
-					->orWhere('email', 'like', '%' . $escaped . '%')
-					->orWhere('message', 'like', '%' . $escaped . '%');
+			$pattern = '%' . $this->escapeLike($search) . '%';
+			// LIKE ignores case on MySQL and SQLite, but not on PostgreSQL.
+			$like = (DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE') . " ? ESCAPE '!'";
+			$query->where(function ($q) use ($pattern, $like): void {
+				$q->whereRaw('name ' . $like, [$pattern])
+					->orWhereRaw('email ' . $like, [$pattern])
+					->orWhereRaw('message ' . $like, [$pattern]);
 			});
 		}
 
