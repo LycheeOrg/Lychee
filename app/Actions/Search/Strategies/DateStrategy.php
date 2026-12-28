@@ -14,13 +14,18 @@ use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\Search\SearchToken;
 use App\Models\Photo;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Handles `date:` search tokens.
  *
- * Exact:  `date:2024-05-01`    → WHERE DATE(taken_at) = '2024-05-01'
- * Range:  `date:>2024-01-01`   → WHERE taken_at > '2024-01-01 00:00:00'
- *         `date:<=2024-12-31`  → WHERE taken_at <= '2024-12-31 00:00:00'
+ * Compares the day the photo was taken in the zone it was taken in, as the
+ * gallery shows it: `taken_at` itself is stored in UTC, which may be the day
+ * before or after.
+ *
+ * Exact:  `date:2024-05-01`    → WHERE SUBSTR(photos.taken_key, 1, 10) = '2024-05-01'
+ * Range:  `date:>2024-01-01`   → WHERE SUBSTR(photos.taken_key, 1, 10) > '2024-01-01'
+ *         `date:<=2024-12-31`  → WHERE SUBSTR(photos.taken_key, 1, 10) <= '2024-12-31'
  *
  * Multiple date: tokens are ANDed together by the dispatch loop.
  */
@@ -31,11 +36,6 @@ class DateStrategy implements PhotoSearchTokenStrategy
 	 */
 	public function apply(Builder $query, SearchToken $token): void
 	{
-		if ($token->operator === null) {
-			// Exact calendar date.
-			$query->whereDate('taken_at', '=', $token->value);
-		} else {
-			$query->whereDate('taken_at', $token->operator, $token->value);
-		}
+		$query->where(DB::raw('SUBSTR(photos.taken_key, 1, 10)'), $token->operator ?? '=', $token->value);
 	}
 }
