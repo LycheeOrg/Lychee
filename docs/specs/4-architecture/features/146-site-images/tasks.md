@@ -66,7 +66,7 @@ _Last updated: 2026-12-29_
   _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first), and an upload on a background also fills its mode with `static`, which the mode field (`SliderField.vue`) shows, and `applyConfigs` in `SettingsState.ts` keeps the mode beside a pending marker pending through a reload (FR-146-07); the same button in `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09); `save()` in `LandingConfig.vue` and `WatermarkPreview.vue` sends those keys only when changed, a background always with its mode (FR-146-08, FR-146-09).  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
-- [ ] T-146-13 – Strings (FR-146-13, S-146-17).  
+- [x] T-146-13 – Strings (FR-146-13, S-146-17).  
   _Intent:_ `settings.site_image.upload`, `.preview`, `.upload_failed`, `.title`, `.remove`, `.none`, `.to_static`, `.requires_se` in all 26 `lang/*/settings.php` with the English text (scripted copy). No rewording of other locales.  
   _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
 
