@@ -52,7 +52,8 @@ describe("v8 LandingBackgroundField site images (Feature 146, FR-146-08, S-146-1
 
 	it("offers the upload only in static mode", () => {
 		mountField("static", "");
-		expect(wrapper!.findComponent({ name: "FileUpload" }).exists()).toBe(true);
+		// The upload sits in the input, as in All settings.
+		expect(wrapper!.find("input").element.parentElement!.querySelector("[data-accept]")).not.toBeNull();
 		wrapper!.unmount();
 
 		for (const mode of ["photo_id", "random", "latest_album_cover", "random_from_album"] as const) {

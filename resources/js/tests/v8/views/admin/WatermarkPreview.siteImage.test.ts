@@ -34,12 +34,19 @@ function settings(light: string, previewUrl: string | null = null) {
 	return { data: [{ cat: "Mod Watermarker", configs: [{ key: "watermark_photo_id", value: light, preview_url: previewUrl }] }] } as never;
 }
 
+// Renders the trailing slot, where the upload button sits.
+const inputStub = { name: "Input", props: ["modelValue"], emits: ["update:modelValue"], template: "<span><slot name='trailing' /></span>" };
+
 let wrapper: VueWrapper | undefined;
 
 async function mountPreview() {
 	// The upload button is the real one, so a picked file goes through the mocked SiteImageService.
 	wrapper = shallowMount(WatermarkPreview, {
-		global: { mocks: { $t: (key: string) => key }, renderStubDefaultSlot: true, stubs: { SiteImageUpload: false } },
+		global: {
+			mocks: { $t: (key: string) => key },
+			renderStubDefaultSlot: true,
+			stubs: { SiteImageUpload: false, UInput: inputStub, Input: inputStub },
+		},
 	});
 	await flushPromises();
 	return wrapper;
@@ -73,6 +80,8 @@ describe("v8 WatermarkPreview site images (Feature 146, FR-146-09, S-146-16)", (
 		vi.mocked(SettingsService.getAll).mockResolvedValueOnce(settings(""));
 		vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
 		await mountPreview();
+		// The upload sits in the input, as in All settings.
+		expect(lightInput().findComponent({ name: "FileUpload" }).exists()).toBe(true);
 
 		wrapper!.findAllComponents({ name: "FileUpload" })[0].vm.$emit("update:modelValue", new File(["png"], "wm.png", { type: "image/png" }));
 		await flushPromises();

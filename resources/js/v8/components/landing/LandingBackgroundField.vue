@@ -9,10 +9,16 @@
 			</div>
 
 			<UFormField v-if="mode === 'static'" :label="$t('landing_config.field_background_url')">
-				<div class="flex gap-2">
-					<UInput v-model="value" class="flex-1" :placeholder="$t('landing_config.field_background_url_placeholder')" />
-					<SiteImageUpload :label="$t('settings.site_image.upload')" @uploaded="(image) => (value = image.value)" />
-				</div>
+				<UInput
+					v-model="value"
+					class="w-full"
+					:placeholder="$t('landing_config.field_background_url_placeholder')"
+					:ui="{ trailing: 'pe-1' }"
+				>
+					<template #trailing>
+						<SiteImageUpload @uploaded="(image) => (value = image.value)" />
+					</template>
+				</UInput>
 			</UFormField>
 
 			<div v-else-if="mode === 'photo_id'" class="flex flex-col gap-1">

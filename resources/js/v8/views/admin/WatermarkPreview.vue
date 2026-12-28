@@ -26,8 +26,13 @@
 								v-model="watermarkPhotoId"
 								:placeholder="$t('watermark.preview.watermark_photo_id_placeholder')"
 								class="flex-1 text-sm"
+								:ui="{ trailing: 'pe-1' }"
 								@keydown.enter="loadWatermarkImage"
-							/>
+							>
+								<template #trailing>
+									<SiteImageUpload @uploaded="(image) => uploaded(image, 'light')" />
+								</template>
+							</UInput>
 							<UTooltip :text="$t('watermark.preview.load')">
 								<UButton
 									icon="lucide:refresh-cw"
@@ -37,7 +42,6 @@
 									@click="refresh(watermarkPhotoId, loadWatermarkImage)"
 								/>
 							</UTooltip>
-							<SiteImageUpload @uploaded="(image) => uploaded(image, 'light')" />
 						</div>
 						<small class="text-muted text-xs">{{ $t("watermark.preview.watermark_photo_id_hint") }}</small>
 						<small v-if="watermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>
@@ -51,8 +55,13 @@
 								v-model="watermarkPhotoIdDark"
 								:placeholder="$t('watermark.preview.watermark_photo_id_placeholder')"
 								class="flex-1 text-sm"
+								:ui="{ trailing: 'pe-1' }"
 								@keydown.enter="loadDarkWatermarkImage"
-							/>
+							>
+								<template #trailing>
+									<SiteImageUpload @uploaded="(image) => uploaded(image, 'dark')" />
+								</template>
+							</UInput>
 							<UTooltip :text="$t('watermark.preview.load')">
 								<UButton
 									icon="lucide:refresh-cw"
@@ -62,7 +71,6 @@
 									@click="refresh(watermarkPhotoIdDark, loadDarkWatermarkImage)"
 								/>
 							</UTooltip>
-							<SiteImageUpload @uploaded="(image) => uploaded(image, 'dark')" />
 						</div>
 						<small class="text-muted text-xs">{{ $t("watermark.preview.watermark_photo_id_dark_hint") }}</small>
 						<small v-if="darkWatermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>

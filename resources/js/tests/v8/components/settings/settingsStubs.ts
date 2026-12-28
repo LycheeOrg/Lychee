@@ -42,7 +42,7 @@ const inputStub = {
 	props: ["modelValue"],
 	emits: ["update:modelValue"],
 	template:
-		'<span><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
+		'<span><slot name="leading" /><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
 };
 const inputNumberStub = { props: ["modelValue"], template: '<input type="number" :value="modelValue" />' };
 // Shows the selected value: a string, or the `value` of a selected option object.

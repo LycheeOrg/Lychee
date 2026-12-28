@@ -5,14 +5,17 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useSettingsStore } from "@/stores/SettingsState";
+import SiteImageService from "@/v8/services/site-image-service";
 import { config, stubs } from "./settingsStubs";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
+vi.mock("@/v8/services/site-image-service", () => ({ default: { upload: vi.fn() } }));
+vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
 vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { template: "<div />" } }));
 vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
@@ -138,18 +141,64 @@ describe("ConfigGroup", () => {
 		});
 	});
 
-	describe("site images (Feature 146, FR-146-07)", () => {
-		it("renders SiteImageField for a site image key, and OldField in Old settings style", () => {
-			const logo = config("site_logo", "string", "", { is_site_image: true });
-			mountGroup({ configs: [logo, configs[2]], allConfigs: [logo, configs[2]] });
-			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(1);
-			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(1);
+	describe("site images (Feature 146, FR-146-07, S-146-14)", () => {
+		const MARKER = "site:abcdefghijklmnopqrstuvwx.png";
+
+		function logo(value: string, extra: Partial<Config> = {}) {
+			return config("site_logo", "string", value, { is_site_image: true, ...extra });
+		}
+
+		function mountLogo(siteLogo = logo("")) {
+			return mountGroup({ configs: [siteLogo], allConfigs: [siteLogo] });
+		}
+
+		function thumbnail() {
+			return wrapper!.find(`img[alt="settings.site_image.preview"]`);
+		}
+
+		it("renders a site image key as a text field with the upload inside it, and OldField in Old settings style", () => {
+			const logoConfig = logo("");
+			mountGroup({ configs: [logoConfig, configs[2]], allConfigs: [logoConfig, configs[2]] });
+			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(2);
+			expect(wrapper!.findAllComponents({ name: "SiteImageUpload" })).toHaveLength(1);
 			wrapper!.unmount();
 
 			useLycheeStateStore().is_old_style = true;
-			mountGroup({ configs: [logo], allConfigs: [logo] });
-			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(0);
+			mountGroup({ configs: [logoConfig], allConfigs: [logoConfig] });
+			expect(wrapper!.findAllComponents({ name: "SiteImageUpload" })).toHaveLength(0);
 			expect(wrapper!.findAllComponents({ name: "OldField" })).toHaveLength(1);
+		});
+
+		it("puts the uploaded image into the field and shows it", async () => {
+			vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+			mountLogo();
+
+			wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "logo.png", { type: "image/png" }));
+			await flushPromises();
+
+			expect(wrapper!.emitted("filled")).toEqual([["site_logo", MARKER]]);
+			expect((document.getElementById("site_logo") as HTMLInputElement).value).toBe(MARKER);
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/new.png");
+			// The changed-field icon reverts the upload.
+			expect(wrapper!.find('[data-icon="lucide:circle-alert"]').exists()).toBe(true);
+		});
+
+		it("shows the saved image from its preview_url", () => {
+			mountLogo(logo(MARKER, { preview_url: "/uploads/site/saved.png" }));
+
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/saved.png");
+		});
+
+		it("shows a URL as the thumbnail and a placeholder for a photo ID or an empty value", async () => {
+			mountLogo(logo("https://example.com/logo.png"));
+			expect(thumbnail().attributes("src")).toBe("https://example.com/logo.png");
+
+			for (const value of ["abcdefghijklmnopqrstuvwx", ""]) {
+				wrapper!.unmount();
+				mountLogo(logo(value));
+				expect(thumbnail().exists()).toBe(false);
+				expect(wrapper!.find('[data-icon="lucide:image"]').exists()).toBe(true);
+			}
 		});
 	});
 
