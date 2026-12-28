@@ -123,6 +123,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-28: CodeRabbit on the page update of #5207: `LandingConfig.vue` sends both backgrounds and their modes, and `WatermarkPreview.vue` the light watermark ID, on every save, so an editor left open would resend a marker whose file the Site images page deleted and fail the whole save with 422. FR-146-08 and FR-146-09 now send those keys only when changed (as the dark watermark already is); tests in T-146-11.
 - 2026-12-28: CodeRabbit follow-up on #5207: a background sent without its mode could land under a mode another editor changed since (a marker read as an album ID), so FR-146-08 sends a background and its mode both or neither.
 - 2026-12-28: CodeRabbit follow-up on #5207: S-146-20 let the Site images page send a background without its mode in `static` mode; FR-146-16 and S-146-20 now send the mode with every changed background.
+- 2026-12-28: CodeRabbit asked the same for All settings; FR-146-07 now states the limit instead: All settings edits each key on its own as today (a URL typed into a background in album mode behaves the same), and the Site images page is where an upload switches the mode.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
