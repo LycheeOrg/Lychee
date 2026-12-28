@@ -119,7 +119,8 @@ class Renamer
 			$rules = $rules->merge($owner_rules);
 		}
 
-		$this->rules = $rules;
+		// The owner is a user too: do not apply their rules a second time.
+		$this->rules = $rules->unique('id')->values();
 
 		// Filter rules by explicit IDs when provided
 		if ($rule_ids !== null) {
