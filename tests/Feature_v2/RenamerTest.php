@@ -486,6 +486,32 @@ class RenamerTest extends BaseApiWithDataTest
 		}
 	}
 
+	public function testRenamerAppliesTheRulesOfTheOwnerBeforeAndAfterThoseOfAUser(): void
+	{
+		$this->requireSe();
+		foreach (['renamer_enabled', 'renamer_enforced_before', 'renamer_enforced_after'] as $key) {
+			Configs::set($key, '1');
+		}
+		Configs::set('owner_id', $this->admin->id);
+
+		foreach ([[$this->admin->id, 'test', 'ADMIN'], [$this->userMayUpload1->id, 'ADMIN', 'test']] as [$owner_id, $needle, $replacement]) {
+			RenamerRule::factory()
+				->order(1)
+				->owner_id($owner_id)
+				->rule('rule')
+				->description('Rule')
+				->needle($needle)
+				->replacement($replacement)
+				->mode(RenamerModeType::ALL)
+				->create();
+		}
+
+		$renamer = new Renamer($this->userMayUpload1->id);
+		self::assertCount(3, $renamer->getRules());
+		self::assertEquals('ADMIN', $renamer->handle('test'));
+		$this->resetSe();
+	}
+
 	#[TestWith([['renamer_enforced_before']])]
 	#[TestWith([['renamer_enforced_after']])]
 	#[TestWith([['renamer_enforced_before', 'renamer_enforced_after']])]

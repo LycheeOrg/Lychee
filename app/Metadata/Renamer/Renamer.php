@@ -107,6 +107,12 @@ class Renamer
 			return;
 		}
 
+		// The owner is a user too: their rules are both sets, apply them once.
+		if ($user_id === $config_manager->getValueAsInt('owner_id')) {
+			$before = false;
+			$after = false;
+		}
+
 		// Start with an empty collection
 		$rules = collect();
 		if ($before) {
@@ -119,8 +125,7 @@ class Renamer
 			$rules = $rules->merge($owner_rules);
 		}
 
-		// The owner is a user too: do not apply their rules a second time.
-		$this->rules = $rules->unique('id')->values();
+		$this->rules = $rules;
 
 		// Filter rules by explicit IDs when provided
 		if ($rule_ids !== null) {
