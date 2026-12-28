@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => '시스템',
         'use_dark_mode' => 'Lychee에 다크 모드 사용',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Lychee에서 사용할 언어',
         'nsfw_album_visibility' => '민감한 앨범을 기본적으로 표시합니다.',
         'nsfw_album_explanation' => '앨범이 공개 상태이면 여전히 접근할 수 있으며 보기에서만 숨겨지고, <b><kbd>H</kbd> 키를 누르면 표시할 수 있습니다</b>.',

@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => '系統',
         'use_dark_mode' => 'Lychee 使用深色模式',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Lychee 使用的語言',
         'nsfw_album_visibility' => '預設顯示敏感相簿。',
         'nsfw_album_explanation' => '若相簿為公開，仍可存取，只是在檢視中隱藏，<b>按下 <kbd>H</kbd> 即可顯示</b>。',

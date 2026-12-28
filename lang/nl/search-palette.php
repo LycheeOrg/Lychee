@@ -14,5 +14,6 @@ return [
     'empty' => 'Geen resultaten gevonden.',
     'dark_mode' => 'Overschakelen naar donkere modus',
     'light_mode' => 'Overschakelen naar lichte modus',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Taal',
 ];

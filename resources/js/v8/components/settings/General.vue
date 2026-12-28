@@ -1,11 +1,13 @@
 <template>
 	<Fieldset :legend="$t('settings.system.header')" legend-class="text-primary-700 dark:text-primary">
 		<div class="flex flex-col gap-4 mb-8">
-			<BoolField
-				v-if="dark_mode_enabled !== undefined"
-				:label="$t('settings.system.use_dark_mode')"
-				:config="dark_mode_enabled"
-				@filled="saveDarkMode"
+			<SelectOptionsField
+				v-if="color_scheme !== undefined"
+				:label="$t('settings.system.color_scheme')"
+				:config="color_scheme"
+				:options="colorSchemeOptions"
+				:mapper="SelectBuilders.buildColorScheme"
+				@filled="saveColorScheme"
 				@reset="reset"
 			/>
 			<ColorField v-if="primary_color" :config="primary_color" @filled="save" @reset="reset" />
@@ -296,6 +298,7 @@ import {
 	photoLayoutOptions,
 	overlayOptions,
 	mapProvidersOptions,
+	colorSchemeOptions,
 } from "@/config/constants";
 import { trans } from "laravel-vue-i18n";
 import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
@@ -311,8 +314,10 @@ import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import { loadLanguageAsync } from "laravel-vue-i18n";
 import ColorField from "../forms/settings/ColorField.vue";
 import { useSettingsStore } from "@/stores/SettingsState";
+import { useDarkMode } from "@/v8/composables/useDarkMode";
 
 const toast = useAppToast();
+const { applyGlobal } = useDarkMode();
 
 const props = defineProps<{
 	hash: string;
@@ -345,7 +350,7 @@ const layout = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefin
 // const photo_ken_burns_on_hover_enabled = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
 const nsfwVisible = ref<boolean | undefined>(undefined);
 
-const dark_mode_enabled = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
+const color_scheme = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
 const cache_enabled = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
 
 const map_display = ref<App.Http.Resources.Models.ConfigResource | undefined>(undefined);
@@ -435,7 +440,7 @@ function load(configs: App.Http.Resources.Models.ConfigCategoryResource[]) {
 
 	lang.value = configurations.find((config) => config.key === "lang");
 	primary_color.value = configurations.find((config) => config.key === "primary_color");
-	dark_mode_enabled.value = configurations.find((config) => config.key === "dark_mode_enabled");
+	color_scheme.value = configurations.find((config) => config.key === "color_scheme");
 	nsfwVisible.value = value("nsfw_visible") === "1";
 	dropbox_key.value = value("dropbox_key") ?? "";
 	cache_enabled.value = configurations.find((config) => config.key === "cache_enabled");
@@ -474,10 +479,10 @@ function updateNSFW() {
 	save("nsfw_visible", nsfwVisible.value ? "1" : "0");
 }
 
-function saveDarkMode(_configKey: string, value: string) {
-	save("dark_mode_enabled", value).then((done) => {
+function saveColorScheme(_configKey: string, value: string) {
+	save("color_scheme", value).then((done) => {
 		if (done) {
-			document.body.classList.toggle("dark", value === "1");
+			applyGlobal(value as App.Enum.ColorScheme);
 		}
 	});
 }

@@ -9,7 +9,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | 139 | Settings Search | Testing | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged (#5180); I1 matching helper, I2 visibility rule, locked rows and shared hover, I7 pending values in the fields, I8 password reset and slider fields below `sm`, I3 strings, I4 results component, I5 page wiring, I9 General on the page's writes done; gate, browser pass and docs done; hand check of RTL, the cross-category hover, slow-network General writes, Custom CSS & JS and the Dropbox flows open |
 | 140 | Watermark Light/Dark | Testing | P2 | Siddo987 | 2026-12-25 | 2026-12-26 | Spec merged in #5181; implementation I1–I8 done, browser check of the edit-form row and the preview page open |
 | 141 | Fix Ghostbuster Orphans | Testing | P1 | Siddo987 | 2026-12-26 | 2026-12-26 | [#5184](https://github.com/LycheeOrg/Lychee/pull/5184): `lychee:ghostbuster` no longer deletes watermarked copies, album tracks and face crops; indexed per-file lookups after review |
-| 145 | System Colour Scheme | Planning | P3 | Siddo987 | 2026-12-26 | 2026-12-27 | Spec, plan and tasks for discussion [#3294](https://github.com/LycheeOrg/Lychee/discussions/3294) (light, dark, system); Q-145-01 … Q-145-06 resolved (A) |
+| 145 | System Colour Scheme | In review | P3 | Siddo987 | 2026-12-26 | 2026-12-27 | Spec merged in #5199; implementation I1–I4 and browser check done, [#5205](https://github.com/LycheeOrg/Lychee/pull/5205) |
 | 142 | Sitemap Photos | In review | P2 | SerenaButler | 2026-12-26 | 2026-12-26 | Photos and images in `GET /sitemap.xml`, behind `sitemap_photos` and `sitemap_images` (both off by default, ADR-142-01) |
 
 ## Paused Features

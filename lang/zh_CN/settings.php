@@ -25,6 +25,10 @@ return [
     'system' => [
         'header' => '系统',
         'use_dark_mode' => '使用 Lychee 深色模式',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Lychee 使用的语言',
         'nsfw_album_visibility' => '默认显示敏感相册。',
         'nsfw_album_explanation' => '如果相册是公开的，它仍然可以访问，只是被隐藏起来，<b>可以通过按 <kbd>H</kbd> 键显示</b>。',

@@ -58,6 +58,7 @@ declare namespace App {
 		export type C2paState = "none" | "remote" | "invalid" | "valid" | "trusted";
 		export type C2paTrustList = "official" | "legacy";
 		export type CacheTag = "gallery" | "auth" | "user" | "settings" | "statistics" | "users";
+		export type ColorScheme = "light" | "dark" | "system";
 		export type ColourLabel = "red" | "yellow" | "green" | "blue" | "purple";
 		export type ColumnSortingAlbumType = "created_at" | "title" | "min_taken_at" | "max_taken_at";
 		export type ColumnSortingPhotoType = "owner_id" | "created_at" | "title" | "taken_at" | "is_highlighted" | "mime_type" | "rating_avg";

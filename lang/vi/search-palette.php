@@ -14,5 +14,6 @@ return [
     'empty' => 'Không tìm thấy kết quả.',
     'dark_mode' => 'Chuyển sang chế độ tối',
     'light_mode' => 'Chuyển sang chế độ sáng',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Ngôn ngữ',
 ];

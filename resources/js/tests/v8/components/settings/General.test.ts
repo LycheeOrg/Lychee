@@ -11,6 +11,7 @@ import { nextTick } from "vue";
 import { loadLanguageAsync } from "laravel-vue-i18n";
 import General from "@/v8/components/settings/General.vue";
 import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
+import SelectOptionsField from "@/v8/components/forms/settings/SelectOptionsField.vue";
 import SettingsService from "@/services/settings-service";
 import MaintenanceService from "@/services/maintenance-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";
@@ -30,7 +31,7 @@ function systemConfigs(values: Record<string, string> = {}): App.Http.Resources.
 	const value = (key: string, saved: string) => values[key] ?? saved;
 	return [
 		category("System", [
-			config("dark_mode_enabled", "0|1", value("dark_mode_enabled", "0")),
+			config("color_scheme", "light|dark|system", value("color_scheme", "light")),
 			config("lang", "string", value("lang", "en")),
 			config("nsfw_visible", "0|1", value("nsfw_visible", "0")),
 			config("dropbox_key", "string", value("dropbox_key", "saved-dbx")),
@@ -217,17 +218,23 @@ describe("General (FR-139-14)", () => {
 			expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "success" }));
 		});
 
-		it("switches dark mode only once its write resolves true", async () => {
+		it("applies the colour scheme only once its write resolves true (FR-145-06)", async () => {
 			await mountGeneral();
+			const pick = (value: string) =>
+				wrapper!
+					.findAllComponents(SelectOptionsField)
+					.find((field) => (field.props() as { config: { key: string } }).config.key === "color_scheme")!
+					.vm.$emit("filled", "color_scheme", value);
 
-			await click("dark_mode_enabled");
+			pick("dark");
+			await nextTick();
+			expect(writes[0].values).toEqual([{ key: "color_scheme", value: "dark" }]);
 			expect(document.body.classList.contains("dark")).toBe(false);
 			writes[0].result.reject(new Error("failed"));
 			await flushPromises();
 			expect(document.body.classList.contains("dark")).toBe(false);
 
-			await reload();
-			await click("dark_mode_enabled");
+			pick("dark");
 			writes[1].result.resolve(true);
 			await flushPromises();
 			expect(document.body.classList.contains("dark")).toBe(true);

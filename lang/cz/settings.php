@@ -25,6 +25,10 @@ return [
     'system' => [
         'header' => 'Systém',
         'use_dark_mode' => 'Použít tmavý režim pro Lychee',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Jazyk používaný v Lychee',
         'nsfw_album_visibility' => 'Zobrazit citlivá alba ve výchozím nastavení.',
         'nsfw_album_explanation' => 'Pokud je album veřejné, je stále přístupné, pouze skryté z pohledu a <b>lze jej odhalit stisknutím <kbd>H</kbd></b>.',

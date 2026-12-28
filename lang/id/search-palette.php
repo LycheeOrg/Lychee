@@ -14,5 +14,6 @@ return [
 	'empty' => 'Tidak ada hasil yang ditemukan.',
 	'dark_mode' => 'Beralih ke mode gelap',
 	'light_mode' => 'Beralih ke mode terang',
+	'system_mode' => 'Follow the system theme',
 	'language' => 'Bahasa',
 ];

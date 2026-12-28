@@ -5,7 +5,7 @@
  */
 
 import { computed } from "vue";
-import { useDarkMode } from "@/v8/composables/useDarkMode";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 
 /**
  * Colours of the Insights charts, read from the Nuxt UI tokens
@@ -53,11 +53,11 @@ function token(name: string): string {
 }
 
 export function useInsightsTheme() {
-	const { isDark } = useDarkMode();
+	const colorSchemeStore = useColorSchemeStore();
 
 	const palette = computed<InsightsPalette>(() => {
 		// Read for reactivity: the tokens change with the `dark` class.
-		void isDark.value;
+		void colorSchemeStore.is_dark;
 		const primary = token("--ui-primary");
 
 		return {

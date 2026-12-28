@@ -14,5 +14,6 @@ return [
     'empty' => 'نتیجه‌ای یافت نشد.',
     'dark_mode' => 'رفتن به حالت تیره',
     'light_mode' => 'رفتن به حالت روشن',
+    'system_mode' => 'Follow the system theme',
     'language' => 'زبان',
 ];

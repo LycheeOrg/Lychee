@@ -14,5 +14,6 @@ return [
     'empty' => '결과가 없습니다.',
     'dark_mode' => '어두운 모드로 전환',
     'light_mode' => '밝은 모드로 전환',
+    'system_mode' => 'Follow the system theme',
     'language' => '언어',
 ];
