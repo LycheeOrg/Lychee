@@ -17,6 +17,7 @@ use App\Actions\Search\SearchTokenParser;
 use App\DTO\Search\SearchToken;
 use App\Enum\SearchModifier;
 use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\AbstractTestCase;
 
 class SearchTokenParserTest extends AbstractTestCase
@@ -49,6 +50,42 @@ class SearchTokenParserTest extends AbstractTestCase
 		$this->assertCount(1, $tokens);
 		$this->assertSame('hello world', $tokens[0]->value);
 		$this->assertNull($tokens[0]->modifier);
+	}
+
+	/**
+	 * The quotes may be around the value only or around the whole token.
+	 */
+	#[DataProvider('quotedValues')]
+	public function testQuotedValueOfAModifierIsOneToken(string $raw, SearchModifier $modifier, string $value, bool $is_prefix): void
+	{
+		$tokens = SearchTokenParser::parse($raw . ' beach');
+		$this->assertCount(2, $tokens);
+		$this->assertSame($modifier, $tokens[0]->modifier);
+		$this->assertSame($value, $tokens[0]->value);
+		$this->assertSame($is_prefix, $tokens[0]->is_prefix);
+		$this->assertSame('beach', $tokens[1]->value);
+	}
+
+	/**
+	 * @return array<string,array{string,SearchModifier,string,bool}>
+	 */
+	public static function quotedValues(): array
+	{
+		return [
+			'value' => ['title:"my photo"', SearchModifier::TITLE, 'my photo', false],
+			'whole token' => ['"title:my photo"', SearchModifier::TITLE, 'my photo', false],
+			'value without a space' => ['tag:"sunset"', SearchModifier::TAG, 'sunset', false],
+			'start of a value' => ['tag:"gold coa"*', SearchModifier::TAG, 'gold coa', true],
+			'value with a colon' => ['title:"Rome: day one"', SearchModifier::TITLE, 'Rome: day one', false],
+		];
+	}
+
+	public function testQuoteWithoutAPairIsDropped(): void
+	{
+		$tokens = SearchTokenParser::parse('13" monitor');
+		$this->assertCount(2, $tokens);
+		$this->assertSame('13', $tokens[0]->value);
+		$this->assertSame('monitor', $tokens[1]->value);
 	}
 
 	public function testUnknownModifierFallsBackToPlainText(): void

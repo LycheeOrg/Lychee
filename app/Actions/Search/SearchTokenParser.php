@@ -14,6 +14,7 @@ use App\Enum\SearchModifier;
 use Illuminate\Validation\ValidationException;
 use function Safe\preg_match;
 use function Safe\preg_match_all;
+use function Safe\preg_replace;
 
 /**
  * Stateless parser that converts a raw (decoded) query string into an array
@@ -31,6 +32,9 @@ use function Safe\preg_match_all;
  *   op          = ">" | ">=" | "<" | "<=" | "="
  *   modifier    = one of {@link SearchModifier}
  *   sub_modifier = "avg" | "own"
+ *
+ * A term or a value with spaces is quoted: `"my photo"`, `title:"my photo"` or
+ * `"title:my photo"`, each with an optional `*` after it.
  */
 class SearchTokenParser
 {
@@ -50,9 +54,12 @@ class SearchTokenParser
 			return [];
 		}
 
-		// Split by spaces but keep quoted strings together.
-		preg_match_all('/"[^"]*"|\S+/', $raw, $matches);
-		$parts = array_map(fn ($t): string => trim($t, '"'), $matches[0]);
+		// Split by spaces but keep quoted strings together, also after a modifier.
+		preg_match_all('/(?:\w+:)?"[^"]*"\*?|\S+/', $raw, $matches);
+		$parts = array_map(
+			fn (string $t): string => trim(preg_replace('/^(\w+:)?"([^"]*)"(\*?)$/', '$1$2$3', $t), '"'),
+			$matches[0]
+		);
 
 		return array_map(self::parseToken(...), $parts);
 	}
