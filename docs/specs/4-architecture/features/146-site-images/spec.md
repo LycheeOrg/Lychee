@@ -84,10 +84,11 @@ UI-146-01 – Settings › All settings, Mod Welcome (one site image key):
 +----------------------------------------------------------------------+
 |  URL of logo image in the header bar                                 |
 |  When set, replaces the website title text in the gallery header bar.|
-|                         [ site:Xy3…Qa.webp            ] (!) [⇪] [▣]  |
+|                         [ [▣] site:Xy3…Qa.webp         (!) [⇪] ]    |
 +----------------------------------------------------------------------+
-   [⇪] Upload image: file dialog, PNG, JPEG or WebP
-   [▣] 32 px thumbnail of the current image (hidden while empty)
+   [⇪] Upload image: file dialog, PNG, JPEG or WebP; spins while uploading
+   [▣] 20 px thumbnail of the current image on mid-grey, an image icon
+       while there is none; the input keeps the width of other text rows
    (!) existing changed-field icon: shown after an upload or edit,
        a click reverts to the saved value; Save writes the change
 ```
@@ -97,7 +98,7 @@ UI-146-02 – Landing page editor, background in static mode:
 ```
 +----------------------------------------------------------------------+
 |  Background (Landscape)   Source [ Static URL      v ]               |
-|  Image URL  [ https://…/bg.jpg                     ] [⇪ Upload image] |
+|  Image URL  [ https://…/bg.jpg                                 [⇪] ] |
 +----------------------------------------------------------------------+
    after upload: [ site:Q2…9k.jpg ] and the live preview shows the file
 ```
@@ -107,7 +108,7 @@ UI-146-03 – Watermark page, settings section:
 ```
 +--------------------------------------------------+
 | Watermark Image ID                               |
-| [ site:Lm…7c.png                  ] [⟳] [⇪]       |
+| [ site:Lm…7c.png                  [⇪] ] [⟳]       |
 | Photo ID of the image used as watermark. Open a  |
 | photo and copy the last 24 characters from the   |
 | URL.                                             |
@@ -179,7 +180,7 @@ UI-146-06 – Watermark rows without SE (FR-146-17):
 | S-146-11 | `setConfigs` replaces a marker: the old file is gone, the new one stays. Clearing the value: file gone. The same marker in two keys, one cleared: file stays. A delete that fails: save succeeds, warning logged. Saving a valid marker whose file does not exist: 422, no setting changed. |
 | S-146-12 | Ghostbuster with `--dryrun=0`: a saved site image stays, an unsaved upload under `site/` is removed. The second `setConfigs` transaction throws: the save still returns 200 with the new values and the old file is left. |
 | S-146-13 | `GET Settings::getAll`: site image keys carry `is_site_image` true and `preview_url` for markers; other keys `false` and `null`. |
-| S-146-14 | `SiteImageField`: upload emits `filled` with the marker and shows the thumbnail; a failed upload shows an error toast and keeps the value. `ConfigGroup`: an upload on a background also fills its mode with `static`, also when the mode is `static` already; the mode field shows URL, marked changed when the saved mode is another; typing fills only the background. `Settings`: after an upload on a background whose saved mode is `static`, a General write whose reload brings another editor's mode keeps the pending `static`: the mode field shows URL, marked changed, and Save sends it with the marker; a reverted mode stays reverted, a typed marker brings no mode; a marker the reload returns as stored is no longer pending, and its mode stays pending while it differs from the stored one. |
+| S-146-14 | All settings site image row: upload emits `filled` with the marker and shows the thumbnail; `SiteImageUpload` shows loading while it runs, an error toast for a 422 or 413 and none for other failures, and keeps the value. `ConfigGroup`: an upload on a background also fills its mode with `static`, also when the mode is `static` already; the mode field shows URL, marked changed when the saved mode is another; typing fills only the background. `Settings`: after an upload on a background whose saved mode is `static`, a General write whose reload brings another editor's mode keeps the pending `static`: the mode field shows URL, marked changed, and Save sends it with the marker; a reverted mode stays reverted, a typed marker brings no mode; a marker the reload returns as stored is no longer pending, and its mode stays pending while it differs from the stored one. |
 | S-146-15 | `LandingBackgroundField` in static mode: upload sets `value` to the marker and `resolvedUrl` to the upload's URL, which the value watcher keeps; a saved marker on load shows its `preview_url`; a marker copied from another site image key shows that key's `preview_url`; an unknown marker sets `resolvedUrl` to `''`; a URL sets it as today; other modes show no upload button. |
 | S-146-16 | `WatermarkPreview`: upload sets the input and the preview; a saved marker shows its `preview_url` on load; the refresh button and Enter on a marker show its URL and call no `getPhoto()`; refresh on a saved marker reloads `Settings::getAll` and shows the new `preview_url`; an unknown marker shows the load error. |
 | S-146-17 | `LangTest`: the new keys exist in every locale. |

@@ -52,35 +52,35 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 | FR-146-03, NFR-146-02 | `SiteImages::MARKER_PATTERN`, `path()`, `url()`, `file()`; `Configs::sanity()` (`siteImageMarkerMessage()`) | `SiteImagesTest`, `UpdateSettingsTest::testInvalidSiteImageMarkerIsRejected` |
 | FR-146-05 | `InitConfig`, `LandingPageResource` (`resolveBackgroundUrl()` takes the service), `Meta` | `ConfigTest`, `LandingPageContentTest`, `MetaTest` |
 | FR-146-06 | `Watermarker::find_watermark_file()` (one `FlysystemFile` per tone, cached per value), `WatermarkerEnabledCheck` | `WatermarkerTest`, `WatermarkLightDarkTest`, `WatermarkerDiagnosticTest` |
-| FR-146-07 | `SiteImageField.vue`, `SiteImageUpload.vue`, `ConfigGroup.vue` branch | `SiteImageField.test.ts`, `ConfigGroup.test.ts` |
+| FR-146-07 | `StringField.vue` (`leading` / `trailing` slots), `SiteImageUpload.vue`, `ConfigGroup.vue` branch, `SiteImagesState.preview()` | `SiteImageUpload.test.ts`, `ConfigGroup.test.ts` |
 | FR-146-08 | `LandingBackgroundField.vue`, `LandingConfig.vue`, `stores/SiteImagesState.ts` | `LandingBackgroundField.test.ts` |
 | FR-146-09 | `WatermarkPreview.vue` (`loadOriginal()` marker branch, `refresh()`, `uploaded()`), `stores/SiteImagesState.ts` | `WatermarkPreview.siteImage.test.ts` |
 | FR-146-10 | `ConfigResource` (`is_site_image`, `preview_url`), `ConfigCategoryResource`, `SettingsController::getAll()` / `setConfigs()` hand the service down; `resources/js/lychee.d.ts` | `GetAllSettingsTest::testSiteImageKeysCarryPreview` |
-| FR-146-11 | `SettingsController::setConfigs()` (`updateConfigs()`, `updateSiteImageConfigs()`, `releaseSiteImages()`), `SiteImages::lock()` / `release()` | `UpdateSettingsTest` (replace, clear, shared file, missing file, failing delete, failing cleanup) |
+| FR-146-11 | `SettingsController::setConfigs()` (`updateConfigs()` under `SiteImages::lock()`), `SiteImages::rejectMissingFiles()` / `release()` | `UpdateSettingsTest` (replace, clear, shared file, missing file, failing delete, failing cleanup) |
 | FR-146-12, NFR-146-03 | `Ghostbuster::isInUse()` `site/` branch, `deleteOrphan()` under the row lock | `GhostbusterTest::testKeepsSiteImages` |
-| FR-146-13, NFR-146-05 | `lang/<26 locales>/settings.php` (`site_image.*`); button `aria-label`, thumbnail `alt` | `LangTest`, `SiteImageField.test.ts` |
+| FR-146-13, NFR-146-05 | `lang/<26 locales>/settings.php` (`site_image.*`); button `aria-label`, thumbnail `alt` | `LangTest`, `SiteImageUpload.test.ts`, `ConfigGroup.test.ts` |
 | NFR-146-04 | no change to `package.json` or `composer.json` | review |
 | NFR-146-06 | files under `uploads/site/` (Docker volume) | plan assumption |
 
-**Results of the last runs.** PHP, one class at a time on SQLite: `SiteImagesTest` 12, `UploadSiteImageTest` 8, `GetAllSettingsTest` 6, `UpdateSettingsTest` 38, `Album\ConfigTest` 2, `LandingPageContentTest` 4, `MetaTest` 37, `WatermarkerDiagnosticTest` 6, `WatermarkerTest` 47, `WatermarkLightDarkTest` 61, `GhostbusterTest` 9, `SizeVariantVersionGuardTest` 4, `LangTest` 2: 236 passed (2826 assertions), none failed. `rector process --dry-run` and `php-cs-fixer fix --dry-run` on the 27 changed PHP files: nothing to change (`lang/` is outside the fixer's config, as the files come from Weblate). `phpstan analyse`: no errors. Frontend: `vp check` 0 errors (11 warnings, none in the changed files), `vp run typecheck` clean, `vp test` 170 files, 1490 tests passed. `public/uploads/site/` is empty after the runs.
+**Results of the last runs.** After the review fixes of 2026-12-28, PHP, one class at a time on SQLite: `SiteImagesTest` 12, `UploadSiteImageTest` 8, `GetAllSettingsTest` 6, `UpdateSettingsTest` 38, `Album\ConfigTest` 2, `LandingPageContentTest` 4, `MetaTest` 42, `WatermarkerDiagnosticTest` 6, `WatermarkerTest` 47, `WatermarkLightDarkTest` 61, `GhostbusterTest` 9: 235 passed (2857 assertions), none failed. `SizeVariantVersionGuardTest` 4 and `LangTest` 2 passed in the run before, and neither their code nor `lang/` changed since. `rector process` and `php-cs-fixer fix` on the 10 PHP files of the fixes: nothing to change (`lang/` is outside the fixer's config, as the files come from Weblate). `phpstan analyse`: no errors. Frontend: `vp check --fix` 0 errors (11 warnings, none in the changed files), `vp run typecheck` clean, `vp test` 170 files, 1494 tests passed. `public/uploads/site/` holds only its empty `index.html` after the runs.
 
 **Generated types.** `php artisan typescript:transform` writes `resources/js/lychee.d.ts` and then fails in its Prettier step (no Node in the PHP image); the output was formatted with `vp fmt` and only the Feature 146 hunks (`SiteImageKey`, `SiteImageResource`, `is_site_image`, `preview_url`) were kept.
 
 **Interpretations (low impact, no question logged).**
-- `SiteImages::lock()` is public, so `setConfigs` and Ghostbuster share one lock query; `release()` opens the second transaction itself.
+- `SiteImages::lock()` is public, so `setConfigs` and Ghostbuster share one lock query; `release()` opens the second transaction itself and logs a failure instead of throwing, since the save has already committed. Every save takes the lock, with or without a site image key in it.
 - `preview_url` is `''` for an invalid marker (what `url()` returns), `null` for a photo ID or URL.
 - `ConfigResource::fromModel()` and `ConfigCategoryResource::fromModel()` were removed: every caller now passes the service through the constructor (FR-146-10).
-- `setConfigs` keeps its old body in `updateConfigs()`; the 422 for a marker without a file reads "The site image of <key> does not exist any more." under `configs`.
+- `setConfigs` keeps its old body in `updateConfigs()`; `SiteImages::rejectMissingFiles()` gives the 422 for a marker without a file, "The selected site image no longer exists." under `configs` (no config key in the text). `SiteImages::isMarker()` is the one `site:` prefix check.
 - A missing light marker file reuses the Watermarker's existing log line for a missing watermark; `WatermarkerEnabledCheck` has one new message for a missing site image.
-- One shared upload button, `SiteImageUpload.vue`, serves the three editors (DO-146-06 names only `SiteImageField.vue`); the marker → URL map is the Pinia store `stores/SiteImagesState.ts`, as the maintainer prefers stores to provide/inject.
-- A failed upload shows the error toast and the global axios error overlay, as album tracks do.
+- One shared upload button, `SiteImageUpload.vue`, serves the three editors, always in the input's trailing slot; the marker → URL map is the Pinia store `stores/SiteImagesState.ts`, as the maintainer prefers stores to provide/inject.
+- A 422 or 413 upload shows the error toast that names the accepted files; every failure also shows the global axios error overlay, as album tracks do.
 - Only the watermark page's refresh button reloads `preview_url` (FR-146-09 names the button); Enter reuses the known URL. A failed reload still loads the preview with the URL it has.
-- `SiteImageField.vue` uses a value as thumbnail only when it is the known URL of a marker or starts with `http://` or `https://`, so a photo ID never becomes an image URL.
-- The landing editor's button carries the text "Upload image" (UI-146-02); the settings and watermark buttons are icon-only with the same text as `aria-label` (UI-146-01, UI-146-03).
+- `SiteImagesState.preview()` uses a value as thumbnail only when it is the known URL of a marker or starts with `http://` or `https://`, so a photo ID never becomes an image URL.
+- All three upload buttons are icon-only with "Upload image" as `aria-label` (UI-146-01 … UI-146-03).
 
-**Not verified here.** Browser check (T-146-14). MySQL and PostgreSQL runs of the new test classes (CI). An upload to a real S3 bucket (the S3 branch is tested with a faked disk).
+**Not verified here.** A save with a real SE licence. MySQL and PostgreSQL runs of the new test classes (CI). An upload to a real S3 bucket (the S3 branch is tested with a faked disk).
 
-**Left for later.** T-146-14 (browser check) and the rollback note for the upgrade docs of T-146-15 (copy `site/` from the active uploads disk, clear the site image settings, then roll back).
+**Left for later.** The rollback note for the upgrade docs of T-146-15 (copy `site/` from the active uploads disk, clear the site image settings, then roll back).
 
 ## Increment Map
 
@@ -170,6 +170,8 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 - 2026-12-29: fourth CodeRabbit follow-up on #5207, wording only: a marker the reload returns as stored no longer takes its mode with it; the mode stays pending as any edit while it differs from the stored one (S-146-14, T-146-11).
 
 - 2026-12-28: implementation I1 … I4 (`cf2d5b6a`, `8201db6b`, `c04aabe9`, `a9872c65`), each test-first; knowledge map entry, ADR-146-01 Accepted, roadmap row Testing, drift gate above. Browser check and the rollback note for the upgrade docs left for later.
+- 2026-12-28: browser check (T-146-14) at 390 and 1280 px, light and dark: passed, see tasks.md.
+- 2026-12-28: review fixes. Backend (`eb9c10dd`): `release()` catches and logs its own failure, `SiteImages::rejectMissingFiles()` holds the missing-file check, `setConfigs` always runs lock → check → update in one transaction, `SiteImages::isMarker()` replaces the inline `site:` checks, the 422 text names no config key and sits under `configs`, scenario IDs in four test comments corrected, empty `public/uploads/site/index.html` keeps the folder, SQLite note (`lockForUpdate()` is a no-op there) in FR-146-11, FR-146-12 and the risks. Frontend: `SiteImageField.vue` removed, All settings uses `StringField.vue` with a `leading` slot (20 px thumbnail on mid-grey, so white and black logos both show, or an image icon) and a `trailing` slot (upload button), the landing and watermark editors put the same button in their input's trailing slot, the button shows `loading` while the upload runs, and the hint toast shows only on 422 or 413. Re-check in a throwaway install at 390 and 1280 px, light and dark: site image inputs as wide as the plain string inputs (151 px at 390, 396 px at 1280, before 71 px at 390), thumbnail 20 × 20 px, upload button 28 px inside the input, text padding 36 px each side and 64 px on the right with the changed icon, no horizontal scroll.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
