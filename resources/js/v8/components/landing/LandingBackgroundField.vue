@@ -9,7 +9,10 @@
 			</div>
 
 			<UFormField v-if="mode === 'static'" :label="$t('landing_config.field_background_url')">
-				<UInput v-model="value" class="w-full" :placeholder="$t('landing_config.field_background_url_placeholder')" />
+				<div class="flex gap-2">
+					<UInput v-model="value" class="flex-1" :placeholder="$t('landing_config.field_background_url_placeholder')" />
+					<SiteImageUpload :label="$t('settings.site_image.upload')" @uploaded="(image) => (value = image.value)" />
+				</div>
 			</UFormField>
 
 			<div v-else-if="mode === 'photo_id'" class="flex flex-col gap-1">
@@ -41,6 +44,8 @@ import { computed, onMounted, ref, watch } from "vue";
 import { trans } from "laravel-vue-i18n";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
 import ModerationService from "@/services/moderation-service";
+import SiteImageUpload from "@/v8/components/forms/settings/SiteImageUpload.vue";
+import { isSiteImage, useSiteImagesStore } from "@/stores/SiteImagesState";
 
 defineProps<{
 	label: string;
@@ -108,13 +113,21 @@ function loadPhoto(): void {
 		});
 }
 
-// Static mode's value IS the URL, so it can resolve instantly without a round-trip.
+const siteImages = useSiteImagesStore();
+
+// Static mode's value IS the URL, so it can resolve instantly without a round-trip. A site image marker
+// is no URL: it shows the file the page knows for it, else no image (FR-146-08).
 watch(
-	value,
+	() => [value.value, siteImages.urls[value.value]],
 	() => {
-		if (mode.value === "static") {
-			resolvedUrl.value = value.value !== "" ? value.value : null;
+		if (mode.value !== "static") {
+			return;
 		}
+		if (isSiteImage(value.value)) {
+			resolvedUrl.value = siteImages.urls[value.value] ?? "";
+			return;
+		}
+		resolvedUrl.value = value.value !== "" ? value.value : null;
 	},
 	{ immediate: true },
 );

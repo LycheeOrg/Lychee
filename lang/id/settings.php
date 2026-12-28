@@ -122,4 +122,9 @@ return [
 		'placeholder' => 'Search settings…',
 		'no_results' => 'No setting matches your search.',
 	],
+	'site_image' => [
+		'upload' => 'Upload image',
+		'preview' => 'Preview of the image',
+		'upload_failed' => 'The image could not be uploaded. Use PNG, JPEG or WebP up to 10 MB.',
+	],
 ];

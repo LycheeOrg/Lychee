@@ -175,6 +175,7 @@
 						<StringField v-else-if="config.key === 'local_takestamp_video_formats'" :config="config" @filled="filled" @reset="reset" />
 						<SelectField v-else-if="config.key === 'watermark_position'" :config="config" @filled="filled" @reset="reset" />
 						<!-- Generic -->
+						<SiteImageField v-else-if="config.is_site_image" :config="config" @filled="filled" @reset="reset" />
 						<PasswordField v-else-if="config.type === 'password'" :config="config" @filled="filled" @reset="reset" />
 						<StringField v-else-if="config.type.startsWith('string')" :config="config" @filled="filled" @reset="reset" />
 						<BoolField v-else-if="config.type === '0|1'" :config="config" @filled="filled" @reset="reset" />
@@ -225,6 +226,7 @@ import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
 import SelectOptionsField from "@/v8/components/forms/settings/SelectOptionsField.vue";
 import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 import OldField from "@/v8/components/forms/settings/OldField.vue";
+import SiteImageField from "@/v8/components/forms/settings/SiteImageField.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import ColorField from "../forms/settings/ColorField.vue";

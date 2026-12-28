@@ -138,6 +138,21 @@ describe("ConfigGroup", () => {
 		});
 	});
 
+	describe("site images (Feature 146, FR-146-07)", () => {
+		it("renders SiteImageField for a site image key, and OldField in Old settings style", () => {
+			const logo = config("site_logo", "string", "", { is_site_image: true });
+			mountGroup({ configs: [logo, configs[2]], allConfigs: [logo, configs[2]] });
+			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(1);
+			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(1);
+			wrapper!.unmount();
+
+			useLycheeStateStore().is_old_style = true;
+			mountGroup({ configs: [logo], allConfigs: [logo] });
+			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(0);
+			expect(wrapper!.findAllComponents({ name: "OldField" })).toHaveLength(1);
+		});
+	});
+
 	describe("rows in a native fieldset (FR-139-04)", () => {
 		it("gives the fieldset of a row that is not locked role none, so it is no unnamed group", () => {
 			useLycheeStateStore().is_expert_mode = true;
@@ -267,6 +282,7 @@ describe("ConfigGroup", () => {
 			{ name: "select options", config: config("default_license", "license", "none"), pending: "CC0", shown: selected },
 			{ name: "language", config: config("lang", "string", "en"), pending: "de", shown: selected },
 			{ name: "colour", config: config("c_color", "color", "#00A6F4"), pending: "#FF2056", shown: input },
+			{ name: "site image", config: config("site_logo", "string", "saved", { is_site_image: true }), pending: "typed", shown: input },
 			{ name: "Old settings style", config: config("o_text", "string", "saved"), pending: "typed", oldStyle: true, shown: input },
 		];
 

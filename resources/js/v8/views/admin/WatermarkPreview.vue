@@ -34,9 +34,10 @@
 									color="neutral"
 									variant="ghost"
 									:aria-label="$t('watermark.preview.load')"
-									@click="loadWatermarkImage"
+									@click="refresh(watermarkPhotoId, loadWatermarkImage)"
 								/>
 							</UTooltip>
+							<SiteImageUpload @uploaded="(image) => uploaded(image, 'light')" />
 						</div>
 						<small class="text-muted text-xs">{{ $t("watermark.preview.watermark_photo_id_hint") }}</small>
 						<small v-if="watermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>
@@ -58,9 +59,10 @@
 									color="neutral"
 									variant="ghost"
 									:aria-label="$t('watermark.preview.load')"
-									@click="loadDarkWatermarkImage"
+									@click="refresh(watermarkPhotoIdDark, loadDarkWatermarkImage)"
 								/>
 							</UTooltip>
+							<SiteImageUpload @uploaded="(image) => uploaded(image, 'dark')" />
 						</div>
 						<small class="text-muted text-xs">{{ $t("watermark.preview.watermark_photo_id_dark_hint") }}</small>
 						<small v-if="darkWatermarkLoadError" class="text-error text-xs">{{ $t("watermark.preview.watermark_load_error") }}</small>
@@ -392,9 +394,12 @@ import { useAppToast } from "@/v8/composables/useAppToast";
 import SettingsService from "@/services/settings-service";
 import ModerationService from "@/services/moderation-service";
 import { chooseTone, meanLuma } from "@/v8/utils/watermarkTone";
+import SiteImageUpload from "@/v8/components/forms/settings/SiteImageUpload.vue";
+import { isSiteImage, useSiteImagesStore } from "@/stores/SiteImagesState";
 
 const lycheeStore = useLycheeStateStore();
 const toast = useAppToast();
+const siteImages = useSiteImagesStore();
 const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
 
 const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enabled.value);
@@ -605,6 +610,13 @@ function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: 
 		return;
 	}
 
+	// A site image is no photo: it shows the URL the page knows for it (FR-146-09).
+	if (isSiteImage(id)) {
+		imageUrl.value = siteImages.urls[id] ?? null;
+		loadError.value = imageUrl.value === null;
+		return;
+	}
+
 	loadError.value = false;
 	ModerationService.getPhoto(id)
 		.then((resp) => {
@@ -633,6 +645,27 @@ function loadWatermarkImage() {
 
 function loadDarkWatermarkImage() {
 	loadOriginal(watermarkPhotoIdDark.value, darkWatermarkImageUrl, darkWatermarkLoadError);
+}
+
+/** A saved site image's URL may be a temporary S3 link: refresh takes a fresh one first; an unsaved upload keeps its URL (FR-146-09). */
+function refresh(photoId: string, load: () => void) {
+	if (!isSiteImage(photoId.trim())) {
+		load();
+		return;
+	}
+	SettingsService.getAll()
+		.then((resp) => siteImages.rememberConfigs(resp.data))
+		.finally(load);
+}
+
+function uploaded(image: App.Http.Resources.Models.SiteImageResource, tone: "light" | "dark") {
+	if (tone === "dark") {
+		watermarkPhotoIdDark.value = image.value;
+		loadDarkWatermarkImage();
+		return;
+	}
+	watermarkPhotoId.value = image.value;
+	loadWatermarkImage();
 }
 
 /** A format the browser cannot decode (e.g. JPEG XL) fails like a missing image instead of showing a broken one. */
@@ -712,6 +745,7 @@ function save() {
 function loadSettings() {
 	SettingsService.getAll().then((resp) => {
 		const allCategories = resp.data as App.Http.Resources.Models.ConfigCategoryResource[];
+		siteImages.rememberConfigs(allCategories);
 		const watermarkerCat = allCategories.find((c) => c.cat === "Mod Watermarker");
 		if (!watermarkerCat) {
 			return;

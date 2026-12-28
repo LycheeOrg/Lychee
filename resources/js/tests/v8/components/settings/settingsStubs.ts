@@ -65,6 +65,12 @@ const inputPasswordStub = {
 const slotStub = { template: "<span><slot /></span>" };
 // Iconify hides its icons from assistive technology.
 const iconStub = { props: ["name"], template: '<i aria-hidden="true" :data-icon="name" />' };
+// Renders the trigger in its default slot; a test picks a file by emitting `update:modelValue` (Feature 146).
+const fileUploadStub = {
+	name: "FileUpload",
+	props: ["modelValue", "accept"],
+	template: '<div :data-accept="accept"><slot :open="() => {}" /></div>',
+};
 const emptyStub = { props: ["icon", "title"], template: '<div data-empty :data-icon="icon">{{ title }}</div>' };
 
 export const stubs = {
@@ -93,5 +99,7 @@ export const stubs = {
 	UEmpty: emptyStub,
 	Empty: emptyStub,
 	InputPassword: inputPasswordStub,
+	UFileUpload: fileUploadStub,
+	FileUpload: fileUploadStub,
 	SETag: true,
 };

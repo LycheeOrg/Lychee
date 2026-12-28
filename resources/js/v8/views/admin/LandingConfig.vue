@@ -565,6 +565,7 @@ import SearchService from "@/services/search-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useSiteImagesStore } from "@/stores/SiteImagesState";
 import { useLtRorRtL } from "@/utils/Helpers";
 import type { TabsItem } from "@nuxt/ui";
 
@@ -573,6 +574,7 @@ const toast = useAppToast();
 const { confirm } = useConfirmDialog();
 const lycheeStore = useLycheeStateStore();
 lycheeStore.load();
+const siteImages = useSiteImagesStore();
 const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
 const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enabled.value);
 
@@ -673,6 +675,7 @@ const baseline = ref<App.Http.Resources.GalleryConfigs.LandingPageResource | und
 
 function loadSettings(): Promise<void> {
 	return SettingsService.getAll().then((response) => {
+		siteImages.rememberConfigs(response.data);
 		const category = response.data.find((c) => c.cat === "Mod Welcome");
 		if (!category) {
 			return;
