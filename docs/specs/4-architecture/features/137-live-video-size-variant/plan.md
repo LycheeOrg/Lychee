@@ -1,8 +1,8 @@
 # Feature Plan 137 – Live Video as a Size Variant
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ I1 … I10 implemented 2026-12-21 after the owner's go (left: migration on MySQL, browser pass of a live photo on v8). I11 (FR-137-13, Q-137-04 A) implemented 2026-12-23 after the owner's go. I12 (review of PR #5145) implemented 2026-12-23 after the owner's go.  
-_Last updated:_ 2026-12-23
+_Status:_ I1 … I10 implemented 2026-12-21 after the owner's go (left: migration on MySQL, browser pass of a live photo on v8). I11 (FR-137-13, Q-137-04 A) implemented 2026-12-23 after the owner's go. I12 (review of PR #5145) implemented 2026-12-23 after the owner's go. I13 (FR-137-05): the owner rule implemented 2026-12-28 (T-137-40, 41); the hold of Q-137-05 A planned, waiting for the owner's go (T-137-42 … 44). I14 (FR-137-04, a failed video after its still keeps the still) implemented 2026-12-28 on the owner's "fix the older bug" (T-137-45, 46).  
+_Last updated:_ 2026-12-28
 
 ## Vision & Success Criteria
 The live video is a `size_variants` row of type `LIVE` with its own disk, size and hash row; `photos` holds no file path or file hash; no file-handling code has a branch for it; the API returns it as `size_variants.live`; the storage figures count it. Pairing, playback, download and access rules are unchanged.
@@ -43,6 +43,8 @@ In: FR-137-01 … 13, NFR-137-01 … 03, DO-137-01 … 03. Out: N1 … N5 (`live
 | I10 | PR #5163 review fixes | T-137-24 … 28 |
 | I11 | Still after video (FR-137-13): `LiveVideo::adopt()`, one stand-alone pipe list in `Create`, the photo-partner pipes, DTO and contract removed, rename branch of `PlaceVideo` removed | T-137-29 … 33 |
 | I12 | Review of PR #5145 (2026-12-23): the still announced again after the hand-over (FR-137-13, S-137-19); one live video entry in the download modal of v7 and v8 (UI-137-01, S-137-20) | T-137-36 … 39 |
+| I13 | Pairing with the uploader's own halves only (FR-137-05, S-137-21 … 24): `FindLivePartner` filters on `photos.owner_id` unless an admin uploads, no partner for a guest upload. Then the hold of Q-137-05 A (S-137-25): `VideoPartnerDTO` carries the upload's trust level; a new pipe `VideoPartner\HoldForApproval` between `PlaceVideo` and `UpdateLivePartner` saves `is_validated = false` and records the `held` / `upload` event when the trust level is `check` and the still is approved | T-137-40 … 44 |
+| I14 | A failed video after its still (FR-137-04, S-137-26): `Create::handleVideoLivePartner()` runs its pipes without the delete of `executePipeOnDTO()`, which now takes only the DTO of a new photo | T-137-45, 46 |
 
 ## Scenario Tracking
 
@@ -61,6 +63,9 @@ In: FR-137-01 … 13, NFR-137-01 … 03, DO-137-01 … 03. Out: N1 … N5 (`live
 | S-137-15 | I11 / T-137-30, 31 | `PhotoAddTest` |
 | S-137-19 | I12 / T-137-36, 37 | `PhotoAddTest` |
 | S-137-20 | I12 / T-137-38, 39 | `DownloadPhoto.test.ts` (v8; v7 has no component test) |
+| S-137-21 … 24 | I13 / T-137-40, 41 | `FindLivePartnerTest`, `PhotoAddTest` (S-137-21) |
+| S-137-25 | I13 / T-137-42, 43 | `PhotoAddTest` |
+| S-137-26 | I14 / T-137-45, 46 | `PhotoAddTest` |
 
 ## Analysis Gate
 Run 2026-12-21.
@@ -74,6 +79,10 @@ Run 2026-12-21.
 Rerun 2026-12-23 for I11: specification pass (FR-137-13, N2, S-137-02, S-137-15 … 18); open questions pass (Q-137-04 resolved A, no ADR: no boundary or contract changes); plan and tasks pass (FR-137-13 → T-137-29 … 33, tests before code); working agreement pass (no code written; four files to delete need the owner's approval, listed in T-137-32).
 
 Rerun 2026-12-23 for I12: specification pass (FR-137-13 last step, UI-137-01, S-137-19, S-137-20; the download modal keeps its look, no mock-up); open questions pass (none: both are defects against the spec as written); plan and tasks pass (FR-137-13 → T-137-36, 37; UI-137-01 → T-137-38, 39; tests before code); working agreement pass (owner's go 2026-12-23, before any code); tooling pass.
+
+Rerun 2026-12-28 for I13: specification pass (FR-137-05, S-137-21 … 25); open questions pass (Q-137-05 resolved A, no ADR: no boundary or contract change, the moderation history of Feature 089 is used as it is); plan and tasks pass (FR-137-05 → T-137-40 … 43, tests before code); working agreement: the owner rule (T-137-40, 41) was written on the owner's request to add the check, the hold (T-137-42, 43) waits for the owner's go; tooling pass.
+
+Rerun 2026-12-28 for I14: specification pass (FR-137-04 failure column, S-137-26); open questions pass (none: a defect against FR-137-04's intent, a failure undoes only what the upload created); plan and tasks pass (FR-137-04 → T-137-45, 46, test before code); working agreement pass (owner's go "fix the older bug", before any code); tooling pass.
 
 ## Exit Criteria
 Every task done; listed test classes green on PHP 8.6 and 8.4; `make phpstan`, php-cs-fixer, `vp check` on changed files, `vp run typecheck`, Vitest green; migrations run on the development database with the owner's go; browser pass of a live photo (view, hover, download) on v8.
@@ -89,7 +98,11 @@ Rerun 2026-12-23 for I11. Spec against code: FR-137-13 implemented (`LiveVideo::
 
 Rerun 2026-12-23 for I12. Spec against code: the last step of FR-137-13 (`Create::announceAgain()` after the video photo is deleted) and UI-137-01 for the download modal (`isDownloadable()` of both `DownloadPhoto.vue`) implemented; S-137-19 and S-137-20 each have a test. No difference to fold back. Not verified: v7's modal (no component test), a browser.
 
+Run 2026-12-28 for I14. Spec against code: the failure column of FR-137-04 implemented (`Create::handleVideoLivePartner()` deletes nothing; `executePipeOnDTO()` typed on `StandaloneDTO`); S-137-26 has a test. No difference to fold back. I13 waits for T-137-42 … 44 before its run.
+
 ## Intent Log
+- 2026-12-28, owner "fix the older bug" (the follow-up logged with I13: a failed video-partner pipe made `executePipeOnDTO()` delete the existing still). T-137-45 red (`PhotoAddTest::testAFailedVideoAfterItsStillKeepsTheStill`, `PlaceVideo` mocked to throw `MediaFileOperationException`: no photo left), T-137-46 green. Green on PHP 8.4, scratch DB, storage and uploads: FindLivePartnerTest, PhotoAddTest, LiveVideoAttachTest, PhotoVersionUploadTest, ExtractMotionPhotosTest, FindVersionTargetTest, PhotoUnownedDuplicateTest and the two `PhotosAddHandler*Test` classes (158 passed, 10 skipped); the 10 `testSizeVariantFormat*` of the handler classes fail with the scratch uploads path (they read `public_path()`), also on HEAD's `Create.php`. rector, php-cs-fixer 0 fixes, `make phpstan` clean. Staged, not committed.
+- 2026-12-28, owner (branch `fix/missing-check-pairing`): "needs a check that the owner_id is matching on the livevariant path". Code read: for an authenticated upload `intended_owner_id` is the uploader (the photo goes to the album owner in `SetOwnership`), for a guest the album owner, so the check compares `photos.owner_id` with it and a guest is never paired; admins pair any half, as `FindVersionTarget::mayVersion()`. No trust-level rule: it would end S-137-15. T-137-40 red (6 of 10), T-137-41 green. Green on PHP 8.4, scratch DB, storage and uploads: FindLivePartnerTest, PhotoAddTest, FindVersionTargetTest, LiveVideoAttachTest, PhotoUnownedDuplicateTest, PhotoVersionUploadTest, ExtractMotionPhotosTest (93); rector, php-cs-fixer 0 fixes, `make phpstan` clean. Staged, not committed. Q-137-05 logged (a `check` user's video for their own approved still is shown at once); owner "A". Spec FR-137-05, S-137-25; plan I13; tasks T-137-42 … 44. No code for the hold.
 - 2026-12-23, owner "check new comments" on PR #5145 (CodeRabbit's review of `2a38210a0`, eleven findings, each checked against the code), then "go for it yes+ fixes". Two are this feature's, I12 test-first. (1) A still uploaded after its video: its albums were computed when the still was linked to them, before the hand-over, so `size_live` stayed 0 and the video's bytes under `size_original` (red: `PhotoAddTest::testAVideoHandedToItsStillCountsAsLiveVideoInTheAlbum`, stored `[0, 19559300]` for `[1509892, 21527938]`); `Create::announceAgain()` dispatches `PhotoSaved` for the still once the video photo is deleted, a failure reported and not thrown, as the delete before it. (2) The download modal listed the new `live` entry of `size_variants` as a size and kept its own live video entry: two entries (red: `DownloadPhoto.test.ts`, 2 for 1); `isDownloadable()` answers no for type 9 in v8 and v7, so the modal looks as before (UI-137-01; the size of the video in the modal stays in the backlog). Green, PHP 8.4: PhotoAddTest 14, LiveVideoAttachTest 6, LivePhotoAccessTest, LivePhotoAccessV3Test, AlbumSizeEventListenerTest, RecomputeAlbumSizeJobTest; Vitest 1136; `vp run typecheck`, `make phpstan`, `vendor/bin/php-cs-fixer fix` clean. Left as they are, with the reasons in tasks.md (Notes): the migrations cannot be run again after an interrupted run on MySQL, and `down()` cannot keep the disk of a live video stored apart from its still. Judged wrong: the `NOT EXISTS` on the target table in Feature 136's migration (it runs in CI on the runner's MySQL and ran on the development MariaDB).
 - 2026-12-23, owner pasted a review finding on `ac7604c42`: `adopt()` could throw after its commit (the reloads ran outside the transaction) and `Create::handlePhotoLivePartner()` then deleted the still as if the hand-over had rolled back, leaving the video photo without its original. Checked against the code: holds. T-137-35 test-first: the reloads are inside the transaction, so an exception from `adopt()` always means nothing was handed over, and the cleanup in `Create` stays as it is. Green on 8.6 and 8.4: LiveVideoAttachTest 6, PhotoAddTest 13. phpstan, php-cs-fixer.
 - 2026-12-23, owner pasted the CI failures of `ac7604c42`: `testAppleLivePhotoUpload2` red in `PhotosAddHandlerGDTest`, `PhotosAddHandlerImagickTest`, `RawUploadImagickTest` and `WatermarkerTest`. One shared test in `BaseImageHandler` still asserted that the live video sits under the still's stem, which FR-137-13 and N2 gave up. The agent had rewritten the copy in `PhotoAddTest` only and had not run these classes (some of their tests read `public/uploads` and cannot pass with the scratch uploads path). T-137-34: the test asserts the live URL is the one the video had. Green on 8.6 and 8.4: both Apple tests in the four classes. Still red locally only, as before: `testSizeVariantFormat*` and three `VideoDataTest` cases (files read under `public/uploads`).

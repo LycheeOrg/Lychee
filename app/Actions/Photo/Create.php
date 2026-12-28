@@ -387,10 +387,15 @@ class Create
 		}
 	}
 
+	/**
+	 * Adds a video as live partner to an existing still.
+	 *
+	 * The still is not new: a failure fails the upload and leaves the still
+	 * as it was, it is never deleted (Feature 137, FR-137-04). A video file
+	 * placed before the failure is found by Ghostbuster.
+	 */
 	private function handleVideoLivePartner(InitDTO $init_dto): Photo
 	{
-		$dto = VideoPartnerDTO::ofInit($init_dto);
-
 		$pipes = [
 			VideoPartner\GetVideoPath::class,
 			VideoPartner\PlaceVideo::class,
@@ -399,22 +404,23 @@ class Create
 			Shared\SaveStatistics::class,
 		];
 
-		return $this->executePipeOnDTO($pipes, $dto)->getPhoto();
+		/** @var VideoPartnerDTO $dto */
+		$dto = app(Pipeline::class)
+			->send(VideoPartnerDTO::ofInit($init_dto))
+			->through($pipes)
+			->thenReturn();
+
+		return $dto->getPhoto();
 	}
 
 	/**
-	 * Execute the pipes on the DTO.
-	 *
-	 * @template T of VideoPartnerDTO|StandaloneDTO
+	 * Execute the pipes on the DTO of a new photo.
 	 *
 	 * @param array<int,mixed> $pipes
-	 * @param T                $dto
-	 *
-	 * @return T
 	 *
 	 * @throws LycheeException
 	 */
-	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO $dto): VideoPartnerDTO|StandaloneDTO
+	private function executePipeOnDTO(array $pipes, StandaloneDTO $dto): StandaloneDTO
 	{
 		try {
 			return app(Pipeline::class)

@@ -124,6 +124,22 @@ _Last updated: 2026-12-23_
 - [x] T-137-39 – Code: `isDownloadable()` of `DownloadPhoto.vue` (v8, then v7) answers no for the live type, which has its own entry below the sizes.  
   _Verification commands:_ the test of T-137-38, `vp check --fix` on the two files, `vp run typecheck`.
 
+### I13 – Pairing with the uploader's own halves (FR-137-05, Q-137-05 A)
+
+- [x] T-137-40 – Red tests: `FindLivePartnerTest` (the owner pairs both ways; another user's still or video, a guest upload, another user's unsorted video find nothing; the uploader's own half wins over another user's; an admin pairs any half; trust levels do not change the owner's pairing) and `PhotoAddTest::testAStillOfAnotherUserDoesNotTakeTheVideo` (S-137-21). Six red before the fix.  
+- [x] T-137-41 – Code: `FindLivePartner` adds `photos.owner_id = intended_owner_id` to the query unless the uploader is an admin, and looks for no partner on a guest upload.  
+  _Verification commands:_ `php8.4 artisan test --filter='FindLivePartnerTest|PhotoAddTest|FindVersionTargetTest|LiveVideoAttachTest|PhotoUnownedDuplicateTest|PhotoVersionUploadTest|ExtractMotionPhotosTest'`, `vendor/bin/rector process`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+- [ ] T-137-42 – Red tests in `PhotoAddTest` (S-137-25): a `check` user's still, approved, then their video: the still has the LIVE row, `is_validated` is `false`, one `held` / `upload` event in `photo_moderation_events`; their still still waiting, then the video: LIVE row, no second event; a `monitor` user's approved still, then the video: still approved, no event.  
+- [ ] T-137-43 – Code: `VideoPartnerDTO::$upload_trust_level` from `InitDTO`; pipe `VideoPartner\HoldForApproval` between `PlaceVideo` and `UpdateLivePartner` in `Create::handleVideoLivePartner()` (sets and saves `is_validated = false`, records through `ModerationHistory::record()`, only for `check` and an approved still).  
+- [ ] T-137-44 – Quality gate and drift gate rerun for I13 (spec against code, S-137-21 … 25 each with a test).  
+  _Verification commands:_ the filter of T-137-41, `vendor/bin/rector process`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
+### I14 – A failed video after its still (FR-137-04, S-137-26)
+
+- [x] T-137-45 – Red test: `PhotoAddTest::testAFailedVideoAfterItsStillKeepsTheStill`, a still then its video with `PlaceVideo` throwing `MediaFileOperationException`: the upload fails, the still, its size variants and their files stay, no LIVE row, no video photo. Red before the fix: the still was deleted.  
+- [x] T-137-46 – Code: `Create::handleVideoLivePartner()` runs its pipes itself, without the delete; `executePipeOnDTO()` takes only a `StandaloneDTO`.  
+  _Verification commands:_ the filter of T-137-41 with `PhotosAddHandlerGDTest|PhotosAddHandlerImagickTest`, `vendor/bin/rector process`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
+
 ## Notes / TODOs
 - Review of PR #5145 (2026-12-23), left as they are. An upgrade interrupted on MySQL cannot be finished by running the migration again (`size_live` already added, LIVE rows already inserted): true of most migrations here, which are not written to be run twice (23 of 628 files guard with `Schema::hasColumn`). `down()` restores the path and the hash of a live video but not its disk, the old schema having no column for it: a video stored on another disk than its still (a clip encoded again, FR-137-04) is not found by the older code after a rollback.
 - Seen while testing T-137-36, older than this feature and not changed: `SetParent` dispatches `PhotoSaved` before the size variants of a new photo exist, so with the `sync` queue the album sizes computed at an upload do not count the photo just uploaded (in the red run above, `size_original` held the fixture's photos and the video, not the still). A queue worker computes them after the upload and sees the variants.

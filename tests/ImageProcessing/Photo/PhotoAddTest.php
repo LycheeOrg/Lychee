@@ -19,8 +19,10 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\LiveVideo;
+use App\Actions\Photo\Pipes\VideoPartner\PlaceVideo;
 use App\Enum\SizeVariantType;
 use App\Enum\UserUploadTrustLevel;
+use App\Exceptions\MediaFileOperationException;
 use App\Jobs\DispatchFaceScanJob;
 use App\Jobs\DispatchNsfwScanJob;
 use App\Jobs\RecomputeAlbumSizeJob;
@@ -275,6 +277,45 @@ class PhotoAddTest extends BaseApiWithDataTest
 		self::assertGreaterThan(0, $live_size);
 		self::assertSame($live_size, $stored(SizeVariantType::LIVE));
 		self::assertSame([$live_size, $stored(SizeVariantType::ORIGINAL)], [intval($sizes->size_live), intval($sizes->size_original)]);
+	}
+
+	/** Feature 137 (FR-137-05, S-137-21): a still uploaded into another user's album leaves the album owner's video alone. */
+	public function testAStillOfAnotherUserDoesNotTakeTheVideo(): void
+	{
+		$this->catchFailureSilence = [];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+		$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$video_row = DB::table('size_variants')->where('photo_id', '=', $video_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->sole();
+
+		// userMayUpload2 may only upload into album1 (perm1).
+		$this->assertCreated($this->actingAs($this->userMayUpload2)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+		$still_id = DB::table('photos')->whereNotIn('id', [...$existing_ids, $video_id])->sole()->id;
+
+		self::assertSame(1, DB::table('photos')->where('id', '=', $video_id)->count(), 'the video photo stays');
+		self::assertSame([$video_id, SizeVariantType::ORIGINAL->value], [DB::table('size_variants')->where('id', '=', $video_row->id)->value('photo_id'), (int) DB::table('size_variants')->where('id', '=', $video_row->id)->value('type')]);
+		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'the still has no live video');
+	}
+
+	/** Feature 137 (FR-137-04, S-137-26): a video uploaded after its still that cannot be placed fails alone; the still stays as it was. */
+	public function testAFailedVideoAfterItsStillKeepsTheStill(): void
+	{
+		$this->catchFailureSilence = [MediaFileOperationException::class];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE));
+		$still_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$variant_ids = DB::table('size_variants')->where('photo_id', '=', $still_id)->orderBy('id')->pluck('id')->all();
+
+		$this->mock(PlaceVideo::class, fn (MockInterface $mock) => $mock->shouldReceive('handle')->once()->andThrow(new MediaFileOperationException('placement failed')));
+		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO);
+		self::assertSame(500, $response->getStatusCode());
+
+		self::assertSame([$still_id], DB::table('photos')->whereNotIn('id', $existing_ids)->pluck('id')->all(), 'the still is kept, no video photo is made');
+		self::assertSame($variant_ids, DB::table('size_variants')->where('photo_id', '=', $still_id)->orderBy('id')->pluck('id')->all(), 'its variants are kept, no live video is added');
+		// The placeholder is stored in its row, not as a file.
+		foreach (DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '!=', SizeVariantType::PLACEHOLDER->value)->get() as $variant) {
+			self::assertTrue(Storage::disk($variant->storage_disk)->exists($variant->short_path), $variant->short_path);
+		}
 	}
 
 	/** Feature 137 (FR-137-13, S-137-17): a failed hand-over leaves the video photo as it was and no still. */
