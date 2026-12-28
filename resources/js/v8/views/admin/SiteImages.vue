@@ -31,9 +31,7 @@
 				<p v-if="locked(key)" class="text-muted">{{ $t("settings.site_image.requires_se") }}</p>
 				<p v-else-if="otherSource(key)" class="text-muted">{{ $t("settings.site_image.to_static") }}</p>
 			</div>
-			<UTooltip v-if="changed(key)" :text="$t('settings.all.reset_tooltip')">
-				<UIcon name="lucide:circle-alert" class="text-warning-600 cursor-pointer" @click="draft[key] = configs[key].value" />
-			</UTooltip>
+			<ResetField v-if="changed(key)" @click="draft[key] = configs[key].value" />
 			<!-- Fixed width: the upload buttons stay in one column while a remove button is hidden. -->
 			<fieldset :disabled="locked(key) || saving" class="flex w-16 shrink-0">
 				<SiteImageUpload @uploaded="(image) => (draft[key] = image.value)" />
@@ -59,6 +57,7 @@ import { computed, ref } from "vue";
 import { trans } from "laravel-vue-i18n";
 import { storeToRefs } from "pinia";
 import OpenLeftMenu from "@/v8/components/headers/OpenLeftMenu.vue";
+import ResetField from "@/v8/components/forms/settings/ResetField.vue";
 import SiteImageUpload from "@/v8/components/forms/settings/SiteImageUpload.vue";
 import SettingsService from "@/services/settings-service";
 import { useLycheeStateStore } from "@/stores/LycheeState";

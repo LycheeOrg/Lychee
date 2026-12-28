@@ -176,7 +176,8 @@ describe("v8 SiteImages page (Feature 146, FR-146-14 … FR-146-17)", () => {
 		expect(row("landing_logo").text()).toContain(UPLOADED);
 		expect(saveButton().attributes("disabled")).toBeUndefined();
 
-		await row("landing_logo").find('[data-icon="lucide:circle-alert"]').trigger("click");
+		// A button, so the keyboard reaches it.
+		await row("landing_logo").find('button[aria-label="settings.all.reset_tooltip"]').trigger("click");
 
 		expect(changed("landing_logo")).toBe(false);
 		expect(saveButton().attributes("disabled")).toBeDefined();
