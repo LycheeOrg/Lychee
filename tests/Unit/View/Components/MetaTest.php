@@ -21,6 +21,7 @@ namespace Tests\Unit\View\Components;
 use App\Actions\Photo\ResolveProtectedPhotos;
 use App\Constants\FileSystem;
 use App\Contracts\Models\AbstractAlbum;
+use App\Enum\LandingBackgroundModeType;
 use App\Enum\OgImageAlbumSourceType;
 use App\Enum\RejectedPhotosVisibility;
 use App\Enum\SizeVariantType;
@@ -39,6 +40,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use LycheeVerify\Verify;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\Runtime\PropertyHook;
 use Tests\AbstractTestCase;
 
@@ -82,6 +84,9 @@ class MetaTest extends AbstractTestCase
 			->with('sm_card_image_url')->andReturn('https://example.com/card.jpg')->byDefault();
 		$this->config_manager->shouldReceive('getValueAsString')
 			->with('landing_background_landscape')->andReturn('https://example.com/bg.jpg')->byDefault();
+		$this->config_manager->shouldReceive('getValueAsEnum')
+			->with('landing_background_landscape_mode', LandingBackgroundModeType::class)
+			->andReturn(LandingBackgroundModeType::STATIC)->byDefault();
 		$this->config_manager->shouldReceive('getValueAsEnum')
 			->with('sm_card_album_source', OgImageAlbumSourceType::class)
 			->andReturn(OgImageAlbumSourceType::HEADER)->byDefault();
@@ -156,6 +161,57 @@ class MetaTest extends AbstractTestCase
 		$meta = $this->buildMeta();
 
 		self::assertSame('https://example.com/bg.jpg', $meta->image_url);
+	}
+
+	/**
+	 * @return array<string,array{LandingBackgroundModeType}>
+	 */
+	public static function modesWithoutFixedImageProvider(): array
+	{
+		return [
+			'random from album' => [LandingBackgroundModeType::RANDOM_FROM_ALBUM],
+			'random' => [LandingBackgroundModeType::RANDOM],
+			'latest album cover' => [LandingBackgroundModeType::LATEST_ALBUM_COVER],
+		];
+	}
+
+	/**
+	 * In these modes the landing value is an album ID or unused, never an image.
+	 */
+	#[DataProvider('modesWithoutFixedImageProvider')]
+	public function testSmCardImageUrlSkipsLandingBackgroundWithoutFixedImage(LandingBackgroundModeType $mode): void
+	{
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('');
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('landing_background_landscape')->andReturn('abcdefghijklmnopqrstuvwx');
+		$this->config_manager->shouldReceive('getValueAsEnum')
+			->with('landing_background_landscape_mode', LandingBackgroundModeType::class)
+			->andReturn($mode);
+
+		self::assertSame('', $this->buildMeta()->image_url);
+	}
+
+	/**
+	 * Crawlers ignore the <base> tag, so a relative path such as the default landing background must become a full URL.
+	 */
+	public function testSmCardImageUrlMakesRelativePathAbsolute(): void
+	{
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('');
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('landing_background_landscape')->andReturn('dist/cat.webp');
+
+		self::assertSame(url('dist/cat.webp'), $this->buildMeta()->image_url);
+	}
+
+	public function testSmCardImageUrlKeepsGalleryDirectoryForRelativePath(): void
+	{
+		config(['app.dir_url' => '/gallery']);
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('dist/cat.webp');
+
+		self::assertSame(url('/gallery/dist/cat.webp'), $this->buildMeta()->image_url);
 	}
 
 	public function testSmCardImageUrlWithAbsolutePath(): void
