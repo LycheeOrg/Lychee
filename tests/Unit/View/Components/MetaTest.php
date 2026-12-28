@@ -192,6 +192,19 @@ class MetaTest extends AbstractTestCase
 		self::assertSame('', $this->buildMeta()->image_url);
 	}
 
+	/**
+	 * Crawlers ignore the <base> tag, so a relative path such as the default landing background must become a full URL.
+	 */
+	public function testSmCardImageUrlMakesRelativePathAbsolute(): void
+	{
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('');
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('landing_background_landscape')->andReturn('dist/cat.webp');
+
+		self::assertSame(url('dist/cat.webp'), $this->buildMeta()->image_url);
+	}
+
 	public function testSmCardImageUrlWithAbsolutePath(): void
 	{
 		$this->config_manager->shouldReceive('getValueAsString')
