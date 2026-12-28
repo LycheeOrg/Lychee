@@ -205,6 +205,15 @@ class MetaTest extends AbstractTestCase
 		self::assertSame(url('dist/cat.webp'), $this->buildMeta()->image_url);
 	}
 
+	public function testSmCardImageUrlKeepsGalleryDirectoryForRelativePath(): void
+	{
+		config(['app.dir_url' => '/gallery']);
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('dist/cat.webp');
+
+		self::assertSame(url('/gallery/dist/cat.webp'), $this->buildMeta()->image_url);
+	}
+
 	public function testSmCardImageUrlWithAbsolutePath(): void
 	{
 		$this->config_manager->shouldReceive('getValueAsString')

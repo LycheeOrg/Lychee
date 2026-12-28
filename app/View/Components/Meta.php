@@ -236,7 +236,7 @@ class Meta extends Component
 		$photo = Photo::query()->with(['size_variants'])->find($value);
 		if ($photo === null) {
 			// A path relative to the gallery: crawlers ignore the <base> tag, so give them the full URL.
-			return $value === '' ? '' : url($value);
+			return $value === '' ? '' : $this->base_url . '/' . $value;
 		}
 
 		// On v8, a photo protected for the visitor hides its path (Feature 121, FR-121-08 C6).
