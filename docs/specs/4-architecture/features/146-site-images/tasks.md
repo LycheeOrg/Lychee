@@ -1,7 +1,7 @@
 # Feature 146 Tasks – Site Images
 
-_Status: Ready – Q-146-01 … Q-146-06 answered (A each)_  
-_Last updated: 2026-12-27_
+_Status: Ready – Q-146-01 … Q-146-09 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, the others A)_  
+_Last updated: 2026-12-28_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -67,18 +67,28 @@ _Last updated: 2026-12-27_
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
 - [ ] T-146-13 – Strings (FR-146-13, S-146-17).  
-  _Intent:_ `settings.site_image.upload`, `settings.site_image.preview`, `settings.site_image.upload_failed` in all 26 `lang/*/settings.php` with the English text (scripted copy). No rewording of other locales.  
+  _Intent:_ `settings.site_image.upload`, `.preview`, `.upload_failed`, `.title`, `.remove`, `.none`, `.to_static`, `.requires_se` in all 26 `lang/*/settings.php` with the English text (scripted copy). No rewording of other locales.  
   _Verification commands:_ `php artisan test --filter=LangTest`, `vendor/bin/php-cs-fixer fix`.
 
-### I5 – Gate and docs
+### I5 – Site images page
 
-- [ ] T-146-14 – Browser check (NFR-146-05, NFR-146-06).  
-  _Intent:_ local install: upload a site logo, a landscape background and both watermarks, save, reload; watermark a new upload; replace the logo, save, and check the old logo file is gone from `uploads/site/` while the new logo, the background and both watermarks remain; run `lychee:ghostbuster` dry and see no site image listed; 390 px width; keyboard reaches the upload button.  
+- [ ] T-146-14 – Page and tile tests, red (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05, S-146-18 … S-146-21).  
+  _Intent:_ `resources/js/tests/v8/views/admin/SiteImages.test.ts` with `SettingsService` and `SiteImageService` mocked: eight rows in the fixed order, thumbnail from `preview_url` or a URL value, placeholder for a photo ID, "No image" when empty; an upload marks the row changed and enables Save; Remove sets `''`; Save sends one `setConfigs` call with only the changed keys and shows the response's values; a failed upload shows the toast and leaves the row; a failed save shows the toast and keeps the changes; a background in `random_from_album` mode shows source and hint and no remove, and Save after an upload sends the marker and the mode `static`; without SE the watermark rows are disabled, never sent, and labelled from `watermark.preview` when `getAll` leaves them out; button labels present. `resources/js/tests/composables/useAdminTiles.test.ts`: tile `site-images` visible with `settings.can_edit` only.  
+  _Verification commands:_ `vp test` (those files, fail).
+
+- [ ] T-146-15 – Page, route and tile (FR-146-14, FR-146-15, FR-146-16, FR-146-17, DO-146-07).  
+  _Intent:_ `paths.ts` entry `site-images` → `/admin/site-images`, mapped to `SiteImages.vue` in `v8/router/routes.ts`; tile after `landing-config` in `useAdminTiles.ts`; `SiteImages.vue` with Nuxt UI components only (icon buttons in `UTooltip` with `aria-label`, the upload as in the editors of T-146-12), rows and changes as local state, one `setConfigs` call on Save, `is_se_enabled` from `LycheeState`.  
+  _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
+
+### I6 – Gate and docs
+
+- [ ] T-146-16 – Browser check (NFR-146-05, NFR-146-06).  
+  _Intent:_ local install: upload a site logo, a landscape background and both watermarks, save, reload; watermark a new upload; replace the logo, save, and check the old logo file is gone from `uploads/site/` while the new logo, the background and both watermarks remain; on the Site images page upload and remove, save, reload, and replace a background whose source is an album (landing page shows the upload); the page without SE; run `lychee:ghostbuster` dry and see no site image listed; 390 px width; keyboard reaches every upload and remove button.  
   _Verification commands:_ manual or Playwright script; result noted in the plan.
 
-- [ ] T-146-15 – Docs and drift gate.  
+- [ ] T-146-17 – Docs and drift gate.  
   _Intent:_ knowledge map entry "Site images (Feature 146)", ADR-146-01 to Accepted, roadmap row, drift gate table in the plan; rollback note for the upgrade docs (copy `site/` from the active uploads disk, local or S3, then clear the site image settings, then roll back).  
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs
-- Q-146-01 … Q-146-06 answered with A (2026-12-27); no task waits on a question.
+- Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); no task waits on a question.

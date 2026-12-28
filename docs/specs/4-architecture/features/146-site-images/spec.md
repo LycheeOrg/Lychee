@@ -2,8 +2,8 @@
 
 | Field | Value |
 |-------|-------|
-| Status | Ready – Q-146-01 … Q-146-06 answered (A each) |
-| Last updated | 2026-12-27 |
+| Status | Ready – Q-146-01 … Q-146-09 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, the others A) |
+| Last updated | 2026-12-28 |
 | Owners | Siddo987 |
 | Linked plan | [plan.md](plan.md) |
 | Linked tasks | [tasks.md](tasks.md) |
@@ -26,19 +26,20 @@ Today (master `0ce4e9e0`) each of these settings is a photo ID or a URL:
 
 So an admin either uploads the image as a photo, where it then sits in an album or in Unsorted, or hosts it somewhere else.
 
-This feature adds one upload endpoint and one small service. An uploaded file goes to `site/<random>.<ext>` on the uploads disk. The setting then holds `site:<random>.<ext>`. Every reader passes the value through the service, which turns this marker into a URL or a file and leaves photo IDs and URLs as they are (ADR-146-01). Layers: one service and one enum, one request, one controller action and one resource, the readers above, `SettingsController::setConfigs`, `Ghostbuster`, three v8 editors, strings in every locale.
+This feature adds one upload endpoint and one small service. An uploaded file goes to `site/<random>.<ext>` on the uploads disk. The setting then holds `site:<random>.<ext>`. Every reader passes the value through the service, which turns this marker into a URL or a file and leaves photo IDs and URLs as they are (ADR-146-01). Layers: one service and one enum, one request, one controller action and one resource, the readers above, `SettingsController::setConfigs`, `Ghostbuster`, three v8 editors, one v8 page with its admin tile, strings in every locale.
 
-Each requirement names the question it rests on; the contributor chose option A for all six (2026-12-27).
+Each requirement names the question it rests on. The contributor chose A for Q-146-01 … Q-146-05 (2026-12-27). For Q-146-06 the maintainer asked for C, the upload buttons plus a "Site images" page (2026-12-28); the contributor answered the three questions the page raised: Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28).
 
 ## Goals
 - G1: an admin uploads the image of each setting above right next to it, without creating a photo.
 - G2: uploaded images work on the local disk and on S3, survive `lychee:ghostbuster` and leave no file behind when replaced.
 - G3: existing photo IDs and URLs keep working unchanged, with no data migration.
+- G4: an admin sees all eight images on one page and uploads or removes them there.
 
 ## Non-Goals
 - N1: v7. The v7 settings list keeps its text fields; markers typed or saved there still work, since the server resolves them.
 - N2: SVG, GIF and AVIF uploads (Q-146-03), cropping or resizing on upload, several images per setting.
-- N3: a media library of site images (browse, reuse one file in several settings).
+- N3: a media library of site images (browse earlier uploads, reuse one file in several settings). The Site images page (FR-146-14) lists the eight settings, not files.
 - N4: other image-like settings such as `gallery_header` (Q-146-05 B), the favicon and PWA icons.
 - N5: moving existing photo-backed settings to uploaded files.
 
@@ -52,13 +53,17 @@ Each requirement names the question it rests on; the contributor chose option A 
 | FR-146-04 | URL: on the `images` disk the plain disk URL (`Storage::disk('images')->url()`); on S3 `UrlGenerator::getAwsUrl()` (public URL or temporary link). Site images are public assets (logos on the login page), so they never go through `/image/` secure links. | — | — | — | — | Q-146-01 A. |
 | FR-146-05 | Readers: `InitConfig::$site_logo`, `LandingPageResource::$landing_logo` and `$landing_header_logo`, `LandingPageResource::resolveStatic()` (backgrounds in `static` mode) and `Meta` (`sm_card_image_url`, and its fallback to `landing_background_landscape`) pass the value through `SiteImages::url()`. Each class resolves the service once. | A marker shows the uploaded image; IDs and URLs as today. | — | — | — | G1, G3; Q-146-05 A. |
 | FR-146-06 | Watermark: when `watermark_photo_id` or `watermark_photo_id_dark` holds a marker, `Watermarker` loads `SiteImages::file()`; else the photo's original, as today. Both cases end in one `FlysystemFile` member per tone (today `$size_variant_watermark` and `$size_variant_watermark_dark`), cached per value as now. `WatermarkerEnabledCheck` accepts a marker in `watermark_photo_id` whose file exists and reports one whose file is missing; like today it does not check `watermark_photo_id_dark`. | Watermarking and the light/dark choice (Feature 140) work with uploaded files. | — | File missing (`exists()` false): watermarking is skipped and logged, as for an unknown photo ID today; diagnostics show an error. | Existing `Log::error` and diagnostics line. | Discussion #5198; Q-146-05 A. |
-| FR-146-07 | Settings › All settings: `ConfigGroup.vue` renders each site image key (`is_site_image`) with a new `SiteImageField.vue`: the label, the text input (photo ID, URL or marker, editable as today), an upload button and a 32 px thumbnail. Upload sets the field to the returned value and marks it changed; the existing Save writes it. With Old settings style on, `ConfigGroup.vue` renders `OldField` for every key before any other branch, so these keys keep the plain text field there, without upload (a marker typed or kept there still works). | Thumbnail from `preview_url` (FR-146-10), the upload's `url` or the value when it is a URL. | Client hint `accept="image/png,image/jpeg,image/webp"`; the server decides. | Upload fails: error toast, field unchanged. | — | Q-146-06 A. |
-| FR-146-08 | Landing page editor: `LandingBackgroundField.vue` gets the same upload button in `static` mode, next to the URL input. Upload sets `value` to the marker and `resolvedUrl` to the URL, so the live preview shows it; `LandingConfig.vue` saves as today. The static-mode `watch(value)` never passes a marker on as a URL. It looks the marker up in one marker → URL map, filled from the upload and from the `preview_url` of every site image key in the `Settings::getAll` response `LandingConfig.vue` already loads (so a marker copied from another setting resolves too). A marker not in the map sets `resolvedUrl` to `''`, so the preview shows no image instead of falling back to the saved value. URLs pass as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
-| FR-146-09 | Watermark page: `WatermarkPreview.vue` gets an upload button next to each photo ID input. Upload sets the input to the marker and the preview image to the URL. The page keeps one URL per marker it knows (from the upload, and `preview_url` of the settings it loads); `loadOriginal()`, which page load, the refresh button and Enter call, shows that URL for a marker without calling `ModerationService.getPhoto()`, and shows the load error for a marker it has no URL for. The refresh button on a marker first reloads `Settings::getAll` and takes the fresh `preview_url`, since on a private S3 bucket the URL is a temporary link (`temporary_image_link_life_in_seconds`); an unsaved upload keeps its upload URL. Saving as today. | — | — | As FR-146-07. | — | Q-146-06 A. |
-| FR-146-10 | `ConfigResource` gains `is_site_image` (`SiteImageKey::tryFrom($key) !== null`) and `preview_url` (`SiteImages::url()` for a marker, else `null`). The service is resolved once: `getAll` and `setConfigs`, which both return these resources, get `SiteImages` injected and hand it to `ConfigCategoryResource` and on to `ConfigResource` through their constructors; no resource resolves a service. | Editors know which keys get the upload button without a second list in TypeScript. | — | — | — | Q-146-02 A, Q-146-06 A. |
+| FR-146-07 | Settings › All settings: `ConfigGroup.vue` renders each site image key (`is_site_image`) with a new `SiteImageField.vue`: the label, the text input (photo ID, URL or marker, editable as today), an upload button and a 32 px thumbnail. Upload sets the field to the returned value and marks it changed; the existing Save writes it. With Old settings style on, `ConfigGroup.vue` renders `OldField` for every key before any other branch, so these keys keep the plain text field there, without upload (a marker typed or kept there still works). | Thumbnail from `preview_url` (FR-146-10), the upload's `url` or the value when it is a URL. | Client hint `accept="image/png,image/jpeg,image/webp"`; the server decides. | Upload fails: error toast, field unchanged. | — | Q-146-06 C. |
+| FR-146-08 | Landing page editor: `LandingBackgroundField.vue` gets the same upload button in `static` mode, next to the URL input. Upload sets `value` to the marker and `resolvedUrl` to the URL, so the live preview shows it; `LandingConfig.vue` saves as today. The static-mode `watch(value)` never passes a marker on as a URL. It looks the marker up in one marker → URL map, filled from the upload and from the `preview_url` of every site image key in the `Settings::getAll` response `LandingConfig.vue` already loads (so a marker copied from another setting resolves too). A marker not in the map sets `resolvedUrl` to `''`, so the preview shows no image instead of falling back to the saved value. URLs pass as today. | — | — | As FR-146-07. | — | Q-146-06 C. |
+| FR-146-09 | Watermark page: `WatermarkPreview.vue` gets an upload button next to each photo ID input. Upload sets the input to the marker and the preview image to the URL. The page keeps one URL per marker it knows (from the upload, and `preview_url` of the settings it loads); `loadOriginal()`, which page load, the refresh button and Enter call, shows that URL for a marker without calling `ModerationService.getPhoto()`, and shows the load error for a marker it has no URL for. The refresh button on a marker first reloads `Settings::getAll` and takes the fresh `preview_url`, since on a private S3 bucket the URL is a temporary link (`temporary_image_link_life_in_seconds`); an unsaved upload keeps its upload URL. Saving as today. | — | — | As FR-146-07. | — | Q-146-06 C. |
+| FR-146-10 | `ConfigResource` gains `is_site_image` (`SiteImageKey::tryFrom($key) !== null`) and `preview_url` (`SiteImages::url()` for a marker, else `null`). The service is resolved once: `getAll` and `setConfigs`, which both return these resources, get `SiteImages` injected and hand it to `ConfigCategoryResource` and on to `ConfigResource` through their constructors; no resource resolves a service. | Editors know which keys get the upload button without a second list in TypeScript. | — | — | — | Q-146-02 A, Q-146-06 C. |
 | FR-146-11 | Replace and clear: when the request holds a site image key, `SettingsController::setConfigs` runs two transactions, each of which first locks the site image key rows (`lockForUpdate()`, one query on the `key` index). First: read the old values, check every site image key in the request whose new value differs from the old one, run the update, commit. Second, after that commit: for each old valid marker, check again that no site image key holds it, then `SiteImages::release()` deletes its file. A save that writes one of these markers either commits before the second transaction (the recheck sees the marker, the file stays) or waits for its lock and then finds the file gone (422). A failed first commit deletes nothing. | Replacing or clearing a saved setting leaves no file behind; a saved marker always had its file at save time. | Only valid markers are deleted (FR-146-03). A changed site image key whose new value is a valid marker whose file does not exist (`SiteImages::file($value)->exists()` is false, e.g. deleted by another save or by Ghostbuster): `ValidationException` (422), nothing saved. | Delete fails (`delete()` returns `false` on the `images` disk, `s3` throws) or the second transaction throws (lock timeout, deadlock): caught and logged as a warning; the response reports the committed update; Ghostbuster removes the file later (FR-146-12). The config cache invalidation and the flush events run after the first commit and before the second transaction, so a cleanup failure never skips them. | `Log::warning` with the path. | Q-146-04 A. |
 | FR-146-12 | Ghostbuster: `Ghostbuster::isInUse()` gets a `site/` branch: `Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', 'site:' . <name>)->exists()`. A file under `site/` that no site image key holds is an orphan, like any other. With deletion on, the check and the delete of a `site/` file run in one `DB::transaction` that locks the site image key rows, as in FR-146-11, so a save that writes the marker either commits first (the file stays) or waits and gets a 422. | Saved site images are never deleted; uploads that were never saved are. | — | — | Existing Ghostbuster output. | Q-146-01 A; Feature 141. |
-| FR-146-13 | Strings: new keys `settings.site_image.upload` "Upload image", `settings.site_image.preview` "Preview of the image", `settings.site_image.upload_failed` "The image could not be uploaded. Use PNG, JPEG or WebP up to 10 MB." in all 26 locales, with the English text. Existing `all_settings` texts stay. | `LangTest` green. | — | — | — | Maintainer checklist (lang). |
+| FR-146-13 | Strings: new keys `settings.site_image.upload` "Upload image", `settings.site_image.preview` "Preview of the image", `settings.site_image.upload_failed` "The image could not be uploaded. Use PNG, JPEG or WebP up to 10 MB.", `settings.site_image.title` "Site images", `settings.site_image.remove` "Remove image", `settings.site_image.none` "No image", `settings.site_image.to_static` "Uploading an image switches the source to URL.", `settings.site_image.requires_se` "Requires Lychee SE" in all 26 locales, with the English text. Existing texts are reused where they fit: `all_settings` (row labels through `documentation`), `settings.all.save`, `settings.toasts.change_saved`, `landing_config.field_background_mode` and `landing_config.background_mode_options`, `watermark.preview.watermark_photo_id` and `…_dark`. | `LangTest` green. | — | — | — | Maintainer checklist (lang). |
+| FR-146-14 | Site images page: a v8 view `SiteImages.vue` at `/admin/site-images` (route `site-images`), reached by a tile in `useAdminTiles.ts`: key `site-images`, group `extensions` after the landing page and watermark tiles, icon `lucide:images`, label `settings.site_image.title`, visible when `rights.settings.can_edit` (as the landing page tile). On open it loads `Settings::getAll` and shows one row per key in this order: `site_logo`, `landing_logo`, `landing_header_logo`, `landing_background_landscape`, `landing_background_portrait`, `sm_card_image_url`, `watermark_photo_id`, `watermark_photo_id_dark`. A row shows a 48 px thumbnail (from `preview_url`, the upload's `url` or the value when it is a URL; else a placeholder icon), the config's `documentation` as label, the value or "No image", an upload button and a remove button (hidden while the value is empty). Upload calls API-146-01 and sets the row's value to the marker, with the thumbnail from `url`; Remove sets the value to `''`. | All eight images and their settings on one page. | Client hint `accept="image/png,image/jpeg,image/webp"`; the server decides. | `getAll` fails: the error toast of `SettingsService`, no rows. Upload fails: error toast `upload_failed`, row unchanged. | — | Q-146-06 C. |
+| FR-146-15 | Saving the page: uploads and removals change only the page. A changed row shows the existing changed-field icon; one Save button (`settings.all.save`), disabled while nothing changed, sends every changed key in one `Settings::setConfigs` call, as `LandingConfig.vue` and `WatermarkPreview.vue` do. After the save the rows take their values and `preview_url` from the response and the toast `settings.toasts.change_saved` shows; replaced files are deleted by FR-146-11. Unsaved changes are dropped when the page is left. | One save writes all changes; a wrong upload is discarded by leaving the page. | Server rules as for any `setConfigs` (FR-146-03, FR-146-11). | `setConfigs` fails (422, 403): error toast, the changes stay on the page. | — | Q-146-07 A. |
+| FR-146-16 | Background rows: each shows its source, `landing_config.field_background_mode` with the `landing_config.background_mode_options` label of `landing_background_*_mode` (level 0, in the same `getAll`). In `static` mode the row works as the others. In any other mode the thumbnail is the placeholder, the row shows the hint `settings.site_image.to_static` and no remove button (the value is a photo or album ID that belongs to the mode, or unused); an upload sets the value to the marker and the mode to `static`, and Save sends both keys. The landing page then shows the uploaded image instead of the photo or album it showed before. The landing page editor keeps its own button in `static` mode only (FR-146-08). | Every background can be replaced from the page. | — | As FR-146-14 and FR-146-15; a failed save leaves both keys unchanged. | — | Q-146-08 B. |
+| FR-146-17 | Watermark rows without SE: when `is_se_enabled` (`LycheeState`) is false the two watermark rows are locked: upload and remove disabled, the label in `text-primary` as `require_se` labels in All settings, and the hint `settings.site_image.requires_se`. Save never sends them. Without SE preview `getAll` leaves the two keys out (level 1), so the rows show the watermark page labels (`watermark.preview.watermark_photo_id`, `…_dark`) and no value. With SE both rows work as the others; the server rejects level-1 writes without SE anyway (`ConfigKeyRequireSupportRule`). | The page always lists the same eight rows. | — | — | — | Q-146-09 B. |
 
 ## Non-Functional Requirements
 
@@ -68,7 +73,7 @@ Each requirement names the question it rests on; the contributor chose option A 
 | NFR-146-02 | No path outside `site/` is ever read or deleted through a marker. | Security | Unit tests with `site:../x`, `site:a/b.png`, wrong extensions (S-146-07). | — | FR-146-03. |
 | NFR-146-03 | Ghostbuster costs one indexed lookup per file under `site/` (`configs.key` is unique). | Performance | S-146-12. | Feature 141 | Maintainer checklist (per-item indexed lookups). |
 | NFR-146-04 | No new dependency: `UFileUpload` from Nuxt UI 4 (already installed), FormData through axios as `track-service.ts`. | AGENTS.md | `package.json`, `composer.json` unchanged. | — | AGENTS.md. |
-| NFR-146-05 | The upload button has a text label for screen readers and the thumbnail an `alt` text (FR-146-13). | Accessibility | Vitest on the labels. | — | — |
+| NFR-146-05 | The upload and remove buttons have a text label for screen readers (an icon-only button sits in a `UTooltip` and carries the same text as `aria-label`), the thumbnail an `alt` text, and a locked row says why in text (FR-146-13, FR-146-17). | Accessibility | Vitest on the labels. | — | — |
 | NFR-146-06 | Backups and Docker: the files live in the uploads folder, which the Docker image already mounts (`./lychee/uploads`) and which upload backups already cover. | Operations | Plan assumption; noted in the PR. | `docker-compose.yaml` | Q-146-01 A. |
 
 ## UI / Interaction Mock-ups
@@ -111,6 +116,52 @@ UI-146-03 – Watermark page, settings section:
    for the dark watermark input
 ```
 
+UI-146-04 – Admin page tile and the Site images page (FR-146-14, FR-146-15):
+
+```
+Admin › Extensions
+  [ Landing page ]  [ Watermark ]  [ Site images ]  [ Gallery sizes ] …
+
++----------------------------------------------------------------------+
+|  Site images                                                [ Save ] |
++----------------------------------------------------------------------+
+|  [▣]  URL of logo image in the header bar                            |
+|       site:Xy3…Qa.webp                           (!)   [⇪]  [✕]      |
+|  [ ]  URL of logo image in the landing view                          |
+|       No image                                         [⇪]           |
+|  [▣]  URL of logo image in the landing page header                   |
+|       https://example.com/logo.png                     [⇪]  [✕]      |
+|  …    backgrounds (UI-146-05), social media card, watermarks         |
++----------------------------------------------------------------------+
+   [▣] 48 px thumbnail; [ ] placeholder icon when there is nothing to show
+   [⇪] Upload image, [✕] Remove image: icon buttons with tooltip and
+       aria-label; Remove is hidden while the value is empty
+   (!) existing changed-field icon after an upload or remove; Save is
+       disabled until a row changed and writes all changed rows at once
+```
+
+UI-146-05 – Background row whose source is not URL (FR-146-16):
+
+```
+|  [ ]  Value for landscape background (URL, photo ID, or album ID)    |
+|       Source: Random photo from album                                |
+|       Uploading an image switches the source to URL.   [⇪]           |
+   no [✕]: the value belongs to the source; after an upload the row
+   reads "Source: URL", shows the new image and (!), Save writes both
+```
+
+UI-146-06 – Watermark rows without SE (FR-146-17):
+
+```
+|  [ ]  Watermark Image ID                                             |
+|       Requires Lychee SE                               [⇪]           |
+|  [ ]  Dark Watermark Image ID                                        |
+|       Requires Lychee SE                               [⇪]           |
+   without SE and SE preview: watermark page labels in the SE colour
+   (text-primary), no value, [⇪] disabled; with SE preview the setting
+   label, the saved value, the thumbnail and [✕] show, all disabled
+```
+
 ## Branch & Scenario Matrix
 
 | Scenario ID | Description / Expected outcome |
@@ -132,16 +183,20 @@ UI-146-03 – Watermark page, settings section:
 | S-146-15 | `LandingBackgroundField` in static mode: upload sets `value` to the marker and `resolvedUrl` to the upload's URL, which the value watcher keeps; a saved marker on load shows its `preview_url`; a marker copied from another site image key shows that key's `preview_url`; an unknown marker sets `resolvedUrl` to `''`; a URL sets it as today; other modes show no upload button. |
 | S-146-16 | `WatermarkPreview`: upload sets the input and the preview; a saved marker shows its `preview_url` on load; the refresh button and Enter on a marker show its URL and call no `getPhoto()`; refresh on a saved marker reloads `Settings::getAll` and shows the new `preview_url`; an unknown marker shows the load error. |
 | S-146-17 | `LangTest`: the new keys exist in every locale. |
+| S-146-18 | `SiteImages.vue` lists the eight keys in the fixed order, with the thumbnail from `preview_url` or a URL value, the placeholder for a photo ID and "No image" for an empty value. The `site-images` tile is visible with `settings.can_edit` and hidden without. |
+| S-146-19 | An upload marks its row changed and enables Save; Remove sets the value to `''`; Save sends one `setConfigs` call with only the changed keys and the rows then show the response's values and `preview_url`. A failed upload shows the error toast and leaves the row; a failed save shows the error toast and keeps the changes. |
+| S-146-20 | A background in `random_from_album` mode shows its source and the hint and has no remove button; after an upload, Save sends the marker and `landing_background_landscape_mode` = `static`. In `static` mode only the value is sent. |
+| S-146-21 | Without SE the two watermark rows are disabled, show the hint and are never in the save payload; when `getAll` leaves them out they show the watermark page labels. With SE they upload, remove and save as the others. |
 
 ## Test Strategy
-Tests are written first and fail before the code they cover (plan, increments I1 … I5).
+Tests are written first and fail before the code they cover (plan, increments I1 … I6).
 - **Service (PHP):** `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()` (S-146-06, S-146-07, the `release()` part of S-146-11); the write check of S-146-07 in `UpdateSettingsTest`.
 - **Upload (PHP):** `tests/Feature_v2/Settings/UploadSiteImageTest.php`, next to `UpdateSettingsTest` (S-146-01 … 05).
 - **Readers (PHP):** cases added to `tests/Feature_v2/LandingPageResource/LandingPageContentTest.php`, `tests/Unit/View/Components/MetaTest.php` and `GetAllSettingsTest` (S-146-08, S-146-13); `site_logo` through `Gallery::Init`.
 - **Watermark (PHP):** cases in `tests/ImageProcessing/Image/WatermarkerTest.php`, `WatermarkLightDarkTest.php` and `tests/Unit/Actions/Diagnostics/WatermarkerDiagnosticTest.php` (S-146-09, S-146-10).
 - **Release and Ghostbuster (PHP):** cases in `UpdateSettingsTest` (S-146-11) and `tests/ImageProcessing/Commands/GhostbusterTest.php` (S-146-12).
-- **Frontend (Vitest, `vp test`):** `resources/js/tests/v8/components/forms/settings/SiteImageField.test.ts` (S-146-14), `resources/js/tests/v8/components/landing/LandingBackgroundField.test.ts` (S-146-15), `resources/js/tests/v8/views/admin/WatermarkPreview.siteImage.test.ts` (S-146-16); `SiteImageService` mocked.
-- **Browser check:** upload a logo, a background and both watermarks on a local install, then reload; replace one and check the old file is gone; 390 px width.
+- **Frontend (Vitest, `vp test`):** `resources/js/tests/v8/components/forms/settings/SiteImageField.test.ts` (S-146-14), `resources/js/tests/v8/components/landing/LandingBackgroundField.test.ts` (S-146-15), `resources/js/tests/v8/views/admin/WatermarkPreview.siteImage.test.ts` (S-146-16), `resources/js/tests/v8/views/admin/SiteImages.test.ts` (S-146-18 … S-146-21) and a case in `resources/js/tests/composables/useAdminTiles.test.ts` (the tile of S-146-18); `SiteImageService` and `SettingsService` mocked.
+- **Browser check:** upload a logo, a background and both watermarks on a local install, then reload; replace one and check the old file is gone; on the Site images page upload and remove, save, reload, and replace a background whose source is an album (the landing page then shows the upload); the page without SE; 390 px width.
 
 ## Interface & Contract Catalogue
 
@@ -154,13 +209,14 @@ Tests are written first and fail before the code they cover (plan, increments I1
 | DO-146-04 | `App\Http\Resources\Models\SiteImageResource { value: string, url: string }`, transformed to TypeScript. | backend, TS types |
 | DO-146-05 | `ConfigResource` fields `is_site_image: bool`, `preview_url: ?string` (FR-146-10). | backend, TS types |
 | DO-146-06 | `resources/js/v8/services/site-image-service.ts` (`upload(file: File)`, FormData) and `resources/js/v8/components/forms/settings/SiteImageField.vue` (props `config`, emits `filled` and `reset` like `StringField`). | v8 |
+| DO-146-07 | `resources/js/v8/views/admin/SiteImages.vue` (route `site-images` in `resources/js/router/paths.ts` and `resources/js/v8/router/routes.ts`) and the `site-images` entry in `useAdminTiles.ts`. Rows and changes are local state of the view, which nothing else reads; it uses `site-image-service.ts`, `SettingsService` and `LycheeState` (`is_se_enabled`). | v8 |
 
 ### API Routes / Services
 | ID | Transport | Description | Notes |
 |----|-----------|-------------|-------|
 | API-146-01 | REST `POST /api/v2/Settings::uploadSiteImage` | Stores one image, returns `SiteImageResource`. | `App\Http\Requests\Settings\UploadSiteImageRequest`, `App\Http\Controllers\Admin\SiteImageController::upload`; `->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])`. |
-| API-146-02 | REST `POST /api/v2/Settings::setConfigs` | Unchanged contract; releases replaced files (FR-146-11). | — |
-| API-146-03 | REST `GET /api/v2/Settings` (getAll) | Two new fields per config (FR-146-10). | — |
+| API-146-02 | REST `POST /api/v2/Settings::setConfigs` | Unchanged contract; releases replaced files (FR-146-11). Also the save of the Site images page (FR-146-15). | — |
+| API-146-03 | REST `GET /api/v2/Settings` (getAll) | Two new fields per config (FR-146-10). Also loaded by the Site images page (FR-146-14). | — |
 
 ### UI States
 | ID | State | Trigger / Expected outcome |
@@ -168,13 +224,16 @@ Tests are written first and fail before the code they cover (plan, increments I1
 | UI-146-01 | All settings field | FR-146-07, mock-up above. |
 | UI-146-02 | Landing background, static mode | FR-146-08, mock-up above. |
 | UI-146-03 | Watermark page inputs | FR-146-09, mock-up above. |
+| UI-146-04 | Site images page and its tile | FR-146-14, FR-146-15, mock-up above. |
+| UI-146-05 | Background row whose source is not URL | FR-146-16: source and hint, no remove; an upload switches the source to URL on Save. |
+| UI-146-06 | Watermark rows without SE | FR-146-17: locked, SE colour and hint. |
 
 ## Telemetry & Observability
 One `Log::warning` when a replaced file cannot be deleted (FR-146-11). Nothing else: uploads are admin actions without events.
 
 ## Documentation Deliverables
 - Roadmap row (Planning now; status updates during implementation).
-- Knowledge map at implementation: a short "Site images (Feature 146)" entry (marker, `site/` on the uploads disk, readers, Ghostbuster branch).
+- Knowledge map at implementation: a short "Site images (Feature 146)" entry (marker, `site/` on the uploads disk, readers, Ghostbuster branch, the Site images page).
 - ADR-146-01 (Q-146-01, Q-146-02), added with this spec.
 
 ## Fixtures & Sample Data
@@ -208,6 +267,12 @@ ui_states:
     description: Upload button for a static landing background
   - id: UI-146-03
     description: Upload buttons on the watermark page
+  - id: UI-146-04
+    description: Site images page at /admin/site-images with one Save button, tile in the extensions group
+  - id: UI-146-05
+    description: Background row outside static mode, upload switches the source to static
+  - id: UI-146-06
+    description: Watermark rows locked without SE
 ```
 
 ## Appendix

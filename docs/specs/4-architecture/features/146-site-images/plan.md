@@ -1,21 +1,21 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Ready – Q-146-01 … Q-146-06 answered (A each); implementation not started  
-_Last updated:_ 2026-12-27
+_Status:_ Ready – Q-146-01 … Q-146-09 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, the others A); implementation not started  
+_Last updated:_ 2026-12-28
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
 ## Vision & Success Criteria
-An admin uploads the watermarks, logos, landing backgrounds and social media card next to their settings; the files live in `site/` on the uploads disk, survive Ghostbuster and are removed when replaced (G1 … G3). Success: S-146-01 … S-146-17 covered by the tests named in the spec; `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=` the PHP classes below green; `make phpstan` clean; browser check done.
+An admin uploads the watermarks, logos, landing backgrounds and social media card next to their settings or on one Site images page; the files live in `site/` on the uploads disk, survive Ghostbuster and are removed when replaced (G1 … G4). Success: S-146-01 … S-146-21 covered by the tests named in the spec; `vp check --fix`, `vp run typecheck`, `vp test` green; `php artisan test --filter=` the PHP classes below green; `make phpstan` clean; browser check done.
 
 ## Scope Alignment
-- **In scope:** FR-146-01 … FR-146-13, NFR-146-01 … NFR-146-06.
+- **In scope:** FR-146-01 … FR-146-17, NFR-146-01 … NFR-146-06.
 - **Out of scope:** N1 … N5 (v7, SVG/GIF/AVIF and image editing, a media library, other image settings, moving existing settings).
 
 ## Dependencies & Interfaces
 - Backend: `app/Enum/` (new `SiteImageKey`), `app/Services/` (new `SiteImages`), `app/Http/Requests/Settings/` (new `UploadSiteImageRequest`), `app/Http/Controllers/Admin/` (new `SiteImageController`), `app/Http/Resources/Models/` (new `SiteImageResource`, `ConfigResource`), `routes/api_v2.php`, `app/Http/Controllers/Admin/SettingsController.php` (`setConfigs`), `app/Http/Resources/GalleryConfigs/InitConfig.php`, `app/Http/Resources/GalleryConfigs/LandingPageResource.php`, `app/View/Components/Meta.php`, `app/Image/Watermarker.php`, `app/Actions/Diagnostics/Pipes/Checks/WatermarkerEnabledCheck.php`, `app/Console/Commands/Ghostbuster.php`.
-- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageField.vue`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/lychee.d.ts` (regenerated).
+- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageField.vue`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/v8/views/admin/` (new `SiteImages.vue`), `resources/js/router/paths.ts`, `resources/js/v8/router/routes.ts`, `resources/js/v8/composables/useAdminTiles.ts`, `resources/js/lychee.d.ts` (regenerated).
 - Nuxt UI `UFileUpload`, `UButton`; Laravel `Storage`, `UrlGenerator`. No new dependency.
 - Tests: PHPUnit (`Unit`, `Feature_v2`, `ImageProcessing`), Vitest (`resources/js/tests/**/*.test.ts`).
 
@@ -30,7 +30,10 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
   - An upload left unsaved is removed by a Ghostbuster run in between → acceptable: re-upload; Ghostbuster runs only by hand.
   - The settings editors put a marker where a URL or photo ID is expected (landing preview, watermark preview) → FR-146-08 and FR-146-09 say how each editor turns a marker into a URL; S-146-15 and S-146-16 test load, upload, refresh and Enter.
   - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` locks the site image key rows for the read, the file check and the update, and again after the commit for the reference recheck and the delete; a save that writes a marker either commits first (the recheck keeps the file) or waits and gets a 422 (FR-146-11). The test suite runs SQLite in one process, so the interleaving is checked in review; the 422 for a missing file is tested.
-  - Rolling back to a release without this feature while site images are saved → the older Watermarker reads a marker as an unknown photo ID and skips, and an older Ghostbuster with deletion on removes `site/` files as orphans → the upgrade notes say to first copy `site/` from the active uploads disk (local `uploads/site/` or the S3 bucket), then clear the site image settings (clearing deletes the files, FR-146-11), then roll back (T-146-15).
+  - Rolling back to a release without this feature while site images are saved → the older Watermarker reads a marker as an unknown photo ID and skips, and an older Ghostbuster with deletion on removes `site/` files as orphans → the upgrade notes say to first copy `site/` from the active uploads disk (local `uploads/site/` or the S3 bucket), then clear the site image settings (clearing deletes the files, FR-146-11), then roll back (T-146-17).
+  - The Site images page and the in-place editors edit the same settings → each loads `getAll` when opened and saves only its changed keys, so the last save wins per key, as between the landing page editor and All settings today.
+  - An upload on a background whose source is a photo or an album changes the landing page source → the row says so before the upload, and both keys are written only on Save (FR-146-16, Q-146-08 B).
+  - Without SE the watermark rows cannot be saved → locked in the UI (FR-146-17); `ConfigKeyRequireSupportRule` rejects level-1 writes on the server as today.
   - The `images` disk does not throw on a failed write or delete → `store()` and `release()` check the return value as well as catching (FR-146-01, FR-146-11).
   - A file with a valid header and broken pixel data → `store()` decodes it with `ImageHandler::load()` before writing; one decode per admin upload (FR-146-01).
   - `secure_image_link_enabled` with a web server that blocks `uploads/` → site images are public assets and use the plain URL (FR-146-04); noted in the PR.
@@ -62,7 +65,12 @@ _Drift gate record: pending (implementation not started)._
    - _Steps:_ red: `SiteImageField.test.ts` (S-146-14), `LandingBackgroundField.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every editor uploads and previews.
-5. **I5 – Gate and docs**
+5. **I5 – Site images page** (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05)
+   - _Preconditions:_ I2 (resource fields, upload endpoint), I4 (`site-image-service.ts`, strings); Q-146-06 … Q-146-09 answered.
+   - _Steps:_ red: `SiteImages.test.ts` (S-146-18 … S-146-21), the tile case in `useAdminTiles.test.ts`. Then the route in `paths.ts` and `routes.ts`, the tile, `SiteImages.vue`.
+   - _Commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
+   - _Exit:_ the page lists, uploads, removes and saves; backgrounds outside `static` switch on Save; watermark rows locked without SE.
+6. **I6 – Gate and docs**
    - _Steps:_ browser check (spec Test Strategy); knowledge map entry; roadmap; ADR-146-01 to Accepted; drift gate.
    - _Commands:_ full gate of AGENTS.md (PHP and frontend).
 
@@ -79,6 +87,7 @@ _Drift gate record: pending (implementation not started)._
 | S-146-13 | I2 / T-146-04, T-146-06 | `GetAllSettingsTest` |
 | S-146-14 … S-146-16 | I4 / T-146-11, T-146-12 | Vitest |
 | S-146-17 | I4 / T-146-13 | `LangTest` |
+| S-146-18 … S-146-21 | I5 / T-146-14, T-146-15 | `SiteImages.test.ts`, `useAdminTiles.test.ts` |
 
 ## Analysis Gate
 2026-12-27, first run (spec author):
@@ -89,8 +98,16 @@ _Drift gate record: pending (implementation not started)._
 5. Working-agreement compliance: pass. No dependency; no data migration (existing values stay valid as they are); one concern (images of settings); Ghostbuster change scoped to `site/`.
 6. Tooling readiness: pass. Commands per increment.
 
+2026-12-28, rerun after the maintainer's answer to Q-146-06 (C):
+1. Specification completeness: pass. FR-146-14 … 17 for the page, UI-146-04 … 06 mock-ups, S-146-18 … 21; FR-146-07 … 10 now rest on Q-146-06 C.
+2. Open questions review: pass. Q-146-07 … Q-146-09, raised by the page, logged and answered (A, B, B); the side effect of Q-146-08 B on the landing page source is stated in FR-146-16 and the plan risks.
+3. Plan alignment: pass. New increment I5; the gate moves to I6.
+4. Tasks coverage: pass. T-146-14 (red) and T-146-15 cover FR-146-14 … 17; failure branches (failed upload, failed save) in S-146-19; browser check and docs renumbered to T-146-16, T-146-17.
+5. Working-agreement compliance: pass. No dependency, no backend change for the page (it uses API-146-01 … 03), Nuxt UI components only, strings in every locale.
+6. Tooling readiness: pass.
+
 ## Exit Criteria
-- Commands of I1 … I4 green; `make phpstan` clean; `php artisan typescript:transform` rerun after the resources.
+- Commands of I1 … I5 green; `make phpstan` clean; `php artisan typescript:transform` rerun after the resources.
 - Nothing under `resources/js/v7/`.
 - Browser check done or listed as left for the maintainer.
 - Roadmap and knowledge map updated; ADR-146-01 Accepted; drift gate recorded.
@@ -102,6 +119,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-27: CodeRabbit on #5207: header-size check on upload (`dimensions`), one marker → URL map for the landing preview fed by all `preview_url`s (a copied marker resolves, an unknown one shows no image), watermark refresh reloads `preview_url` (temporary S3 links), row lock around the reference check in `setConfigs`, browser check names the files to look for.
 - 2026-12-27: CodeRabbit round 2 on #5207: the upload decodes the file with `ImageHandler::load()` (broken pixel data → 422); `setConfigs` rejects a changed key whose marker has no file (`exists()`, 422) and deletes replaced files after the commit in a second locked transaction that rechecks the references, so a save never keeps a marker whose file another save deletes and a failed commit deletes nothing.
 - 2026-12-28: CodeRabbit round 3 on #5207 (approved): Ghostbuster checks and deletes a `site/` file under the same row lock; a failing cleanup transaction after the commit is logged and the save still succeeds, with cache invalidation before the cleanup; rollback note. Ghostbuster reporting "removed" when `delete()` returns `false` holds for every file today and stays out of scope.
+- 2026-12-28: maintainer review on #5207 asked for option C of Q-146-06: keep the upload buttons and add a "Site images" page with upload and remove, linked as a tile next to the landing page and watermark tiles. The page raised three questions, logged and answered by the contributor: Q-146-07 A (one Save button), Q-146-08 B (an upload switches a photo or album background to URL), Q-146-09 B (watermark rows locked without SE). Checked against the code: `getAll` leaves level-1 configs out without SE or SE preview, `ConfigKeyRequireSupportRule` rejects level-1 writes without SE, `landing_background_*_mode` is level 0, tiles live in `useAdminTiles.ts` and routes in `paths.ts` and `v8/router/routes.ts`, labels come from `documentation`. Spec FR-146-13 … 17, UI-146-04 … 06, S-146-18 … 21, DO-146-07; plan I5 added, gate now I6; tasks T-146-14 and T-146-15 added, browser check and docs now T-146-16 and T-146-17.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).

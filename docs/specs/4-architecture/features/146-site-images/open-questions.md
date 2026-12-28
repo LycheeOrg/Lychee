@@ -11,7 +11,10 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 | ~~Q-146-03~~ | 146 | Medium | File types: PNG, JPEG, WebP only (A); also SVG, sanitised (B); also SVG as is (C) | Resolved (A; contributor 2026-12-27, spec FR-146-01, FR-146-02, NFR-146-01) | 2026-12-27 | 2026-12-27 |
 | ~~Q-146-04~~ | 146 | Medium | The replaced file: deleted when the setting is saved (A); left for Ghostbuster (B); kept (C) | Resolved (A; contributor 2026-12-27, spec FR-146-11, S-146-11) | 2026-12-27 | 2026-12-27 |
 | ~~Q-146-05~~ | 146 | Medium | Scope: the eight keys named in the discussion (A); those plus `gallery_header` (B); the watermark only (C) | Resolved (A; contributor 2026-12-27, spec DO-146-01, FR-146-05, FR-146-06) | 2026-12-27 | 2026-12-27 |
-| ~~Q-146-06~~ | 146 | Medium | UI: an upload button next to each field where it is edited today (A); one "Site images" admin page (B); both (C) | Resolved (A; contributor 2026-12-27, spec FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03) | 2026-12-27 | 2026-12-27 |
+| ~~Q-146-06~~ | 146 | Medium | UI: an upload button next to each field where it is edited today (A); one "Site images" admin page (B); both (C) | Resolved (C; maintainer 2026-12-28 in the #5207 review, contributor first chose A on 2026-12-27; spec FR-146-07 … FR-146-09, FR-146-13 … FR-146-17, UI-146-01 … 06) | 2026-12-27 | 2026-12-28 |
+| ~~Q-146-07~~ | 146 | Medium | Site images page, when a change is written: one Save button for the page (A); each upload or remove saved at once (B) | Resolved (A; contributor 2026-12-28, spec FR-146-15, S-146-19) | 2026-12-28 | 2026-12-28 |
+| ~~Q-146-08~~ | 146 | Medium | Site images page, a background whose source is a photo or an album: row shown without upload (A); an upload switches the source to URL (B); row left out (C) | Resolved (B; contributor 2026-12-28, spec FR-146-16, UI-146-05, S-146-20) | 2026-12-28 | 2026-12-28 |
+| ~~Q-146-09~~ | 146 | Medium | Site images page without SE: watermark rows hidden (A); shown but locked (B) | Resolved (B; contributor 2026-12-28, spec FR-146-17, UI-146-06, S-146-21) | 2026-12-28 | 2026-12-28 |
 
 ## Question Details
 
@@ -137,7 +140,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 
 ### ~~Q-146-06~~ — UI
 
-**Outcome (contributor 2026-12-27): A.** An upload button next to each field: All settings, the landing page editor and the watermark page (FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03).
+**Outcome (maintainer 2026-12-28): C.** The contributor first chose A (2026-12-27). In the review of #5207 the maintainer asked for the overview as well: the upload buttons stay next to the fields (FR-146-07 … FR-146-09), and a "Site images" page lists the eight images with upload and remove, reached by a tile on the admin page next to the landing page and watermark tiles (FR-146-14 … FR-146-17, UI-146-04 … 06). The page raised Q-146-07 … Q-146-09.
 
 **Context.** The logos and the card are edited in Settings › All settings (`ConfigGroup.vue`, `StringField.vue`); the backgrounds in the landing page editor (`LandingBackgroundField.vue`); the watermarks on the watermark page (`WatermarkPreview.vue`) and in All settings. No v8 view uses `UFileUpload` yet; the existing uploads use a hidden native input (`AlbumTracks.vue`).
 
@@ -158,3 +161,63 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Spec impact: A and B together.
 - Pros: ✅ overview and in-place editing.
 - Cons: ❌ the most code for the same result.
+
+### ~~Q-146-07~~ — Site images page: when a change is written
+
+**Outcome (contributor 2026-12-28): A.** Uploads and removals stay on the page until one Save button writes every changed key in one `Settings::setConfigs` call (FR-146-15, S-146-19).
+
+**Context.** The landing page editor and the watermark page keep edits local and write them with one Save button through `Settings::setConfigs`. A save that replaces or clears a site image deletes the old file (FR-146-11).
+
+**Option A (recommended): one Save button.**
+- Idea: upload and remove change the row only; Save sends the changed keys.
+- Spec impact: FR-146-15, S-146-19.
+- Pros: ✅ works like the neighbouring pages; ✅ a wrong upload is discarded by leaving the page, the live image and its file stay.
+- Cons: ❌ one more click; ❌ unsaved changes are lost when the page is left.
+
+**Option B: save at once.**
+- Idea: each upload or remove calls `Settings::setConfigs` for its key right away.
+- Spec impact: FR-146-15 becomes a save per row; no Save button.
+- Pros: ✅ one click per change.
+- Cons: ❌ a wrong click replaces a live logo and deletes the old file at once; ❌ differs from the landing page and watermark pages.
+
+### ~~Q-146-08~~ — Site images page: a background whose source is a photo or an album
+
+**Outcome (contributor 2026-12-28): B.** An upload on such a row sets the value to the marker and `landing_background_*_mode` to `static`; Save writes both, so the landing page then shows the uploaded image instead of the photo or album (FR-146-16, UI-146-05, S-146-20).
+
+**Context.** `landing_background_landscape` and `landing_background_portrait` hold a URL in `static` mode, a photo ID in `photo_id` mode and an album ID in `random_from_album` mode; `random` and `latest_album_cover` ignore the value (`landing_background_*_mode`, level 0, returned by `Settings::getAll`). A marker only works in `static` mode (FR-146-05).
+
+**Option A (recommended): row shown without upload.**
+- Idea: the row shows the source ("Random photo from album") and no upload or remove button; the source is changed in the landing page editor.
+- Spec impact: FR-146-16 without a mode change.
+- Pros: ✅ the page never changes the landing page source as a side effect.
+- Cons: ❌ the background cannot be replaced from the overview while its source is a photo or an album.
+
+**Option B: an upload switches the source to URL.**
+- Idea: the row shows the source and the hint "Uploading an image switches the source to URL."; an upload sets the value to the marker and the mode to `static`, both written on Save. No remove button, since the value belongs to the mode.
+- Spec impact: FR-146-16, UI-146-05, S-146-20.
+- Pros: ✅ every background can be replaced from the overview.
+- Cons: ❌ it changes the landing page source: the photo or album chosen before is replaced on Save.
+
+**Option C: row left out.**
+- Idea: background rows appear only in `static` mode.
+- Spec impact: FR-146-16 filters the rows.
+- Pros: ✅ simplest.
+- Cons: ❌ the overview hides a background the landing page shows.
+
+### ~~Q-146-09~~ — Site images page without SE
+
+**Outcome (contributor 2026-12-28): B.** Without a full SE licence the two watermark rows are shown but locked, with the SE mark and a hint; Save never sends them (FR-146-17, UI-146-06, S-146-21).
+
+**Context.** The watermark keys are level 1. `SettingsController::getAll` leaves level-1 configs out for users without SE and without SE preview; `ConfigKeyRequireSupportRule` rejects level-1 writes without a full SE licence; the watermark tile is hidden without SE or SE preview, and the watermark page disables Save without a full licence. All settings marks `require_se` labels with `text-primary`.
+
+**Option A (recommended): hidden.**
+- Idea: without SE the page lists six rows, as the watermark tile is hidden.
+- Spec impact: FR-146-17 filters the rows.
+- Pros: ✅ no control that cannot be used; ✅ without SE no watermark is applied anyway.
+- Cons: ❌ users do not learn that the page also holds the watermarks.
+
+**Option B: shown but locked.**
+- Idea: the two rows stay, buttons disabled, SE mark and hint "Requires Lychee SE".
+- Spec impact: FR-146-17, UI-146-06, S-146-21.
+- Pros: ✅ the page always lists the same eight rows; ✅ shows what SE adds, as the `require_se` labels in All settings.
+- Cons: ❌ two rows that cannot be used without SE; ❌ without SE preview `getAll` returns no value for them, so they show labels only.
