@@ -10,15 +10,20 @@ namespace App\Console\Commands;
 
 use App\Assets\Features;
 use App\Console\Commands\Utilities\Colorize;
+use App\Enum\SiteImageKey;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\UnexpectedException;
+use App\Models\Configs;
 use App\Models\Face;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Models\Track;
+use App\Services\SiteImages;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use function Safe\preg_match;
@@ -65,7 +70,7 @@ class Ghostbuster extends Command
 	/**
 	 * Execute the console command.
 	 */
-	public function handle(): int
+	public function handle(SiteImages $site_images): int
 	{
 		try {
 			// The asymmetry in the three lines below regarding `=== true`
@@ -149,8 +154,7 @@ class Ghostbuster extends Command
 					$total_files++;
 					if ($dryrun) {
 						$this->line(str_pad($filename, 50) . $this->col->red(' would be removed') . '.');
-					} else {
-						$upload_disk->delete($filename);
+					} elseif ($this->deleteOrphan($upload_disk, $filename, $site_images)) {
 						$this->line(str_pad($filename, 50) . $this->col->red(' removed') . '.');
 					}
 				}
@@ -207,7 +211,7 @@ class Ghostbuster extends Command
 
 	/**
 	 * A file no `short_path` names may still be in use (Feature 141): an album
-	 * track, a face crop or a watermarked copy. One indexed query, no list in memory.
+	 * track, a face crop, a site image (Feature 146) or a watermarked copy. One indexed query, no list in memory.
 	 */
 	private function isInUse(string $filename): bool
 	{
@@ -220,7 +224,28 @@ class Ghostbuster extends Command
 			return Face::query()->where('crop_token', '=', $matches[3])->exists();
 		}
 
+		if (str_starts_with($filename, SiteImages::FOLDER . '/')) {
+			return Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', SiteImages::MARKER_PREFIX . substr($filename, strlen(SiteImages::FOLDER) + 1))->exists();
+		}
+
 		return SizeVariant::allVersions()->where('short_path_watermarked', '=', $filename)->exists();
+	}
+
+	/**
+	 * A site image is checked again and deleted under the lock of the site image key rows,
+	 * so a save of its marker either commits first or waits (Feature 146, FR-146-12).
+	 */
+	private function deleteOrphan(Filesystem $upload_disk, string $filename, SiteImages $site_images): bool
+	{
+		if (!str_starts_with($filename, SiteImages::FOLDER . '/')) {
+			return $upload_disk->delete($filename);
+		}
+
+		return DB::transaction(function () use ($upload_disk, $filename, $site_images): bool {
+			$site_images->lock();
+
+			return !$this->isInUse($filename) && $upload_disk->delete($filename);
+		});
 	}
 
 	/**

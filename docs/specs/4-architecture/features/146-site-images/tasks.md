@@ -12,15 +12,15 @@ _Last updated: 2026-12-29_
 
 ### I1 – Service, enum, Ghostbuster
 
-- [ ] T-146-01 – Service and Ghostbuster tests, red (FR-146-02, FR-146-03, FR-146-04, FR-146-12, S-146-06, S-146-07, S-146-12).  
+- [x] T-146-01 – Service and Ghostbuster tests, red (FR-146-02, FR-146-03, FR-146-04, FR-146-12, S-146-06, S-146-07, S-146-12).  
   _Intent:_ `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()`: a photo ID and a URL pass `url()` unchanged; a valid marker gives the disk URL; `site:../x.png`, `site:a/b.png`, a 24-character name with `.svg` and a valid marker followed by `"\n"` give `''` from `url()` and `null` from `file()`; `store()` writes `site/<name>` with the extension and MIME type of the detected type; a `put()` that returns `false` throws `FileOperationException`. `UpdateSettingsTest`: `site_logo` = `site:../x.png` → 422. `GhostbusterTest`: a file under `site/` held by `site_logo` survives `--dryrun=0`, an unheld one is removed.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `php artisan test --filter=GhostbusterTest` (fail); `php artisan test --filter=UpdateSettingsTest` (fails on the new case).
 
-- [ ] T-146-02 – Enum and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
+- [x] T-146-02 – Enum and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
   _Intent:_ `app/Enum/SiteImageKey.php` (eight cases, `values()`); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; `put()` with `ContentType` set to that type, and its return value checked (the `images` disk does not throw); one pattern constant (`\A … \z`) used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a site image key.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 
-- [ ] T-146-03 – Ghostbuster branch (FR-146-12, NFR-146-03).  
+- [x] T-146-03 – Ghostbuster branch (FR-146-12, NFR-146-03).  
   _Intent:_ in `Ghostbuster::isInUse()`, before the watermarked-copy lookup: `str_starts_with($filename, 'site/')` → `Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', 'site:' . substr($filename, 5))->exists()`. With deletion on, a `site/` file is checked and deleted inside one `DB::transaction` that locks the site image key rows (FR-146-11).  
   _Verification commands:_ `php artisan test --filter=GhostbusterTest`, `make phpstan`.
 

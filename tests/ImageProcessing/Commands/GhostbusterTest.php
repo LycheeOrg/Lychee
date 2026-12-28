@@ -220,6 +220,17 @@ class GhostbusterTest extends BaseApiWithDataTest
 	}
 
 	/**
+	 * Feature 146 (FR-146-12, S-146-12): a site image held by a setting is not an orphan.
+	 */
+	public function testKeepsSiteImages(): void
+	{
+		$name = 'abcdefghijklmnopqrstuvwx.png';
+		self::assertSame(1, DB::table('configs')->where('key', '=', 'site_logo')->update(['value' => 'site:' . $name]));
+
+		$this->assertKeptNextToAnOrphan('site/' . $name);
+	}
+
+	/**
 	 * Feature 141 (NFR-141-02): the per-file lookups of files in use read an index.
 	 */
 	public function testLookupColumnsAreIndexed(): void

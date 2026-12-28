@@ -11,6 +11,7 @@ namespace App\Models;
 use App\Enum\ConfigType;
 use App\Enum\LicenseType;
 use App\Enum\MapProviders;
+use App\Enum\SiteImageKey;
 use App\Exceptions\Internal\InvalidConfigOption;
 use App\Exceptions\Internal\LycheeAssertionError;
 use App\Exceptions\Internal\QueryBuilderException;
@@ -18,6 +19,7 @@ use App\Exceptions\ModelDBException;
 use App\Models\Builders\ConfigsBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Repositories\ConfigManager;
+use App\Services\SiteImages;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Safe\Exceptions\PcreException;
@@ -111,6 +113,8 @@ class Configs extends Model
 
 		switch ($this->type_range) {
 			case ConfigType::STRING->value:
+				$message = $this->siteImageMarkerMessage($candidate_value ?? '', $message_template);
+				break;
 			case ConfigType::DISABLED->value:
 				break;
 			case ConfigType::COLOR->value:
@@ -209,6 +213,18 @@ class Configs extends Model
 		}
 
 		return $message;
+	}
+
+	/**
+	 * A site image key holds a photo ID, a URL or a valid marker, never another `site:` value (Feature 146, FR-146-03).
+	 */
+	private function siteImageMarkerMessage(string $candidate_value, string $message_template): string
+	{
+		if (SiteImageKey::tryFrom($this->key) === null || !str_starts_with($candidate_value, SiteImages::MARKER_PREFIX)) {
+			return '';
+		}
+
+		return preg_match(SiteImages::MARKER_PATTERN, $candidate_value) === 1 ? '' : sprintf($message_template, 'a photo ID, a URL or a site image');
 	}
 
 	/**

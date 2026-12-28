@@ -346,6 +346,18 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 	}
 
+	/**
+	 * Feature 146 (FR-146-03, S-146-07): a site image key never holds an invalid marker.
+	 */
+	public function testInvalidSiteImageMarkerIsRejected(): void
+	{
+		$response = $this->actingAs($this->admin)->postJson('Settings::setConfigs', [
+			'configs' => [['key' => 'site_logo', 'value' => 'site:../x.png']],
+		]);
+		$this->assertUnprocessable($response);
+		$response->assertSee('is not a valid configuration value');
+	}
+
 	public function testUpdateCssForbidden(): void
 	{
 		$response = $this->postJson('Settings::setCSS', []);
