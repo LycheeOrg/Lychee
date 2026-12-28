@@ -419,6 +419,8 @@ const watermarkPhotoId = ref("");
 const watermarkPhotoIdDark = ref("");
 // Sent on Save only when changed: changing it flushes every cached photo listing (FR-140-09).
 const loadedPhotoIdDark = ref("");
+// Sent on Save only when changed: the page left open must not write back a site image replaced elsewhere since (FR-146-09).
+const loadedPhotoId = ref("");
 const watermarkAutoColor = ref(false);
 const watermarkDarkThreshold = ref(55);
 const watermarkSize = ref(50);
@@ -724,10 +726,12 @@ function save() {
 	saving.value = true;
 	const darkId = watermarkPhotoIdDark.value.trim();
 	const dark = darkId !== loadedPhotoIdDark.value ? [{ key: "watermark_photo_id_dark", value: darkId }] : [];
+	const lightId = watermarkPhotoId.value.trim();
+	const light = lightId !== loadedPhotoId.value ? [{ key: "watermark_photo_id", value: lightId }] : [];
 	SettingsService.setConfigs({
 		configs: [
 			...dark,
-			{ key: "watermark_photo_id", value: watermarkPhotoId.value.trim() },
+			...light,
 			{ key: "watermark_size", value: String(watermarkSize.value) },
 			{ key: "watermark_opacity", value: String(watermarkOpacity.value) },
 			{ key: "watermark_position", value: watermarkPosition.value },
@@ -740,6 +744,7 @@ function save() {
 	})
 		.then(() => {
 			loadedPhotoIdDark.value = darkId;
+			loadedPhotoId.value = lightId;
 			toast.add({ severity: "success", summary: trans("watermark.preview.saved"), life: 3000 });
 		})
 		.catch((e) => {
@@ -761,6 +766,7 @@ function loadSettings() {
 		watermarkerCat.configs.forEach((config) => {
 			if (config.key === "watermark_photo_id") {
 				watermarkPhotoId.value = config.value ?? "";
+				loadedPhotoId.value = watermarkPhotoId.value;
 				if (watermarkPhotoId.value) {
 					loadWatermarkImage();
 				}

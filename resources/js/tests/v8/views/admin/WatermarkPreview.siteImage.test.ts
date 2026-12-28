@@ -60,6 +60,18 @@ function lightImage(): string | undefined {
 	return wrapper!.find('img[alt="Watermark"]').attributes("src");
 }
 
+function save() {
+	wrapper!
+		.findAllComponents({ name: "Button" })
+		.find((button) => button.props("label") === "watermark.preview.save")!
+		.vm.$emit("click");
+	return flushPromises();
+}
+
+function sentKeys(call: number): string[] {
+	return vi.mocked(SettingsService.setConfigs).mock.calls[call][0].configs.map((config) => config.key);
+}
+
 function lightRefresh() {
 	return wrapper!.findAllComponents({ name: "Button" }).filter((button) => button.props("icon") === "lucide:refresh-cw")[0];
 }
@@ -141,6 +153,20 @@ describe("v8 WatermarkPreview site images (Feature 146, FR-146-09, S-146-16)", (
 
 		expect(lightImage()).toBe("/uploads/site/new.png");
 		expect(ModerationService.getPhoto).not.toHaveBeenCalled();
+	});
+
+	it("sends the light id only once it changed", async () => {
+		vi.mocked(SettingsService.getAll).mockResolvedValueOnce(settings(MARKER, "/uploads/site/saved.png"));
+		await mountPreview();
+
+		await save();
+		lightInput().vm.$emit("update:modelValue", " photo ");
+		await save();
+		await save();
+
+		expect(sentKeys(0)).not.toContain("watermark_photo_id");
+		expect(vi.mocked(SettingsService.setConfigs).mock.calls[1][0].configs).toContainEqual({ key: "watermark_photo_id", value: "photo" });
+		expect(sentKeys(2)).not.toContain("watermark_photo_id");
 	});
 
 	it("shows the load error for a marker it has no URL for", async () => {
