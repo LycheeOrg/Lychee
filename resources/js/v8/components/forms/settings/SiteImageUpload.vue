@@ -1,14 +1,16 @@
 <template>
 	<UFileUpload v-slot="{ open }" :model-value="null" accept="image/png,image/jpeg,image/webp" :preview="false" reset @update:model-value="upload">
-		<UButton
-			icon="lucide:upload"
-			color="neutral"
-			variant="link"
-			size="sm"
-			:loading="busy"
-			:aria-label="$t('settings.site_image.upload')"
-			@click="open()"
-		/>
+		<UTooltip :text="$t('settings.site_image.upload')">
+			<UButton
+				icon="lucide:upload"
+				color="neutral"
+				variant="link"
+				size="sm"
+				:loading="busy"
+				:aria-label="$t('settings.site_image.upload')"
+				@click="open()"
+			/>
+		</UTooltip>
 	</UFileUpload>
 </template>
 <script setup lang="ts">
