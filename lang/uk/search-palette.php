@@ -14,5 +14,6 @@ return [
     'empty' => 'Нічого не знайдено.',
     'dark_mode' => 'Увімкнути темну тему',
     'light_mode' => 'Увімкнути світлу тему',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Мова',
 ];

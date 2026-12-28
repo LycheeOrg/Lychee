@@ -285,6 +285,8 @@ const baseConfig = {
 		// resources/js/v8/theme.ts - this plugin option alone does not materialize
 		// them in Vue-standalone mode. See Feature 049 T-049-02.
 		ui({
+			// Lychee sets `dark` on <body> itself (Feature 145); Nuxt UI's colour mode would set it on <html>.
+			colorMode: false,
 			ui: {
 				colors: { primary: "sky", neutral: "slate" },
 				card: { variants: { variant: { outline: { root: "ring-0" } } } },

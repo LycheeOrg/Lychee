@@ -32,6 +32,6 @@ class TypeStrategy implements PhotoSearchTokenStrategy
 	public function apply(Builder $query, SearchToken $token): void
 	{
 		$escaped = $this->escapeLike($token->value);
-		$query->whereRaw("mime_type LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
+		$query->whereRaw($this->likeSql('mime_type'), ['%' . $escaped . '%']);
 	}
 }

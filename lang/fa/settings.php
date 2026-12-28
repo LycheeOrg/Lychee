@@ -25,6 +25,10 @@ return [
     'system' => [
         'header' => 'سیستم',
         'use_dark_mode' => 'استفاده از حالت تاریک برای لیچی',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'زبان مورد استفاده توسط لیچی',
         'nsfw_album_visibility' => 'نمایش آلبوم‌های حساس به صورت پیش فرض.',
         'nsfw_album_explanation' => 'اگر آلبوم عمومی باشد، همچنان قابل دسترسی است اما فقط از دید پنهان است و <b>با فشردن <kbd>H</kbd> قابل نمایش است</b>.',

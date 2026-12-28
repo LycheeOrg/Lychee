@@ -130,6 +130,12 @@ export const paginationUiModeOptions: SelectOption<App.Enum.PaginationMode>[] = 
 	{ value: "page_navigation", label: "gallery.pagination.page_navigation" },
 ];
 
+export const colorSchemeOptions: SelectOption<App.Enum.ColorScheme>[] = [
+	{ value: "light", label: "settings.system.color_scheme_light" },
+	{ value: "dark", label: "settings.system.color_scheme_dark" },
+	{ value: "system", label: "settings.system.color_scheme_system" },
+];
+
 export const timeZoneOptions: SelectOption<string>[] = [
 	{ value: "-12:00", label: "-12:00 Uninhabited areas (Baker Island)" },
 	{ value: "-11:00", label: "-11:00 Niue Time" },
@@ -337,5 +343,9 @@ export const SelectBuilders = {
 
 	buildPaginationUiMode(value: string | App.Enum.PaginationMode): SelectOption<App.Enum.PaginationMode> | undefined {
 		return paginationUiModeOptions.find((option) => option.value === value) || undefined;
+	},
+
+	buildColorScheme(value: string | App.Enum.ColorScheme): SelectOption<App.Enum.ColorScheme> | undefined {
+		return colorSchemeOptions.find((option) => option.value === value) || undefined;
 	},
 };

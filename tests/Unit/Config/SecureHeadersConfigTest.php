@@ -104,8 +104,8 @@ class SecureHeadersConfigTest extends AbstractTestCase
 	public function testScriptHashesMatchTheInlineScripts(): void
 	{
 		$expected = [
-			self::inlineScriptHash('resources/views/vueapp.blade.php'),
-			self::inlineScriptHash('resources/views/update/error.blade.php'),
+			...self::inlineScriptHashes('resources/views/vueapp.blade.php'),
+			...self::inlineScriptHashes('resources/views/update/error.blade.php'),
 		];
 
 		self::assertEqualsCanonicalizing($expected, $this->config()['csp']['script-src']['hashes']['sha256']);
@@ -182,11 +182,14 @@ class SecureHeadersConfigTest extends AbstractTestCase
 		self::fail($directive . ' is missing from ' . $csp);
 	}
 
-	private static function inlineScriptHash(string $view): string
+	/**
+	 * @return string[]
+	 */
+	private static function inlineScriptHashes(string $view): array
 	{
-		self::assertSame(1, preg_match('#<script>(.*?)</script>#s', file_get_contents(base_path($view)), $matches), 'No inline script in ' . $view);
+		self::assertGreaterThan(0, preg_match_all('#<script>(.*?)</script>#s', file_get_contents(base_path($view)), $matches), 'No inline script in ' . $view);
 
-		return base64_encode(hash('sha256', $matches[1], true));
+		return array_map(fn (string $script): string => base64_encode(hash('sha256', $script, true)), $matches[1]);
 	}
 
 	private function setVariable(string $name, ?string $value): void

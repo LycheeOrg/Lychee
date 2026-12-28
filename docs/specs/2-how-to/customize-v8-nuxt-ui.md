@@ -6,7 +6,7 @@ Lychee is mid-migration from PrimeVue (v7, `resources/js/v7/`) to Nuxt UI (v8, `
 
 1. Leave `V8_ENABLED` unset, or set it to `true`, in `.env` (it backs the `v8` key in `config/features.php`, on by default since 8.0.0) so `resources/views/vueapp.blade.php` serves `app-v8.ts`/`app-v8.css` instead of the v7 bundle; the same switch enables the v8 server features and the v3 struct-of-arrays listings v8 runs on (Feature 109, ADR-109-01).
 2. `vp dev` and open the app — every route resolves to a `v8/views/**` component while the flag is on (route parity is a hard gate; see ADR-0006 item 7).
-3. There is no automated frontend test suite (see the ADR-0005 "Operational Impact" section) — verification is manual/browser-based. Always check both light and dark mode (toggle via Settings → General → dark mode, or add/remove the `.dark` class on `<body>` directly in devtools for a quick check).
+3. There is no automated frontend test suite (see the ADR-0005 "Operational Impact" section) — verification is manual/browser-based. Always check both light and dark mode (pick Light or Dark in Settings → General → Colour scheme or in the search palette, or add/remove the `.dark` class on `<body>` directly in devtools for a quick check).
 4. Before considering a change done: `vp run typecheck` (vue-tsc), `vp check` (Oxfmt + Oxlint) and `vp run build` — all three run in CI ([.github/workflows/js_check.yml](../../../.github/workflows/js_check.yml)) and cover both `app.ts` and `app-v8.ts`.
 
 ## How the color theme is wired
@@ -18,7 +18,7 @@ Nuxt UI expects to run inside a real Nuxt app, where its `colors.js` runtime plu
 
 **If you add or rename a named color** (`primary`, `secondary`, `success`, `info`, `warning`, `error`), update both `NAMED_COLORS` in `theme.ts` *and* the `colors` object passed to `ui()` in `vite.config.ts` — they're independent hand-maintained copies of the same intent, nothing enforces they match.
 
-Dark mode itself is a plain `.dark` class toggled on `document.body` (see `resources/js/v8/components/settings/General.vue` and `views/admin/Settings.vue`) — no `useColorMode()`/`nuxt-color-mode` composable is wired up, since that's also a Nuxt-runtime feature this SPA doesn't have.
+Dark mode itself is a plain `.dark` class on `document.body`, owned by the Pinia store `resources/js/stores/ColorSchemeState.ts` (Feature 145): it combines the admin default (`color_scheme`, light, dark or system, from `data-color-scheme` on `<body>`), this browser's choice and, for system, the device setting, and the inline script of `vueapp.blade.php` applies the same rule before the first paint. Read `is_dark` from the store rather than the class. Nuxt UI's own colour mode is turned off (`colorMode: false` in the `ui()` options of `vite.config.ts`): left on, it would put `.dark` on `<html>` from the device setting and override Light.
 
 ## Overriding a component's default styling
 

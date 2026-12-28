@@ -14,5 +14,6 @@ return [
     'empty' => 'Nenašli sa žiadne výsledky.',
     'dark_mode' => 'Prepnúť na tmavý režim',
     'light_mode' => 'Prepnúť na svetlý režim',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Jazyk',
 ];

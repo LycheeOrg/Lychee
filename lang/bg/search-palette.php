@@ -14,5 +14,6 @@ return [
     'empty' => 'Няма намерени резултати.',
     'dark_mode' => 'Превключи към тъмен режим',
     'light_mode' => 'Превключи към светъл режим',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Език',
 ];

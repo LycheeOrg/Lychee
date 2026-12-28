@@ -14,5 +14,6 @@ return [
     'empty' => 'Sonuç bulunamadı.',
     'dark_mode' => 'Koyu moda geç',
     'light_mode' => 'Açık moda geç',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Dil',
 ];

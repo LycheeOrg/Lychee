@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => 'Rendszer',
         'use_dark_mode' => 'Sötét mód használata a Lychee-ben',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'A Lychee által használt nyelv',
         'nsfw_album_visibility' => 'Érzékeny albumok alapértelmezett láthatóvá tétele.',
         'nsfw_album_explanation' => 'Ha az album nyilvános, továbbra is elérhető, csak el van rejtve a nézetből, és <b>a <kbd>H</kbd> billentyű lenyomásával felfedhető</b>.',

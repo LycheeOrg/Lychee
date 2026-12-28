@@ -14,5 +14,6 @@ return [
     'empty' => '結果が見つかりません。',
     'dark_mode' => 'ダークモードに切り替え',
     'light_mode' => 'ライトモードに切り替え',
+    'system_mode' => 'Follow the system theme',
     'language' => '言語',
 ];

@@ -16,6 +16,8 @@ namespace Tests\Feature_v2\Search;
 use App\Actions\Search\AlbumSearch;
 use App\Actions\Search\SearchTokenParser;
 use App\Models\Tag;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -94,6 +96,77 @@ class AlbumSearchTest extends BaseApiWithDataTest
 			]);
 		$this->assertOk($response);
 		$response->assertJsonStructure(['albums', 'photos']);
+	}
+
+	/**
+	 * A date is the whole day, for an album as for a photo: `date:<=2020-05-15`
+	 * includes what was created that afternoon, and `date:>2020-05-15` does not.
+	 *
+	 * @param string $terms    the search
+	 * @param bool   $expected whether it finds an album created on 2020-05-15 at 14:30
+	 */
+	#[DataProvider('dateTokens')]
+	public function testDateModifierComparesWholeDays(string $terms, bool $expected): void
+	{
+		DB::table('base_albums')->where('id', $this->album1->id)->update(['created_at' => '2020-05-15 14:30:00']);
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$found = collect($response->json('albums'))->where('id', $this->album1->id);
+		$this->assertSame($expected, $found->isNotEmpty(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string,bool}>
+	 */
+	public static function dateTokens(): array
+	{
+		return [
+			'on the day' => ['date:2020-05-15', true],
+			'equal' => ['date:=2020-05-15', true],
+			'up to the day' => ['date:<=2020-05-15', true],
+			'before the day' => ['date:<2020-05-15', false],
+			'from the day' => ['date:>=2020-05-15', true],
+			'after the day' => ['date:>2020-05-15', false],
+			'after the day before' => ['date:>2020-05-14', true],
+			'before the day after' => ['date:<2020-05-16', true],
+		];
+	}
+
+	// ---------------------------------------------------------------------------
+	// Upper and lower case (`LIKE` is case-sensitive on PostgreSQL only)
+	// ---------------------------------------------------------------------------
+
+	#[DataProvider('termsInAnotherCase')]
+	public function testMatchingIgnoresCase(string $terms): void
+	{
+		DB::table('base_albums')->where('id', $this->album1->id)->update(['title' => 'Summer in Rome', 'description' => 'With the Family']);
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$this->assertContains($this->album1->id, collect($response->json('albums'))->pluck('id')->all(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function termsInAnotherCase(): array
+	{
+		return [
+			'plain, title' => ['summer'],
+			'plain, description' => ['family'],
+			'title' => ['title:ROME'],
+			'title prefix' => ['title:summer*'],
+			'description' => ['description:family'],
+		];
 	}
 
 	// ---------------------------------------------------------------------------

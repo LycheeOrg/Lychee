@@ -26,6 +26,10 @@ return [
     'system' => [
         'header' => 'システム',
         'use_dark_mode' => 'Lychee でダークモードを使用',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Lychee で使用する言語',
         'nsfw_album_visibility' => 'センシティブなアルバムをデフォルトで表示する。',
         'nsfw_album_explanation' => 'アルバムが公開されている場合でもアクセスは可能で、表示から隠されるだけです。<b><kbd>H</kbd> を押すと表示できます</b>。',

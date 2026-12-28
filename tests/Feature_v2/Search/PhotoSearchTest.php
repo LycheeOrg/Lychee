@@ -13,6 +13,10 @@
 
 namespace Tests\Feature_v2\Search;
 
+use App\Services\BucketKeys;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -348,6 +352,91 @@ class PhotoSearchTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$ids = collect($response->json('photos'))->pluck('id');
 		$this->assertContains($this->photo1->id, $ids->toArray());
+	}
+
+	/**
+	 * The date is the one the gallery shows, in the zone the photo was taken in:
+	 * 2020-05-15 07:30 in Tokyo is still 2020-05-14 in UTC, in which `taken_at` is stored.
+	 *
+	 * @param string $terms    the search
+	 * @param bool   $expected whether it finds the photo
+	 */
+	#[DataProvider('dateTokens')]
+	public function testDateIsTheDayInTheZoneOfThePhoto(string $terms, bool $expected): void
+	{
+		$this->photo1->taken_at = new Carbon('2020-05-15 07:30:00', 'Asia/Tokyo');
+		$this->photo1->taken_key = BucketKeys::takenKey($this->photo1->taken_at);
+		$this->photo1->save();
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$found = collect($response->json('photos'))->where('id', $this->photo1->id);
+		$this->assertSame($expected, $found->isNotEmpty(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string,bool}>
+	 */
+	public static function dateTokens(): array
+	{
+		return [
+			'on the day' => ['date:2020-05-15', true],
+			'on the UTC day' => ['date:2020-05-14', false],
+			'equal' => ['date:=2020-05-15', true],
+			'up to the day' => ['date:<=2020-05-15', true],
+			'up to the UTC day' => ['date:<=2020-05-14', false],
+			'before the day' => ['date:<2020-05-15', false],
+			'from the day' => ['date:>=2020-05-15', true],
+			'after the day' => ['date:>2020-05-15', false],
+			'after the UTC day' => ['date:>2020-05-14', true],
+			'the whole month' => ['date:>=2020-05-01 date:<=2020-05-31', true],
+		];
+	}
+
+	// ---------------------------------------------------------------------------
+	// Upper and lower case (`LIKE` is case-sensitive on PostgreSQL only)
+	// ---------------------------------------------------------------------------
+
+	#[DataProvider('termsInAnotherCase')]
+	public function testMatchingIgnoresCase(string $terms): void
+	{
+		DB::table('photos')->where('id', $this->photo1->id)->update([
+			'title' => 'Golden Gate',
+			'description' => 'Fog over the Bay',
+			'location' => 'San Francisco',
+			'model' => 'EOS R5',
+			'make' => 'Canon',
+		]);
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$this->assertContains($this->photo1->id, collect($response->json('photos'))->pluck('id')->all(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function termsInAnotherCase(): array
+	{
+		return [
+			'plain, title' => ['golden'],
+			'plain, description' => ['"over the bay"'],
+			'plain, location' => ['FRANCISCO'],
+			'plain, model' => ['eos'],
+			'plain, tag' => ['TEST'],
+			'title' => ['title:gate'],
+			'title prefix' => ['title:gold*'],
+			'make' => ['make:canon'],
+			'type' => ['type:JPEG'],
+		];
 	}
 
 	// ---------------------------------------------------------------------------

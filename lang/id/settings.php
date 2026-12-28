@@ -26,6 +26,10 @@ return [
 	'system' => [
 		'header' => 'Sistem',
 		'use_dark_mode' => 'Gunakan mode gelap untuk Lychee',
+		'color_scheme' => 'Colour scheme',
+		'color_scheme_light' => 'Light',
+		'color_scheme_dark' => 'Dark',
+		'color_scheme_system' => 'System',
 		'language' => 'Bahasa yang digunakan oleh Lychee',
 		'nsfw_album_visibility' => 'Buat album Sensitif terlihat secara default.',
 		'nsfw_album_explanation' => 'Jika album bersifat publik, album tersebut tetap dapat diakses, hanya disembunyikan dari tampilan dan <b>dapat ditampilkan dengan menekan <kbd>H</kbd></b>.',

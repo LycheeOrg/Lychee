@@ -14,5 +14,6 @@ return [
     'empty' => 'Δεν βρέθηκαν αποτελέσματα.',
     'dark_mode' => 'Μετάβαση σε σκούρο θέμα',
     'light_mode' => 'Μετάβαση σε φωτεινό θέμα',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Γλώσσα',
 ];

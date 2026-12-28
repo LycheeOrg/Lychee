@@ -38,8 +38,10 @@ import { hexToHsl } from "@dayflow/blossom-color-picker";
 import { useLtRorRtL } from "@/utils/Helpers";
 import { isTouchDevice } from "@/utils/keybindings-utils";
 import { useDebounceFn } from "@vueuse/core";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 
 const { tDoc, tDetails } = useTranslation();
+const colorSchemeStore = useColorSchemeStore();
 
 const { isLTR } = useLtRorRtL();
 
@@ -70,8 +72,7 @@ function getDefaultColor(key: string): string {
 		case "error_color":
 			return "#ff2056"; // rose
 		case "neutral_color":
-			const b = document.querySelector("body");
-			if (b?.classList.contains("dark")) {
+			if (colorSchemeStore.is_dark) {
 				return "#71717b"; // dark mode: zinc color
 			}
 			return "#62748e"; // or slate color
@@ -167,6 +168,17 @@ function revertHexInputIfInvalid() {
 		hexInput.value = startHex(props.config).toUpperCase();
 	}
 }
+
+// An empty neutral colour follows the colour scheme; an untouched field follows along.
+watch(
+	() => getDefaultColor(props.config.key),
+	(next, previous) => {
+		if (startValue(props.config) === "" && hexInput.value === previous.toUpperCase()) {
+			val.value = hexToBlossomValue(next);
+			hexInput.value = next.toUpperCase();
+		}
+	},
+);
 
 // We watch props in case of updates.
 watch(

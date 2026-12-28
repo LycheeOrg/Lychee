@@ -35,11 +35,11 @@ class PlainTextStrategy implements PhotoSearchTokenStrategy
 		$pattern = '%' . $value . '%';
 
 		$query->where(function (Builder $q) use ($pattern): void {
-			$q->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-				->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern])
-				->orWhereRaw("location LIKE ? ESCAPE '!'", [$pattern])
-				->orWhereRaw("model LIKE ? ESCAPE '!'", [$pattern])
-				->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+			$q->whereRaw($this->likeSql('title'), [$pattern])
+				->orWhereRaw($this->likeSql('description'), [$pattern])
+				->orWhereRaw($this->likeSql('location'), [$pattern])
+				->orWhereRaw($this->likeSql('model'), [$pattern])
+				->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw($this->likeSql('name'), [$pattern]));
 		});
 	}
 }

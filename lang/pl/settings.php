@@ -25,6 +25,10 @@ return [
     'system' => [
         'header' => 'System',
         'use_dark_mode' => 'Użyj trybu ciemnego dla Lychee',
+        'color_scheme' => 'Colour scheme',
+        'color_scheme_light' => 'Light',
+        'color_scheme_dark' => 'Dark',
+        'color_scheme_system' => 'System',
         'language' => 'Język używany przez Lychee',
         'nsfw_album_visibility' => 'Wrażliwe albumy domyślnie widoczne.',
         'nsfw_album_explanation' => 'Jeśli album jest publiczny, nadal jest dostępny, tylko ukryty przed widokiem i <b>można go ujawnić, naciskając <kbd>H</kbd></b>.',

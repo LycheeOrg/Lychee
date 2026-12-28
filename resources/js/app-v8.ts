@@ -13,10 +13,10 @@ import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import AppComponent from "@/v8/views/App.vue";
 import ui from "@nuxt/ui/vue-plugin";
 import { registerIconCollections } from "@/v8/icons";
-import { applyStoredDarkModePreference } from "@/v8/composables/useDarkMode";
 import { resolveLocale } from "@/v8/i18n";
 import { mountOnFirstLoad } from "@/utils/mountOnFirstLoad";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useColorSchemeStore } from "@/stores/ColorSchemeState";
 import "../sass/app-v8.css";
 
 declare global {
@@ -42,7 +42,7 @@ app.use(ui);
 app.use(i18nVue, { resolve: resolveLocale, onLoad: mountOnFirstLoad(() => app.mount("#app")) });
 
 registerIconCollections();
-applyStoredDarkModePreference();
+useColorSchemeStore(pinia);
 
 AxiosConfig.axiosSetUp();
 

@@ -14,5 +14,6 @@ return [
     'empty' => 'Nincs találat.',
     'dark_mode' => 'Váltás sötét módra',
     'light_mode' => 'Váltás világos módra',
+    'system_mode' => 'Follow the system theme',
     'language' => 'Nyelv',
 ];

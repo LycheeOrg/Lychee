@@ -1,6 +1,6 @@
 # ADR-145-01: One three-way `color_scheme` config, applied before the first paint by a hashed inline script
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Related features/specs:** Feature 145 (docs/specs/4-architecture/features/145-system-colour-scheme/spec.md)
 - **Related open questions:** Q-145-01, Q-145-02
@@ -16,7 +16,7 @@ Affected modules: configs (migration, `App\Enum\ColorScheme`), `vueapp.blade.php
 ## Decision
 
 1. The admin default is one config `color_scheme` (`light|dark|system`, enum `App\Enum\ColorScheme`) that replaces `dark_mode_enabled`. A plain `Migration` carries the value over (`1` → `dark`, `0` → `light`) and maps it back in `down()` (`dark`, `system` → `1`); `BaseConfigMigration` cannot carry a value (its `up()` and `down()` are final), and `2026_05_30_000001_add_timeline_albums_root_enabled.php` is the precedent. The browser choice keeps its key and gains `system`.
-2. A static inline script, the first child of `<body>`, sets `dark` on `<body>` from the browser choice or else the admin default (read from `data-color-scheme` on `<body>`), with `matchMedia` for `system`. It contains no Blade, so its hash is stable, and its SHA-256 joins the existing `script-src` hash list. The server still renders `dark` for the admin default `dark`, so the page is right without JavaScript too.
+2. A static inline script in `<head>`, before every stylesheet, sets `dark` on `<body>` as soon as the parser inserts it (a `MutationObserver`; a script placed after a stylesheet waits for it, and Chromium can paint the server class meanwhile) from the browser choice or else the admin default (read from `data-color-scheme` on `<body>`), with `matchMedia` for `system`. It contains no Blade, so its hash is stable, and its SHA-256 joins the existing `script-src` hash list. The server still renders `dark` for the admin default `dark`, so the page is right without JavaScript too.
 3. The class stays on `<body>`, where Lychee and its readers expect it; nothing writes `dark` on `<html>` (Nuxt UI `colorMode: false`).
 
 ## Consequences
@@ -29,7 +29,7 @@ Affected modules: configs (migration, `App\Enum\ColorScheme`), `vueapp.blade.php
 
 ### Negative
 - One more hash to keep in sync; `SecureHeadersConfigTest` then checks every inline script of the view, not only the first.
-- v7's dark-mode switch goes away (its code is removed as dead); v7 still edits `color_scheme` in its All settings list.
+- v7's dark-mode switch hides itself (its config is gone); v7 is otherwise left as it is and still edits `color_scheme` in its All settings list.
 - Visitors on dark devices who saw dark on an instance set to light now see light, as configured.
 
 ## Alternatives Considered
