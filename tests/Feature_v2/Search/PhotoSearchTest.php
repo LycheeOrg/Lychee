@@ -13,6 +13,8 @@
 
 namespace Tests\Feature_v2\Search;
 
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
@@ -348,6 +350,48 @@ class PhotoSearchTest extends BaseApiWithDataTest
 		$this->assertOk($response);
 		$ids = collect($response->json('photos'))->pluck('id');
 		$this->assertContains($this->photo1->id, $ids->toArray());
+	}
+
+	// ---------------------------------------------------------------------------
+	// Upper and lower case (`LIKE` is case-sensitive on PostgreSQL only)
+	// ---------------------------------------------------------------------------
+
+	#[DataProvider('termsInAnotherCase')]
+	public function testMatchingIgnoresCase(string $terms): void
+	{
+		DB::table('photos')->where('id', $this->photo1->id)->update([
+			'title' => 'Golden Gate',
+			'description' => 'Fog over the Bay',
+			'location' => 'San Francisco',
+			'model' => 'EOS R5',
+			'make' => 'Canon',
+		]);
+
+		$response = $this->actingAs($this->userMayUpload1)
+			->getJsonWithData('Search', [
+				'album_id' => null,
+				'terms' => base64_encode($terms),
+			]);
+		$this->assertOk($response);
+		$this->assertContains($this->photo1->id, collect($response->json('photos'))->pluck('id')->all(), $terms);
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function termsInAnotherCase(): array
+	{
+		return [
+			'plain, title' => ['golden'],
+			'plain, description' => ['"over the bay"'],
+			'plain, location' => ['FRANCISCO'],
+			'plain, model' => ['eos'],
+			'plain, tag' => ['TEST'],
+			'title' => ['title:gate'],
+			'title prefix' => ['title:gold*'],
+			'make' => ['make:canon'],
+			'type' => ['type:JPEG'],
+		];
 	}
 
 	// ---------------------------------------------------------------------------

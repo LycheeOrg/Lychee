@@ -40,9 +40,9 @@ class FieldLikeStrategy implements PhotoSearchTokenStrategy
 		$escaped = $this->escapeLike($token->value);
 
 		if ($token->is_prefix) {
-			$query->whereRaw("{$this->column} LIKE ? ESCAPE '!'", [$escaped . '%']);
+			$query->whereRaw($this->likeSql($this->column), [$escaped . '%']);
 		} else {
-			$query->whereRaw("{$this->column} LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
+			$query->whereRaw($this->likeSql($this->column), ['%' . $escaped . '%']);
 		}
 	}
 }
