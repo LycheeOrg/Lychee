@@ -49,6 +49,6 @@ class ConfigResource extends Data
 		$this->required_keys = $c->required_keys !== null && $c->required_keys !== '' ? explode(',', $c->required_keys) : [];
 		// Feature 146 (FR-146-10): editors show the upload button and the thumbnail of a marker.
 		$this->is_site_image = SiteImageKey::tryFrom($c->key) !== null;
-		$this->preview_url = $this->is_site_image && str_starts_with($c->value, SiteImages::MARKER_PREFIX) ? $site_images->url($c->value) : null;
+		$this->preview_url = $this->is_site_image && SiteImages::isMarker($c->value) ? $site_images->url($c->value) : null;
 	}
 }

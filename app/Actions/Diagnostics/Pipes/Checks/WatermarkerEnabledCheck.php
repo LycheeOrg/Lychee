@@ -96,7 +96,7 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 		}
 
 		// Feature 146 (FR-146-06): a site image marker names a file, not a photo.
-		if (str_starts_with($watermark_photo_id, SiteImages::MARKER_PREFIX)) {
+		if (SiteImages::isMarker($watermark_photo_id)) {
 			if ($this->site_images->file($watermark_photo_id)?->exists() !== true) {
 				$data[] = DiagnosticData::error(
 					'Watermarker: the site image provided does not exist. Watermarking step will be skipped.',

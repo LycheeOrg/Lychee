@@ -234,7 +234,7 @@ class MetaTest extends AbstractTestCase
 		self::assertSame('https://cdn.example.com/img.jpg', $meta->image_url);
 	}
 
-	/** Feature 146 (FR-146-05, S-146-09): a site image marker gives the URL of its file, without a photo lookup. */
+	/** Feature 146 (FR-146-05, S-146-08): a site image marker gives the URL of its file, without a photo lookup. */
 	public function testSmCardImageUrlWithSiteImageMarker(): void
 	{
 		$name = str_repeat('b', 24) . '.jpg';

@@ -220,7 +220,7 @@ class Configs extends Model
 	 */
 	private function siteImageMarkerMessage(string $candidate_value, string $message_template): string
 	{
-		if (SiteImageKey::tryFrom($this->key) === null || !str_starts_with($candidate_value, SiteImages::MARKER_PREFIX)) {
+		if (SiteImageKey::tryFrom($this->key) === null || !SiteImages::isMarker($candidate_value)) {
 			return '';
 		}
 

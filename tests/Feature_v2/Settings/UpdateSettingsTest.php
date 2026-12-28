@@ -365,7 +365,7 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		$response->assertSee('is not a valid configuration value');
 	}
 
-	// ── Feature 146 (FR-146-11, S-146-06): replace and clear ──
+	// ── Feature 146 (FR-146-11, S-146-11): replace and clear ──
 
 	public function testReplacingASiteImageDeletesTheOldFile(): void
 	{
@@ -433,7 +433,9 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		$old = $this->putSiteImage('a');
 		Configs::set('site_logo', $old);
 		$site_images = \Mockery::mock(SiteImages::class, [resolve(UrlGenerator::class)])->makePartial();
-		$site_images->shouldReceive('release')->andThrow(new \RuntimeException('Lock wait timeout exceeded'));
+		// The lock of the save works, the lock of the cleanup after the commit fails.
+		$site_images->shouldReceive('lock')->once()->passthru();
+		$site_images->shouldReceive('lock')->andThrow(new \RuntimeException('Lock wait timeout exceeded'));
 		$this->app->instance(SiteImages::class, $site_images);
 		Log::spy();
 
@@ -454,6 +456,7 @@ class UpdateSettingsTest extends BaseApiWithDataTest
 		$response = $this->saveConfigs(['site_title' => 'Changed', 'site_logo' => $marker]);
 
 		$this->assertUnprocessable($response);
+		$response->assertJsonPath('errors.configs.0', 'The selected site image no longer exists.');
 		self::assertSame($title, Configs::query()->where('key', '=', 'site_title')->value('value'));
 		self::assertNotSame($marker, Configs::query()->where('key', '=', 'site_logo')->value('value'));
 	}

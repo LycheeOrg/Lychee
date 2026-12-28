@@ -10,10 +10,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Diagnostics\Pipes\Infos\DockerVersionInfo;
 use App\Constants\FileSystem;
-use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\CacheTag;
 use App\Enum\ConfigType;
-use App\Enum\SiteImageKey;
 use App\Events\AlbumListingCacheFlushRequested;
 use App\Events\MapListingCacheFlushRequested;
 use App\Events\PhotoBucketsRecomputed;
@@ -37,9 +35,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Controller responsible for the config.
@@ -328,13 +324,14 @@ class SettingsController extends Controller
 	{
 		$configs = $request->editable_configs;
 
-		// Feature 146 (FR-146-11): with a site image key, the update runs under the lock of their rows.
-		$old_site_images = [];
-		if ($configs->pluck('key')->intersect(SiteImageKey::values())->isNotEmpty()) {
-			$old_site_images = DB::transaction(fn (): array => $this->updateSiteImageConfigs($configs, $site_images));
-		} else {
+		// Feature 146 (FR-146-11): the update runs under the lock of the site image key rows.
+		$old_site_images = DB::transaction(function () use ($configs, $site_images): array {
+			$old_values = $site_images->lock();
+			$site_images->rejectMissingFiles($configs->pluck('value', 'key')->all(), $old_values);
 			$this->updateConfigs($configs);
-		}
+
+			return $old_values;
+		});
 
 		// Before any dispatch: a job running on the sync queue must read the
 		// new values.
@@ -349,7 +346,7 @@ class SettingsController extends Controller
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::SETTINGS);
 
-		$this->releaseSiteImages($old_site_images, $site_images);
+		$site_images->release($old_site_images);
 
 		return $this->getAll($request, $docker_info, $site_images);
 	}
@@ -371,48 +368,6 @@ class SettingsController extends Controller
 		[$empty_write_only_configs, $non_empty_write_only_configs] = $write_only_configs->partition(fn ($config): bool => ($config->value ?? '') === '');
 		$empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => '']));
 		$non_empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => Hash::make($config->value)]));
-	}
-
-	/**
-	 * Feature 146 (FR-146-11): locks the site image key rows, rejects a changed marker whose file is gone, then updates.
-	 *
-	 * @param Collection<int,EditableConfigResource> $configs
-	 *
-	 * @return array<string,string> the site image values before the update
-	 *
-	 * @throws ValidationException
-	 */
-	private function updateSiteImageConfigs(Collection $configs, SiteImages $site_images): array
-	{
-		$old_values = $site_images->lock();
-		$missing = $configs->first(fn (EditableConfigResource $config): bool => array_key_exists($config->key, $old_values) &&
-			($config->value ?? '') !== $old_values[$config->key] &&
-			$site_images->file($config->value ?? '')?->exists() === false);
-		if ($missing !== null) {
-			throw ValidationException::withMessages([RequestAttribute::CONFIGS_ATTRIBUTE => 'The site image of ' . $missing->key . ' does not exist any more.']);
-		}
-
-		$this->updateConfigs($configs);
-
-		return $old_values;
-	}
-
-	/**
-	 * Feature 146 (FR-146-11): deletes the files the save replaced; a failure is logged and the save stands.
-	 *
-	 * @param array<string,string> $old_values
-	 */
-	private function releaseSiteImages(array $old_values, SiteImages $site_images): void
-	{
-		if ($old_values === []) {
-			return;
-		}
-
-		try {
-			$site_images->release($old_values);
-		} catch (\Throwable $e) {
-			Log::warning('Could not release the replaced site images: ' . $e->getMessage());
-		}
 	}
 
 	/**

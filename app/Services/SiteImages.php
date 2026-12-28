@@ -9,6 +9,7 @@
 namespace App\Services;
 
 use App\Assets\Features;
+use App\Contracts\Http\Requests\RequestAttribute;
 use App\Enum\SiteImageKey;
 use App\Enum\StorageDiskType;
 use App\Exceptions\FileOperationException;
@@ -22,6 +23,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use function Safe\preg_match;
 
 /**
@@ -69,11 +71,19 @@ class SiteImages
 	}
 
 	/**
+	 * Whether the value names a site image (valid or not), not a photo ID or a URL.
+	 */
+	public static function isMarker(string $value): bool
+	{
+		return str_starts_with($value, self::MARKER_PREFIX);
+	}
+
+	/**
 	 * The file URL for a valid marker, '' for an invalid one, the value itself otherwise.
 	 */
 	public function url(string $value): string
 	{
-		if (!str_starts_with($value, self::MARKER_PREFIX)) {
+		if (!self::isMarker($value)) {
 			return $value;
 		}
 
@@ -113,18 +123,41 @@ class SiteImages
 	}
 
 	/**
+	 * Rejects a save that changes a site image key to a marker whose file is gone,
+	 * deleted by another save or by Ghostbuster (FR-146-11). Call it under lock().
+	 *
+	 * @param array<string,string|null> $new_values key => value of the save
+	 * @param array<string,string>      $old_values key => value from lock()
+	 *
+	 * @throws ValidationException
+	 */
+	public function rejectMissingFiles(array $new_values, array $old_values): void
+	{
+		foreach (array_intersect_key($new_values, $old_values) as $key => $value) {
+			if (($value ?? '') !== $old_values[$key] && $this->file($value ?? '')?->exists() === false) {
+				throw ValidationException::withMessages([RequestAttribute::CONFIGS_ATTRIBUTE => 'The selected site image no longer exists.']);
+			}
+		}
+	}
+
+	/**
 	 * Deletes the files of the old markers which no site image key holds any more,
-	 * rechecked under the lock (FR-146-11). A failed delete is logged.
+	 * rechecked under the lock (FR-146-11). Runs after the save has committed,
+	 * so a failure is logged and never thrown.
 	 *
 	 * @param array<string,string> $old_values key => value before the update
 	 */
 	public function release(array $old_values): void
 	{
-		DB::transaction(function () use ($old_values): void {
-			foreach (array_diff(array_unique($old_values), $this->lock()) as $value) {
-				$this->delete($value);
-			}
-		});
+		try {
+			DB::transaction(function () use ($old_values): void {
+				foreach (array_diff(array_unique($old_values), $this->lock()) as $value) {
+					$this->delete($value);
+				}
+			});
+		} catch (\Throwable $e) {
+			Log::warning('Could not release the replaced site images: ' . $e->getMessage());
+		}
 	}
 
 	private function delete(string $value): void

@@ -153,7 +153,7 @@ class Watermarker
 	 */
 	private function find_watermark_file(string $value): ?FlysystemFile
 	{
-		if (str_starts_with($value, SiteImages::MARKER_PREFIX)) {
+		if (SiteImages::isMarker($value)) {
 			$file = $this->site_images->file($value);
 
 			return $file?->exists() === true ? $file : null;

@@ -456,7 +456,7 @@ class WatermarkLightDarkTest extends BaseImageHandler
 		$handler->meanLuma(new ImageDimension(400, 600), 1200, 0);
 	}
 
-	/** Feature 146 (FR-146-06, S-146-11): uploaded site images are picked like the photos (S-140-03, S-140-04). */
+	/** Feature 146 (FR-146-06, S-146-09): uploaded site images are picked like the photos (S-140-03, S-140-04). */
 	public function testSiteImagesPickBetweenLightAndDark(): void
 	{
 		[$white, $black] = $this->uploadWatermarks();

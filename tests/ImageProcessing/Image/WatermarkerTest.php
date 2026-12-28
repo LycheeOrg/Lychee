@@ -124,7 +124,7 @@ class WatermarkerTest extends BaseImageHandler
 		self::assertTrue($watermarker->can_watermark());
 	}
 
-	/** Feature 146 (FR-146-06, S-146-10): a marker whose file is gone skips watermarking, logged as an unknown id. */
+	/** Feature 146 (FR-146-06): a marker whose file is gone skips watermarking, logged as an unknown id. */
 	public function testWatermarkerInitWithAMissingSiteImage(): void
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
