@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => '0 にリセット',
 
+        'load' => 'Load',
         'save' => '設定を保存',
         'saved' => '透かしの設定を保存しました。',
         'save_error' => '透かしの設定を保存できませんでした。',

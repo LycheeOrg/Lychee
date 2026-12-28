@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Réinitialiser à 0',
 
+        'load' => 'Charger',
         'save' => 'Enregistrer les paramètres',
         'saved' => 'Paramètres du filigrane enregistrés.',
         'save_error' => 'Échec de l’enregistrement des paramètres du filigrane.',

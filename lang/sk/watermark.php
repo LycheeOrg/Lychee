@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Obnoviť na 0',
 
+        'load' => 'Načítať',
         'save' => 'Uložiť nastavenia',
         'saved' => 'Nastavenia vodoznaku boli uložené.',
         'save_error' => 'Nastavenia vodoznaku sa nepodarilo uložiť.',

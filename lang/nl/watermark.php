@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Terugzetten naar 0',
 
+        'load' => 'Laden',
         'save' => 'Instellingen opslaan',
         'saved' => 'Watermerkinstellingen opgeslagen.',
         'save_error' => 'Opslaan van watermerkinstellingen is mislukt.',

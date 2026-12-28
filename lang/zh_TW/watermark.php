@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => '重設為 0',
 
+        'load' => 'Load',
         'save' => '儲存設定',
         'saved' => '浮水印設定已儲存。',
         'save_error' => '儲存浮水印設定失敗。',
