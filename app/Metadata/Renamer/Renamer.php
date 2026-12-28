@@ -107,6 +107,12 @@ class Renamer
 			return;
 		}
 
+		// The owner is a user too: their rules are both sets, apply them once.
+		if ($user_id === $config_manager->getValueAsInt('owner_id')) {
+			$before = false;
+			$after = false;
+		}
+
 		// Start with an empty collection
 		$rules = collect();
 		if ($before) {

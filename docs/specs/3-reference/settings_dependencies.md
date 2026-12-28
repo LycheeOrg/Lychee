@@ -141,8 +141,7 @@ enhanced header.
 
 | Setting | Requires | Reason |
 | --- | --- | --- |
-| `renamer_enforced`, `renamer_photo_title_enabled`, `renamer_album_title_enabled` | `renamer_enabled` | `Renamer` is a no-op when disabled. |
-| `renamer_enforced_before`, `renamer_enforced_after` | `renamer_enabled,renamer_enforced` | Position of the owner rules, which are only applied when enforced. |
+| `renamer_enforced`, `renamer_enforced_before`, `renamer_enforced_after`, `renamer_photo_title_enabled`, `renamer_album_title_enabled` | `renamer_enabled` | `Renamer` is a no-op when disabled. The before/after pair adds the owner rules to those of the user, and has no effect while `renamer_enforced` is on. |
 
 ### Mod Search
 

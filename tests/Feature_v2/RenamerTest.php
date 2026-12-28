@@ -23,6 +23,7 @@ use App\Metadata\Renamer\Renamer;
 use App\Models\Configs;
 use App\Models\RenamerRule;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
@@ -471,6 +472,72 @@ class RenamerTest extends BaseApiWithDataTest
 		$output = $renamer->handle($input);
 		// Should return unchanged since enforced_after only applies when user has rules
 		self::assertEquals('test string', $output);
+		$this->resetSe();
+	}
+
+	/**
+	 * With `renamer_enforced` on, both settings do nothing, so requiring it
+	 * would lock them on the settings page exactly when they have an effect.
+	 */
+	public function testEnforcedBeforeAndAfterOnlyRequireTheRenamer(): void
+	{
+		foreach (['renamer_enforced_before', 'renamer_enforced_after'] as $key) {
+			self::assertSame('renamer_enabled', Configs::query()->where('key', $key)->value('required_keys'), $key);
+		}
+	}
+
+	public function testRenamerAppliesTheRulesOfTheOwnerBeforeAndAfterThoseOfAUser(): void
+	{
+		$this->requireSe();
+		foreach (['renamer_enabled', 'renamer_enforced_before', 'renamer_enforced_after'] as $key) {
+			Configs::set($key, '1');
+		}
+		Configs::set('owner_id', $this->admin->id);
+
+		foreach ([[$this->admin->id, 'test', 'ADMIN'], [$this->userMayUpload1->id, 'ADMIN', 'test']] as [$owner_id, $needle, $replacement]) {
+			RenamerRule::factory()
+				->order(1)
+				->owner_id($owner_id)
+				->rule('rule')
+				->description('Rule')
+				->needle($needle)
+				->replacement($replacement)
+				->mode(RenamerModeType::ALL)
+				->create();
+		}
+
+		$renamer = new Renamer($this->userMayUpload1->id);
+		self::assertCount(3, $renamer->getRules());
+		self::assertEquals('ADMIN', $renamer->handle('test'));
+		$this->resetSe();
+	}
+
+	#[TestWith([['renamer_enforced_before']])]
+	#[TestWith([['renamer_enforced_after']])]
+	#[TestWith([['renamer_enforced_before', 'renamer_enforced_after']])]
+	public function testRenamerAppliesTheRulesOfTheOwnerOnceToTheirOwnPhotos(array $enabled): void
+	{
+		$this->requireSe();
+		Configs::set('renamer_enabled', '1');
+		foreach ($enabled as $key) {
+			Configs::set($key, '1');
+		}
+		Configs::set('owner_id', $this->admin->id);
+
+		foreach (['IMG_' => 'Rome IMG_', 'Rome' => 'Rome 2026'] as $needle => $replacement) {
+			RenamerRule::factory()
+				->order(RenamerRule::query()->count() + 1)
+				->owner_id($this->admin->id)
+				->rule('rule ' . $needle)
+				->description('Rule')
+				->needle($needle)
+				->replacement($replacement)
+				->mode(RenamerModeType::FIRST)
+				->create();
+		}
+
+		$renamer = new Renamer($this->admin->id);
+		self::assertEquals('Rome 2026 IMG_1234', $renamer->handle('IMG_1234'));
 		$this->resetSe();
 	}
 
