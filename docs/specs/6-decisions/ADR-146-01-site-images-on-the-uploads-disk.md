@@ -1,6 +1,6 @@
 # ADR-146-01: Site images in `site/` on the uploads disk, referenced by a `site:` marker in the setting
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-27
 - **Related features/specs:** Feature 146 (docs/specs/4-architecture/features/146-site-images/spec.md)
 - **Related open questions:** Q-146-01, Q-146-02

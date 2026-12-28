@@ -89,6 +89,7 @@ _Last updated: 2026-12-29_
 - [ ] T-146-17 – Docs and drift gate.  
   _Intent:_ knowledge map entry "Site images (Feature 146)", ADR-146-01 to Accepted, roadmap row, drift gate table in the plan; rollback note for the upgrade docs (copy `site/` from the active uploads disk, local or S3, then clear the site image settings, then roll back).  
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
+  _Status (2026-12-28):_ knowledge map, ADR, roadmap, drift gate and the full gate done (plan, drift gate report); the rollback note for the upgrade docs is left for later.
 
 ## Notes / TODOs
 - Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); Q-146-10 B (2026-12-29); no task waits on a question.
