@@ -26,15 +26,15 @@ _Last updated: 2026-12-29_
 
 ### I2 – Upload endpoint and config resource
 
-- [ ] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
+- [x] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
   _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, a PNG with a valid header and broken pixel data (nothing stored), over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
 
-- [ ] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
+- [x] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
   _Intent:_ `UploadSiteImageRequest` (authorize as `GetAllConfigsRequest`; rules `RequestAttribute::FILE_ATTRIBUTE` → `required`, `file`, `mimetypes:image/png,image/jpeg,image/webp`, `dimensions:min_width=1,min_height=1`, `max:10240`; the file taken in `processValidatedValues()`); `SiteImageController::upload` calls `SiteImages::store()`, which loads the file with `ImageHandler::load()` first and turns its `MediaFileOperationException` into `MediaFileUnsupportedException` (422) and returns `SiteImageResource`; `Route::post('/Settings::uploadSiteImage', …)->withoutMiddleware(['content_type:json'])->middleware(['content_type:multipart'])` next to `Settings::setCSS`, as `Album::tracks`. No `abort()`: a write failure throws `FileOperationException`.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
 
-- [ ] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
+- [x] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
   _Intent:_ `ConfigResource::$is_site_image` and `$preview_url`; `getAll` and `setConfigs` get `SiteImages` injected and pass it to `new ConfigCategoryResource($cat, $site_images)`, which passes it to each `new ConfigResource($config, $site_images)` (no `collect()` there, no service resolved inside a resource); `php artisan typescript:transform`.  
   _Verification commands:_ `php artisan test --filter=GetAllSettingsTest`, `make phpstan`, `vp run typecheck`.
 

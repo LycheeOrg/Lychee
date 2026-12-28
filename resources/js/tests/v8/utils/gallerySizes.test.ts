@@ -28,6 +28,8 @@ function config(key: string, value: string): App.Http.Resources.Models.ConfigRes
 		require_se: false,
 		order: 0,
 		required_keys: [],
+		is_site_image: false,
+		preview_url: null,
 	};
 }
 

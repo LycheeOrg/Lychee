@@ -9,6 +9,8 @@
 namespace App\Http\Resources\Models;
 
 use App\Models\ConfigCategory;
+use App\Models\Configs;
+use App\Services\SiteImages;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
@@ -25,18 +27,12 @@ class ConfigCategoryResource extends Data
 	public Collection $configs;
 	public int $priority;
 
-	public function __construct(ConfigCategory $c)
+	public function __construct(ConfigCategory $c, SiteImages $site_images)
 	{
 		$this->cat = $c->cat;
 		$this->name = $c->name;
 		$this->description = $c->description ?? '';
 		$this->priority = $c->order;
-		/** @disregard P1006 */
-		$this->configs = ConfigResource::collect($c->configs);
-	}
-
-	public static function fromModel(ConfigCategory $c): self
-	{
-		return new self($c);
+		$this->configs = $c->configs->map(fn (Configs $config): ConfigResource => new ConfigResource($config, $site_images));
 	}
 }

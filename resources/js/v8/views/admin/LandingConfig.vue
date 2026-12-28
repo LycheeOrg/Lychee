@@ -919,6 +919,8 @@ const heroColorConfig = computed<App.Http.Resources.Models.ConfigResource>(() =>
 	require_se: false,
 	order: null,
 	required_keys: [],
+	is_site_image: false,
+	preview_url: null,
 }));
 
 // Live preview

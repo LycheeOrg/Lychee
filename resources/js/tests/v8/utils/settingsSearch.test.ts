@@ -22,6 +22,8 @@ function config(key: string, documentation: string, details = "", extra: Partial
 		require_se: false,
 		order: null,
 		required_keys: [],
+		is_site_image: false,
+		preview_url: null,
 		...extra,
 	};
 }

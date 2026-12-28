@@ -18,6 +18,9 @@
 
 namespace Tests\Feature_v2\Settings;
 
+use App\Enum\StorageDiskType;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 class GetAllSettingsTest extends BaseApiWithDataTest
@@ -44,6 +47,26 @@ class GetAllSettingsTest extends BaseApiWithDataTest
 
 		$response = $this->actingAs($this->userMayUpload1)->getJson('Settings::getLanguages');
 		$this->assertForbidden($response);
+	}
+
+	/**
+	 * Feature 146 (FR-146-10, S-146-13): site image keys carry the upload flag and the preview of a marker.
+	 */
+	public function testSiteImageKeysCarryPreview(): void
+	{
+		$marker = 'site:abcdefghijklmnopqrstuvwx.png';
+		DB::table('configs')->where('key', '=', 'landing_logo')->update(['value' => $marker]);
+
+		$response = $this->actingAs($this->admin)->getJson('Settings');
+		$this->assertOk($response);
+
+		$configs = collect($response->json())->pluck('configs')->flatten(1)->keyBy('key');
+		self::assertTrue($configs['landing_logo']['is_site_image']);
+		self::assertSame(Storage::disk(StorageDiskType::LOCAL->value)->url('site/abcdefghijklmnopqrstuvwx.png'), $configs['landing_logo']['preview_url']);
+		self::assertTrue($configs['landing_background_landscape']['is_site_image']);
+		self::assertNull($configs['landing_background_landscape']['preview_url']);
+		self::assertFalse($configs['site_title']['is_site_image']);
+		self::assertNull($configs['site_title']['preview_url']);
 	}
 
 	public function testGetAllSettingsAdmin(): void

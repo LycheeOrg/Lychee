@@ -28,6 +28,7 @@ use App\Jobs\RecomputeAllAlbumBucketsJob;
 use App\Jobs\RecomputeAllPhotoBucketsJob;
 use App\Models\ConfigCategory;
 use App\Models\Configs;
+use App\Services\SiteImages;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -291,7 +292,7 @@ class SettingsController extends Controller
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
-	public function getAll(GetAllConfigsRequest $request, DockerVersionInfo $docker_info): Collection
+	public function getAll(GetAllConfigsRequest $request, DockerVersionInfo $docker_info, SiteImages $site_images): Collection
 	{
 		$editable_configs = ConfigCategory::with([
 			'configs' => fn ($query) => $query
@@ -309,7 +310,7 @@ class SettingsController extends Controller
 				->when(config('features.v8') === false, fn ($q) => $q->whereNotIn('key', self::V8_CONFIGS)),
 		])->orderBy('order', 'asc')->get();
 
-		return ConfigCategoryResource::collect($editable_configs->filter(fn ($cat) => $cat->configs->isNotEmpty())->values());
+		return $editable_configs->filter(fn ($cat) => $cat->configs->isNotEmpty())->values()->map(fn (ConfigCategory $cat): ConfigCategoryResource => new ConfigCategoryResource($cat, $site_images));
 	}
 
 	/**
@@ -317,7 +318,7 @@ class SettingsController extends Controller
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
-	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info): Collection
+	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info, SiteImages $site_images): Collection
 	{
 		$configs = $request->editable_configs;
 		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
@@ -346,7 +347,7 @@ class SettingsController extends Controller
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::SETTINGS);
 
-		return $this->getAll($request, $docker_info);
+		return $this->getAll($request, $docker_info, $site_images);
 	}
 
 	/**
