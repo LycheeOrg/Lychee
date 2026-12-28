@@ -121,6 +121,10 @@ export const paths: RoutePath[] = [
 		path: "/admin/landing-config",
 	},
 	{
+		name: "site-images",
+		path: "/admin/site-images",
+	},
+	{
 		name: "gallery-sizes",
 		path: "/admin/gallery-sizes",
 	},

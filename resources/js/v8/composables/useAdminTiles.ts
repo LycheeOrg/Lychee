@@ -177,6 +177,15 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			visible: computed(() => rights.value?.settings.can_edit ?? false),
 		},
 		{
+			key: "site-images",
+			group: "extensions",
+			label: "settings.site_image.title",
+			icon: "lucide:images",
+			to: "/admin/site-images",
+			isExternal: false,
+			visible: computed(() => rights.value?.settings.can_edit ?? false),
+		},
+		{
 			key: "gallery-sizes",
 			group: "extensions",
 			label: "gallery_sizes.title",

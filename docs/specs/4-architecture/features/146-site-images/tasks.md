@@ -72,11 +72,11 @@ _Last updated: 2026-12-29_
 
 ### I5 – Site images page
 
-- [ ] T-146-14 – Page and tile tests, red (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05, S-146-18 … S-146-21).  
+- [x] T-146-14 – Page and tile tests, red (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05, S-146-18 … S-146-21).  
   _Intent:_ `resources/js/tests/v8/views/admin/SiteImages.test.ts` with `SettingsService` and `SiteImageService` mocked: eight rows in the fixed order, thumbnail from `preview_url` or a URL value, placeholder for a photo ID, "No image" when empty; an upload marks the row changed and enables Save; Remove sets `''`; Save sends one `setConfigs` call with only the changed keys and shows the response's values; a failed upload shows the toast and leaves the row; a failed save shows the toast and keeps the changes; a background in `random_from_album` mode shows source and hint and no remove, and Save after an upload sends the marker and the mode `static`; in `static` mode a changed background is sent with its mode too; without SE the watermark rows are disabled, never sent, and labelled from `watermark.preview` when `getAll` leaves them out; button labels present. `resources/js/tests/composables/useAdminTiles.test.ts`: tile `site-images` visible with `settings.can_edit` only.  
   _Verification commands:_ `vp test` (those files, fail).
 
-- [ ] T-146-15 – Page, route and tile (FR-146-14, FR-146-15, FR-146-16, FR-146-17, DO-146-07).  
+- [x] T-146-15 – Page, route and tile (FR-146-14, FR-146-15, FR-146-16, FR-146-17, DO-146-07).  
   _Intent:_ `paths.ts` entry `site-images` → `/admin/site-images`, mapped to `SiteImages.vue` in `v8/router/routes.ts`; tile after `landing-config` in `useAdminTiles.ts`; `SiteImages.vue` with Nuxt UI components only (icon buttons in `UTooltip` with `aria-label`, the upload as in the editors of T-146-12), rows and changes as local state, one `setConfigs` call on Save, `is_se_enabled` from `LycheeState`.  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
