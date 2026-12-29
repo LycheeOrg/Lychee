@@ -225,7 +225,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 
 ### ~~Q-146-10~~ — All settings: upload on a background whose source is a photo or an album
 
-**Outcome (contributor 2026-12-29): B.** An upload on `landing_background_landscape` or `landing_background_portrait` in All settings also sets the background's mode field to `static`, as the Site images page does; the mode field shows URL, marked changed, and Save writes both keys (FR-146-07, S-146-14). Typing in a background field leaves its mode as it is, as today.
+**Outcome (contributor 2026-12-29): B.** An upload on `landing_background_landscape` or `landing_background_portrait` in All settings also sets the background's mode field to `static`, as the Site images page does, also when it shows `static` already, so a mode another editor changed since loading is overwritten too; the mode field shows URL, marked changed when the saved mode is another, and Save writes both keys (FR-146-07, S-146-14). Typing in a background field leaves its mode as it is, as today.
 
 **Context.** All settings edits each key on its own. The landing page reads a background by its mode: in a mode other than `static` the value is a photo or album ID, so a marker there gives that mode's fallback, as a URL typed there does today. The Site images page switches the mode with the upload (FR-146-16, Q-146-08 B). In the review of #5207 CodeRabbit asked for the same in All settings; the spec first stated the limit instead.
 
