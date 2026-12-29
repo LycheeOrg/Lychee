@@ -128,6 +128,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-29: CodeRabbit follow-up on #5207: All settings records `static` with every background upload, also when the mode field shows `static` already, so a mode another editor changed since the page loaded cannot turn the marker into an album ID (as FR-146-08 and FR-146-16 send the mode with every changed background).
 - 2026-12-29: second CodeRabbit follow-up on #5207: a reload drops a pending mode equal to the saved one (FR-139-17), so after an upload on a `static` background, a General write and a mode changed elsewhere, Save would send the marker alone; Save in `Settings.vue` now sends `static` for the mode of each background it sends with a marker whose mode has no pending edit, as the Site images page pairs them on Save (FR-146-07, S-146-14, T-146-11, T-146-12).
 - 2026-12-29: third CodeRabbit follow-up on #5207: inferring `static` on Save overrode a reverted mode and a typed marker, and sent a mode the field did not show; instead the settings store keeps the mode beside a pending marker pending through a reload (`applyConfigs` in `SettingsState.ts`), so the mode field shows what Save sends and a revert stays a revert (FR-146-07, S-146-14, T-146-11, T-146-12).
+- 2026-12-29: fourth CodeRabbit follow-up on #5207, wording only: a marker the reload returns as stored no longer takes its mode with it; the mode stays pending as any edit while it differs from the stored one (S-146-14, T-146-11).
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
