@@ -58,3 +58,13 @@ parameters:
 			message: '#^Parameter \#(1 \$connection|6 \$lottery) of class App\\Services\\Cache\\TransactionSafeDatabaseLock constructor expects#'
 			path: app/Services/Cache/TransactionSafeDatabaseStore.php
 			count: 2
+		# PHPStan 2.4.1 regression on calls with a union receiver (bleedingEdge): https://github.com/phpstan/phpstan/issues/16085
+		# PHPStan reports these entries once they no longer match, so the run fails when a fixed release lands: remove them then.
+		-
+			identifier: argument.type
+			message: '#^Parameter \#2 \$callback of method Illuminate\\Database\\Eloquent\\Builder<App\\Models\\Album>::when\(\) expects null, Closure given\.$#'
+			path: app/Policies/AlbumQueryPolicy.php
+		-
+			identifier: arguments.count
+			message: '#^Method Illuminate\\Database\\Eloquent\\Relations\\Relation<.+>::get\(\) invoked with 0 parameters, 1-2 required\.$#'
+			path: app/Actions/Album/ZipChunkCount.php
