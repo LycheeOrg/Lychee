@@ -51,6 +51,7 @@ class PagesTest extends BaseApiWithDataTest
 			'/admin/jobs',
 			'/admin/users',
 			'/admin/maintenance',
+			'/admin/site-images',
 			'/profile',
 			'/sharing',
 		])->each(function ($addr): void {
