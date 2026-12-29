@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 /**
- * Class InvalidDirectoryException.
- *
  * Indicates that the front-end provided a string which should point to a
  * valid directory but doesn't.
  * Returns status code 422 (Unprocessable entity) to an HTTP client.

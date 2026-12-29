@@ -15,8 +15,6 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Class RestrictApiDocsAccess.
- *
  * White label installs must not expose the existence of the API docs,
  * so the route is hidden entirely (404) instead of merely unauthorized.
  */

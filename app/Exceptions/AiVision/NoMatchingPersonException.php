@@ -14,8 +14,6 @@ use App\Exceptions\BaseLycheeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * NoMatchingPersonException.
- *
  * Thrown when a selfie could not be resolved to a Person:
  * no face matched, the best match is below the confidence threshold,
  * or the matched face is not assigned to any Person.

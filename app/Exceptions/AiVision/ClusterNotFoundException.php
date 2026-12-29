@@ -14,8 +14,6 @@ use App\Exceptions\BaseLycheeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ClusterNotFoundException.
- *
  * Thrown when a face cluster does not exist, or has no unassigned,
  * non-dismissed faces accessible to the current user.
  *

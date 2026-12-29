@@ -17,8 +17,6 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface as HttpException;
 
 /**
- * Class MigrationHandler.
- *
  * If the exception {@link MigrationRequiredException} or
  * {@link MigrationAlreadyCompletedException} is thrown, this handler
  * redirects to the migration or home page.

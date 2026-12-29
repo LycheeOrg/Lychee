@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * NoWriteAccessOnLogsExceptions.
- *
  * Indicates any error related to the access rights on the logs.
  * Basically we crash because we couldn't write and that create an infinite loop.
  */

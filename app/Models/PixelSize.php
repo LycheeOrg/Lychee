@@ -14,8 +14,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class PixelSize.
- *
  * Represents a global pixel size catalogue entry. Administrators define
  * available pixel sizes (dimensions in pixels) here; per-purchasable
  * prices are stored in the `purchasable_pixel_sizes` table.

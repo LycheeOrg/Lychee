@@ -17,8 +17,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Money\Money;
 
 /**
- * Class PurchasablePixelSize.
- *
  * Represents a per-purchasable pixel size assignment with price.
  * Each row links a Purchasable to a PixelSize from the global catalogue
  * and defines the price for that combination.

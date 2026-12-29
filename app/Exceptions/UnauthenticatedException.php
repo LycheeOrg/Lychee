@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * UnauthenticatedException.
- *
  * Returns status code 401 (Unauthorized) to an HTTP client.
  * _Note:_ Due to historic reasons the name of the HTTP Status Code 401
  * is "unauthorized", but actually means "unauthenticated".

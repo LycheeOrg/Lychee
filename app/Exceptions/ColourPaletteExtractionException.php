@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ColourPaletteExtractionException.
- *
  * This exception is thrown, if the colour palette extraction fails.
  * It returns status code 500 (Internal Server Error) to the HTTP client.
  */

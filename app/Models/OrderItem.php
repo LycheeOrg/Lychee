@@ -19,8 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Money\Money;
 
 /**
- * Class OrderItem.
- *
  * Represents an individual item within a purchase order in the webshop system.
  * Each order item corresponds to a specific photo or album being purchased with
  * a particular size variant and license type combination.

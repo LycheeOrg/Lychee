@@ -14,8 +14,6 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface as HttpException;
 
 /**
- * Class ViteManifestNotFoundHandler.
- *
  * If vite manifest is not found, indicate user must run "npm run dev" rather than a big error message.
  */
 class ViteManifestNotFoundHandler implements HttpExceptionHandler

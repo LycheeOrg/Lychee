@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * PhotoCollectionEmptyException.
- *
  * This exception is thrown, if a user request a frame but no pictures can be found.
  * We throw an error 500 because it is likely to be a server error.
  */

@@ -17,8 +17,6 @@ use InvalidArgumentException;
 use function Safe\preg_match;
 
 /**
- * Trait UTCBasedTimes.
- *
  * This model stores all timestamps without timezone information relative to
  * UTC in the database.
  *
