@@ -1,8 +1,8 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Ready – Q-146-01 … Q-146-09 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, the others A); implementation not started  
-_Last updated:_ 2026-12-28
+_Status:_ Ready – Q-146-01 … Q-146-10 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, Q-146-10 B, the others A); implementation not started  
+_Last updated:_ 2026-12-29
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
@@ -32,7 +32,7 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
   - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` locks the site image key rows for the read, the file check and the update, and again after the commit for the reference recheck and the delete; a save that writes a marker either commits first (the recheck keeps the file) or waits and gets a 422 (FR-146-11). The test suite runs SQLite in one process, so the interleaving is checked in review; the 422 for a missing file is tested.
   - Rolling back to a release without this feature while site images are saved → the older Watermarker reads a marker as an unknown photo ID and skips, and an older Ghostbuster with deletion on removes `site/` files as orphans → the upgrade notes say to first copy `site/` from the active uploads disk (local `uploads/site/` or the S3 bucket), then clear the site image settings (clearing deletes the files, FR-146-11), then roll back (T-146-17).
   - The Site images page and the in-place editors edit the same settings → each loads `getAll` when opened and sends its site image keys (and the background modes) only when changed, so the last save wins per key and an editor left open never resends a marker whose file a later save deleted (422, FR-146-11). Today `LandingConfig.vue` sends both backgrounds and `WatermarkPreview.vue` the light watermark on every save; FR-146-08 and FR-146-09 change that, a background always together with its mode (T-146-11, T-146-12).
-  - An upload on a background whose source is a photo or an album changes the landing page source → the row says so before the upload, and both keys are written only on Save (FR-146-16, Q-146-08 B).
+  - An upload on a background whose source is a photo or an album changes the landing page source → on the Site images page the row says so before the upload, in All settings the mode field shows URL, marked changed, after the upload, and both keys are written only on Save (FR-146-07, FR-146-16, Q-146-08 B, Q-146-10 B).
   - Without SE the watermark rows cannot be saved → locked in the UI (FR-146-17); `ConfigKeyRequireSupportRule` rejects level-1 writes on the server as today.
   - The `images` disk does not throw on a failed write or delete → `store()` and `release()` check the return value as well as catching (FR-146-01, FR-146-11).
   - A file with a valid header and broken pixel data → `store()` decodes it with `ImageHandler::load()` before writing; one decode per admin upload (FR-146-01).
@@ -61,8 +61,8 @@ _Drift gate record: pending (implementation not started)._
    - _Commands:_ `php artisan test --filter=` each class above, `make phpstan`.
    - _Exit:_ every key shows the uploaded file; replaced files are gone.
 4. **I4 – Editors and strings** (FR-146-07, FR-146-08, FR-146-09, FR-146-13, NFR-146-04, NFR-146-05)
-   - _Preconditions:_ I2; Q-146-06 answered.
-   - _Steps:_ red: `SiteImageField.test.ts` (S-146-14), `LandingBackgroundField.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
+   - _Preconditions:_ I2; Q-146-06, Q-146-10 answered.
+   - _Steps:_ red: `SiteImageField.test.ts` and the `ConfigGroup.test.ts` cases (S-146-14), `LandingBackgroundField.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch with the mode switch on a background upload, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every editor uploads and previews.
 5. **I5 – Site images page** (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05)
@@ -124,6 +124,7 @@ _Drift gate record: pending (implementation not started)._
 - 2026-12-28: CodeRabbit follow-up on #5207: a background sent without its mode could land under a mode another editor changed since (a marker read as an album ID), so FR-146-08 sends a background and its mode both or neither.
 - 2026-12-28: CodeRabbit follow-up on #5207: S-146-20 let the Site images page send a background without its mode in `static` mode; FR-146-16 and S-146-20 now send the mode with every changed background.
 - 2026-12-28: CodeRabbit asked the same for All settings; FR-146-07 now states the limit instead: All settings edits each key on its own as today (a URL typed into a background in album mode behaves the same), and the Site images page is where an upload switches the mode.
+- 2026-12-29: Q-146-10 logged and answered B by the contributor: in All settings too an upload on a background whose source is a photo or an album switches the source to URL, as on the Site images page (FR-146-07, S-146-14, T-146-11, T-146-12); typing in the field still leaves the mode as it is.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).

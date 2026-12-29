@@ -15,6 +15,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 | ~~Q-146-07~~ | 146 | Medium | Site images page, when a change is written: one Save button for the page (A); each upload or remove saved at once (B) | Resolved (A; contributor 2026-12-28, spec FR-146-15, S-146-19) | 2026-12-28 | 2026-12-28 |
 | ~~Q-146-08~~ | 146 | Medium | Site images page, a background whose source is a photo or an album: row shown without upload (A); an upload switches the source to URL (B); row left out (C) | Resolved (B; contributor 2026-12-28, spec FR-146-16, UI-146-05, S-146-20) | 2026-12-28 | 2026-12-28 |
 | ~~Q-146-09~~ | 146 | Medium | Site images page without SE: watermark rows hidden (A); shown but locked (B) | Resolved (B; contributor 2026-12-28, spec FR-146-17, UI-146-06, S-146-21) | 2026-12-28 | 2026-12-28 |
+| ~~Q-146-10~~ | 146 | Medium | All settings, an upload on a background whose source is a photo or an album: source left as it is, limit stated (A); source switched to URL as on the Site images page (B) | Resolved (B; contributor 2026-12-29, spec FR-146-07, S-146-14) | 2026-12-29 | 2026-12-29 |
 
 ## Question Details
 
@@ -221,3 +222,21 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Spec impact: FR-146-17, UI-146-06, S-146-21.
 - Pros: ✅ the page always lists the same eight rows; ✅ shows what SE adds, as the `require_se` labels in All settings.
 - Cons: ❌ two rows that cannot be used without SE; ❌ without SE preview `getAll` returns no value for them, so they show labels only.
+
+### ~~Q-146-10~~ — All settings: upload on a background whose source is a photo or an album
+
+**Outcome (contributor 2026-12-29): B.** An upload on `landing_background_landscape` or `landing_background_portrait` in All settings also sets the background's mode field to `static`, as the Site images page does; the mode field shows URL, marked changed, and Save writes both keys (FR-146-07, S-146-14). Typing in a background field leaves its mode as it is, as today.
+
+**Context.** All settings edits each key on its own. The landing page reads a background by its mode: in a mode other than `static` the value is a photo or album ID, so a marker there gives that mode's fallback, as a URL typed there does today. The Site images page switches the mode with the upload (FR-146-16, Q-146-08 B). In the review of #5207 CodeRabbit asked for the same in All settings; the spec first stated the limit instead.
+
+**Option A (recommended): source left as it is, limit stated.**
+- Idea: All settings stays key by key; FR-146-07 states that an upload in another mode shows the fallback.
+- Spec impact: one sentence in FR-146-07.
+- Pros: ✅ no field changes another; ✅ behaves as a URL typed there today.
+- Cons: ❌ an upload the landing page does not show; ❌ All settings and the Site images page differ for the same action.
+
+**Option B: source switched to URL.**
+- Idea: the upload also fills the background's mode with `static`; the mode field shows the change, which can be reverted before Save.
+- Spec impact: FR-146-07, S-146-14, T-146-11, T-146-12.
+- Pros: ✅ the landing page shows what was uploaded; ✅ same as the Site images page.
+- Cons: ❌ the landing page no longer shows the photo or album it showed before (visible in the mode field before Save); ❌ the mode field has to follow an edit made by another field.

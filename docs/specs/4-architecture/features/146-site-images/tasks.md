@@ -1,7 +1,7 @@
 # Feature 146 Tasks – Site Images
 
-_Status: Ready – Q-146-01 … Q-146-09 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, the others A)_  
-_Last updated: 2026-12-28_
+_Status: Ready – Q-146-01 … Q-146-10 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, Q-146-10 B, the others A)_  
+_Last updated: 2026-12-29_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -59,11 +59,11 @@ _Last updated: 2026-12-28_
 ### I4 – Editors and strings
 
 - [ ] T-146-11 – Editor tests, red (FR-146-07, FR-146-08, FR-146-09, NFR-146-05, S-146-14 … S-146-16).  
-  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `LandingBackgroundField.test.ts` (button only in `static` mode; upload sets `value` and `resolvedUrl` and the watcher keeps the URL; a saved marker and a marker copied from another key show their `preview_url`; an unknown marker gives `''`; a URL passes as today; `LandingConfig` saves a background and its mode both or neither: neither when both are unchanged, both when only one changed); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview; saved marker shows `preview_url`; refresh and Enter on a marker call no `getPhoto()`; refresh on a saved marker reloads `getAll`; unknown marker shows the load error; save without `watermark_photo_id` when unchanged, with it when changed). `SiteImageService` mocked.  
+  _Intent:_ `SiteImageField.test.ts` (upload emits `filled` with the marker, thumbnail from `preview_url`, failed upload shows a toast and keeps the value, labels present); `ConfigGroup.test.ts` (an upload on a background whose mode is not `static` also fills the mode with `static` and the mode field shows it; in `static` mode, and when typing, only the background is filled); `LandingBackgroundField.test.ts` (button only in `static` mode; upload sets `value` and `resolvedUrl` and the watcher keeps the URL; a saved marker and a marker copied from another key show their `preview_url`; an unknown marker gives `''`; a URL passes as today; `LandingConfig` saves a background and its mode both or neither: neither when both are unchanged, both when only one changed); `WatermarkPreview.siteImage.test.ts` (upload sets input and preview; saved marker shows `preview_url`; refresh and Enter on a marker call no `getPhoto()`; refresh on a saved marker reloads `getAll`; unknown marker shows the load error; save without `watermark_photo_id` when unchanged, with it when changed). `SiteImageService` mocked.  
   _Verification commands:_ `vp test` (those files, fail).
 
 - [ ] T-146-12 – Service and editors (FR-146-07, FR-146-08, FR-146-09, DO-146-06).  
-  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first); the same button in `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09); `save()` in `LandingConfig.vue` and `WatermarkPreview.vue` sends those keys only when changed, a background always with its mode (FR-146-08, FR-146-09).  
+  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageField.vue` (layout of `StringField.vue`, `UFileUpload` whose default slot renders a `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, 32 px thumbnail); `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first), and an upload on a background also fills its mode with `static` when the mode is another, which the mode field (`SliderField.vue`) shows (FR-146-07); the same button in `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and next to both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09); `save()` in `LandingConfig.vue` and `WatermarkPreview.vue` sends those keys only when changed, a background always with its mode (FR-146-08, FR-146-09).  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
 - [ ] T-146-13 – Strings (FR-146-13, S-146-17).  
@@ -91,4 +91,4 @@ _Last updated: 2026-12-28_
   _Verification commands:_ full gate of AGENTS.md: `vendor/bin/php-cs-fixer fix`, `vp check --fix`, `vp run typecheck`, `php artisan test --filter=` each class above, `make phpstan`.
 
 ## Notes / TODOs
-- Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); no task waits on a question.
+- Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); Q-146-10 B (2026-12-29); no task waits on a question.
