@@ -1,7 +1,7 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Ready – Q-146-01 … Q-146-10 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, Q-146-10 B, the others A); implementation not started  
+_Status:_ Testing – I1 … I5 and the in-repo parts of I6 done; browser check of the Site images page (T-146-16) open, the rollback note for the upgrade docs (T-146-17) goes to the docs site with the implementation PR  
 _Last updated:_ 2026-12-29
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -15,7 +15,7 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
 
 ## Dependencies & Interfaces
 - Backend: `app/Enum/` (new `SiteImageKey`), `app/Services/` (new `SiteImages`), `app/Http/Requests/Settings/` (new `UploadSiteImageRequest`), `app/Http/Controllers/Admin/` (new `SiteImageController`), `app/Http/Resources/Models/` (new `SiteImageResource`, `ConfigResource`), `routes/api_v2.php`, `app/Http/Controllers/Admin/SettingsController.php` (`setConfigs`), `app/Http/Resources/GalleryConfigs/InitConfig.php`, `app/Http/Resources/GalleryConfigs/LandingPageResource.php`, `app/View/Components/Meta.php`, `app/Image/Watermarker.php`, `app/Actions/Diagnostics/Pipes/Checks/WatermarkerEnabledCheck.php`, `app/Console/Commands/Ghostbuster.php`.
-- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageField.vue`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/v8/views/admin/` (new `SiteImages.vue`), `resources/js/router/paths.ts`, `resources/js/v8/router/routes.ts`, `resources/js/v8/composables/useAdminTiles.ts`, `resources/js/lychee.d.ts` (regenerated).
+- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageUpload.vue`, `StringField.vue` slots), `resources/js/stores/` (new `SiteImagesState.ts`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/LandingConfig.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/v8/views/admin/` (new `SiteImages.vue`), `resources/js/router/paths.ts`, `resources/js/v8/router/routes.ts`, `resources/js/v8/composables/useAdminTiles.ts`, `resources/js/lychee.d.ts` (regenerated).
 - Nuxt UI `UFileUpload`, `UButton`; Laravel `Storage`, `UrlGenerator`. No new dependency.
 - Tests: PHPUnit (`Unit`, `Feature_v2`, `ImageProcessing`), Vitest (`resources/js/tests/**/*.test.ts`).
 
@@ -29,7 +29,7 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
   - S3 temporary links in cached responses (`InitConfig`, landing) expire like photo links do today → same behaviour as photos; no new handling.
   - An upload left unsaved is removed by a Ghostbuster run in between → acceptable: re-upload; Ghostbuster runs only by hand.
   - The settings editors put a marker where a URL or photo ID is expected (landing preview, watermark preview) → FR-146-08 and FR-146-09 say how each editor turns a marker into a URL; S-146-15 and S-146-16 test load, upload, refresh and Enter.
-  - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` locks the site image key rows for the read, the file check and the update, and again after the commit for the reference recheck and the delete; a save that writes a marker either commits first (the recheck keeps the file) or waits and gets a 422 (FR-146-11). The test suite runs SQLite in one process, so the interleaving is checked in review; the 422 for a missing file is tested.
+  - Two saves that touch site image keys at once could delete a file the other one just referenced → `setConfigs` locks the site image key rows for the read, the file check and the update, and again after the commit for the reference recheck and the delete; a save that writes a marker either commits first (the recheck keeps the file) or waits and gets a 422 (FR-146-11). The test suite runs SQLite in one process, so the interleaving is checked in review; the 422 for a missing file is tested. On SQLite, a supported production database, `lockForUpdate()` is a no-op, so there the window stays open (a save can keep a marker whose file another save or Ghostbuster just deleted); admin-only and small, accepted.
   - Rolling back to a release without this feature while site images are saved → the older Watermarker reads a marker as an unknown photo ID and skips, and an older Ghostbuster with deletion on removes `site/` files as orphans → the upgrade notes say to first copy `site/` from the active uploads disk (local `uploads/site/` or the S3 bucket), then clear the site image settings (clearing deletes the files, FR-146-11), then roll back (T-146-17).
   - The Site images page and the in-place editors edit the same settings → each loads `getAll` when opened and sends its site image keys (and the background modes) only when changed, so the last save wins per key and an editor left open never resends a marker whose file a later save deleted (422, FR-146-11). Today `LandingConfig.vue` sends both backgrounds and `WatermarkPreview.vue` the light watermark on every save; FR-146-08 and FR-146-09 change that, a background always together with its mode (T-146-11, T-146-12).
   - An upload on a background whose source is a photo or an album changes the landing page source → on the Site images page the row says so before the upload, in All settings the mode field shows URL after the upload, marked changed when the saved mode is another, and Save writes both keys, the `static` kept pending through a reload (FR-146-07, FR-146-16, Q-146-08 B, Q-146-10 B).
@@ -43,7 +43,7 @@ After the last task: re-read FR/NFR/S rows against code and tests, record a Requ
 
 ### Drift gate report – 2026-12-28
 
-Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-146-15, on the last commit of I4.
+Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-146-17, on the last commit of I4; rows for FR-146-14 … 17 and the editor saves added after I5 (2026-12-29).
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
@@ -53,12 +53,15 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 | FR-146-05 | `InitConfig`, `LandingPageResource` (`resolveBackgroundUrl()` takes the service), `Meta` | `ConfigTest`, `LandingPageContentTest`, `MetaTest` |
 | FR-146-06 | `Watermarker::find_watermark_file()` (one `FlysystemFile` per tone, cached per value), `WatermarkerEnabledCheck` | `WatermarkerTest`, `WatermarkLightDarkTest`, `WatermarkerDiagnosticTest` |
 | FR-146-07 | `StringField.vue` (`leading` / `trailing` slots), `SiteImageUpload.vue`, `ConfigGroup.vue` branch, `SiteImagesState.preview()` | `SiteImageUpload.test.ts`, `ConfigGroup.test.ts` |
-| FR-146-08 | `LandingBackgroundField.vue`, `LandingConfig.vue`, `stores/SiteImagesState.ts` | `LandingBackgroundField.test.ts` |
-| FR-146-09 | `WatermarkPreview.vue` (`loadOriginal()` marker branch, `refresh()`, `uploaded()`), `stores/SiteImagesState.ts` | `WatermarkPreview.siteImage.test.ts` |
+| FR-146-08 | `LandingBackgroundField.vue`, `LandingConfig.vue` (`backgroundConfigs()`: a background and its mode both or neither), `stores/SiteImagesState.ts` | `LandingBackgroundField.test.ts`, `LandingConfig.test.ts` |
+| FR-146-09 | `WatermarkPreview.vue` (`loadOriginal()` marker branch, `refresh()`, `uploaded()`, `watermark_photo_id` only when changed), `stores/SiteImagesState.ts` | `WatermarkPreview.siteImage.test.ts`, `WatermarkPreview.test.ts` |
 | FR-146-10 | `ConfigResource` (`is_site_image`, `preview_url`), `ConfigCategoryResource`, `SettingsController::getAll()` / `setConfigs()` hand the service down; `resources/js/lychee.d.ts` | `GetAllSettingsTest::testSiteImageKeysCarryPreview` |
 | FR-146-11 | `SettingsController::setConfigs()` (`updateConfigs()` under `SiteImages::lock()`), `SiteImages::rejectMissingFiles()` / `release()` | `UpdateSettingsTest` (replace, clear, shared file, missing file, failing delete, failing cleanup) |
 | FR-146-12, NFR-146-03 | `Ghostbuster::isInUse()` `site/` branch, `deleteOrphan()` under the row lock | `GhostbusterTest::testKeepsSiteImages` |
 | FR-146-13, NFR-146-05 | `lang/<26 locales>/settings.php` (`site_image.*`); button `aria-label`, thumbnail `alt` | `LangTest`, `SiteImageUpload.test.ts`, `ConfigGroup.test.ts` |
+| FR-146-14, FR-146-15 | `v8/views/admin/SiteImages.vue` (rows, `changes`, `save()`), route `site-images` in `router/paths.ts` and `v8/router/routes.ts`, tile in `v8/composables/useAdminTiles.ts` | `SiteImages.test.ts`, `v8/composables/useAdminTiles.test.ts` |
+| FR-146-16 | `SiteImages.vue` (`mode()`, `otherSource()`, the `_mode` = `static` entry in `changes`) | `SiteImages.test.ts` |
+| FR-146-17 | `SiteImages.vue` (`locked()` from `LycheeState.is_se_enabled`, labels from `watermark.preview` when `getAll` leaves the keys out) | `SiteImages.test.ts` |
 | NFR-146-04 | no change to `package.json` or `composer.json` | review |
 | NFR-146-06 | files under `uploads/site/` (Docker volume) | plan assumption |
 
@@ -80,7 +83,16 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 
 **Not verified here.** A save with a real SE licence. MySQL and PostgreSQL runs of the new test classes (CI). An upload to a real S3 bucket (the S3 branch is tested with a faked disk).
 
-**Left for later.** The rollback note for the upgrade docs of T-146-15 (copy `site/` from the active uploads disk, clear the site image settings, then roll back).
+**Interpretations of I5 (low impact, no question logged).**
+- A failed `getAll` leaves the page without rows and the error to the global error overlay; `SettingsService` has no error toast of its own.
+- The changed icon is `ResetField`, as in All settings: a click reverts the row to the loaded value.
+- Upload and remove sit in one `fieldset`, disabled while the row is locked or a save runs; locked watermark rows stay out of the save because they never change.
+- The upload button shows its label as a tooltip in all four places (All settings, both editors, the page), as the remove button does.
+- The tests of the landing editor's save and of the tile sit in new files, `LandingConfig.test.ts` and `v8/composables/useAdminTiles.test.ts`; the Feature 140 case in `WatermarkPreview.test.ts` now expects no `watermark_photo_id` when it is unchanged (FR-146-09).
+
+**Results after I5 (2026-12-29).** `vp test` 180 files, 1567 tests passed; `vp run typecheck` clean; `vp check --fix` 0 errors; PHP `LangTest`, `SiteImagesTest`, `ConfigTest`, `LandingPageContentTest`, `MetaTest`: 108 passed (594 assertions).
+
+**Left for later.** The browser check of the Site images page (T-146-16). The rollback note for the upgrade docs (T-146-17) is written for the docs site (copy `site/` from the active uploads disk, clear the site image settings, then roll back) and goes out with the implementation PR.
 
 ## Increment Map
 
@@ -101,12 +113,12 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
    - _Exit:_ every key shows the uploaded file; replaced files are gone.
 4. **I4 – Editors and strings** (FR-146-07, FR-146-08, FR-146-09, FR-146-13, NFR-146-04, NFR-146-05)
    - _Preconditions:_ I2; Q-146-06, Q-146-10 answered.
-   - _Steps:_ red: `SiteImageField.test.ts` and the `ConfigGroup.test.ts` cases (S-146-14), `LandingBackgroundField.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch with the mode switch on a background upload, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
+   - _Steps:_ red: `SiteImageUpload.test.ts` and `ConfigGroup.test.ts` (S-146-14), `LandingBackgroundField.test.ts` and `LandingConfig.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageUpload.vue` and the `StringField.vue` slots, the `ConfigGroup.vue` branch before the generic string branch with the mode switch on a background upload, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every editor uploads and previews.
 5. **I5 – Site images page** (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05)
    - _Preconditions:_ I2 (resource fields, upload endpoint), I4 (`site-image-service.ts`, strings); Q-146-06 … Q-146-09 answered.
-   - _Steps:_ red: `SiteImages.test.ts` (S-146-18 … S-146-21), the tile case in `useAdminTiles.test.ts`. Then the route in `paths.ts` and `routes.ts`, the tile, `SiteImages.vue`.
+   - _Steps:_ red: `SiteImages.test.ts` (S-146-18 … S-146-21), the tile case in `v8/composables/useAdminTiles.test.ts`. Then the route in `paths.ts` and `routes.ts`, the tile, `SiteImages.vue`.
    - _Commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
    - _Exit:_ the page lists, uploads, removes and saves; backgrounds outside `static` switch on Save; watermark rows locked without SE.
 6. **I6 – Gate and docs**
@@ -169,9 +181,10 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 - 2026-12-29: third CodeRabbit follow-up on #5207: inferring `static` on Save overrode a reverted mode and a typed marker, and sent a mode the field did not show; instead the settings store keeps the mode beside a pending marker pending through a reload (`applyConfigs` in `SettingsState.ts`), so the mode field shows what Save sends and a revert stays a revert (FR-146-07, S-146-14, T-146-11, T-146-12).
 - 2026-12-29: fourth CodeRabbit follow-up on #5207, wording only: a marker the reload returns as stored no longer takes its mode with it; the mode stays pending as any edit while it differs from the stored one (S-146-14, T-146-11).
 
-- 2026-12-28: implementation I1 … I4 (`cf2d5b6a`, `8201db6b`, `c04aabe9`, `a9872c65`), each test-first; knowledge map entry, ADR-146-01 Accepted, roadmap row Testing, drift gate above. Browser check and the rollback note for the upgrade docs left for later.
-- 2026-12-28: browser check (T-146-14) at 390 and 1280 px, light and dark: passed, see tasks.md.
-- 2026-12-28: review fixes. Backend (`eb9c10dd`): `release()` catches and logs its own failure, `SiteImages::rejectMissingFiles()` holds the missing-file check, `setConfigs` always runs lock → check → update in one transaction, `SiteImages::isMarker()` replaces the inline `site:` checks, the 422 text names no config key and sits under `configs`, scenario IDs in four test comments corrected, empty `public/uploads/site/index.html` keeps the folder, SQLite note (`lockForUpdate()` is a no-op there) in FR-146-11, FR-146-12 and the risks. Frontend: `SiteImageField.vue` removed, All settings uses `StringField.vue` with a `leading` slot (20 px thumbnail on mid-grey, so white and black logos both show, or an image icon) and a `trailing` slot (upload button), the landing and watermark editors put the same button in their input's trailing slot, the button shows `loading` while the upload runs, and the hint toast shows only on 422 or 413. Re-check in a throwaway install at 390 and 1280 px, light and dark: site image inputs as wide as the plain string inputs (151 px at 390, 396 px at 1280, before 71 px at 390), thumbnail 20 × 20 px, upload button 28 px inside the input, text padding 36 px each side and 64 px on the right with the changed icon, no horizontal scroll.
+- 2026-12-28: implementation I1 … I4, each test-first; knowledge map entry, ADR-146-01 Accepted, roadmap row Testing, drift gate above. Browser check and the rollback note for the upgrade docs left for later.
+- 2026-12-28: browser check of the editors (then T-146-14, now part of T-146-16) at 390 and 1280 px, light and dark: passed, see tasks.md.
+- 2026-12-28: review fixes. Backend: `release()` catches and logs its own failure, `SiteImages::rejectMissingFiles()` holds the missing-file check, `setConfigs` always runs lock → check → update in one transaction, `SiteImages::isMarker()` replaces the inline `site:` checks, the 422 text names no config key and sits under `configs`, scenario IDs in four test comments corrected, empty `public/uploads/site/index.html` keeps the folder, SQLite note (`lockForUpdate()` is a no-op there) in FR-146-11, FR-146-12 and the risks. Frontend: `SiteImageField.vue` removed, All settings uses `StringField.vue` with a `leading` slot (20 px thumbnail on mid-grey, so white and black logos both show, or an image icon) and a `trailing` slot (upload button), the landing and watermark editors put the same button in their input's trailing slot, the button shows `loading` while the upload runs, and the hint toast shows only on 422 or 413. Re-check in a throwaway install at 390 and 1280 px, light and dark: site image inputs as wide as the plain string inputs (151 px at 390, 396 px at 1280, before 71 px at 390), thumbnail 20 × 20 px, upload button 28 px inside the input, text padding 36 px each side and 64 px on the right with the changed icon, no horizontal scroll.
+- 2026-12-29: implementation rebased onto the page update of the spec (#5207 up to the All settings limit of FR-146-07). I5 test-first: the strings, the upload tooltip, `SiteImages.vue` with route and tile; the editors send site image keys only when changed (FR-146-08, FR-146-09). Own review found the page's changed icon was a clickable icon the keyboard never reaches; it is now `ResetField`. Spec, plan and tasks brought in line with the code: `StringField.vue` slots instead of `SiteImageField.vue`, the lock on every save, the SQLite note, test file names, the I5 interpretations above.
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
