@@ -186,7 +186,7 @@
 								<UIcon v-else name="lucide:image" class="size-5 text-dimmed" />
 							</template>
 							<template #trailing="{ set }">
-								<SiteImageUpload @uploaded="(image) => set(image.value)" />
+								<SiteImageUpload @uploaded="(image) => uploaded(config.key, image.value, set)" />
 							</template>
 						</StringField>
 						<PasswordField v-else-if="config.type === 'password'" :config="config" @filled="filled" @reset="reset" />
@@ -296,6 +296,15 @@ function reset(configKey: string) {
 
 function filled(key: string, value: string) {
 	emits("filled", key, value);
+}
+
+// An upload is a URL: a background's source goes to URL with it, also when it shows URL already, as another editor
+// may have changed the source since; else the landing page reads the upload as a photo or album ID (FR-146-07).
+function uploaded(key: string, value: string, set: (value: string) => void) {
+	set(value);
+	if (props.allConfigs.some((c) => c.key === `${key}_mode`)) {
+		emits("filled", `${key}_mode`, "static");
+	}
 }
 
 // Prefers the not-yet-saved edit for a key (if any) over its last-saved value, so toggling a

@@ -59,7 +59,7 @@ const props = defineProps<{
 	details?: string;
 }>();
 
-const { startValue } = useSettingsStore();
+const { startValue, pendingValue } = useSettingsStore();
 const val = ref<string>(startValue(props.config));
 const options = ref(props.config.type.split("|"));
 
@@ -83,5 +83,15 @@ function reset() {
 watch(
 	() => props.config,
 	(newValue, _oldValue) => (val.value = startValue(newValue)),
+);
+
+// An edit made by another field, such as a background upload switching its source (FR-146-07).
+watch(
+	() => pendingValue(props.config.key),
+	(value) => {
+		if (value !== undefined) {
+			val.value = value;
+		}
+	},
 );
 </script>

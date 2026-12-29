@@ -183,6 +183,67 @@ describe("ConfigGroup", () => {
 			expect(wrapper!.find('[data-icon="lucide:circle-alert"]').exists()).toBe(true);
 		});
 
+		describe("a background whose source is a photo or an album (Q-146-10)", () => {
+			const MODES = "static|photo_id|random|latest_album_cover|random_from_album";
+			const pressed = (key: string) => row(key).querySelector("button[data-color='primary']")?.textContent?.trim();
+
+			function mountBackground(mode: string) {
+				const background = config("landing_background_landscape", "string", "", { is_site_image: true });
+				const modeConfig = config("landing_background_landscape_mode", MODES, mode);
+				const settings = useSettingsStore();
+				const group = [modeConfig, background];
+				// As the Settings page does: every edit goes to the store.
+				return mountGroup({ configs: group, allConfigs: group, modified: settings.modified, onFilled: settings.update });
+			}
+
+			async function upload() {
+				vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+				wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "bg.png", { type: "image/png" }));
+				await flushPromises();
+			}
+
+			it("switches the source to URL with the upload, and the source field shows it as changed", async () => {
+				mountBackground("random_from_album");
+
+				await upload();
+
+				expect(wrapper!.emitted("filled")).toEqual([
+					["landing_background_landscape", MARKER],
+					["landing_background_landscape_mode", "static"],
+				]);
+				expect(pressed("landing_background_landscape_mode")).toBe("static");
+				expect(row("landing_background_landscape_mode").querySelector("[data-icon='lucide:circle-alert']")).not.toBeNull();
+			});
+
+			it("sends the URL source with the upload when it is URL already, so a source changed elsewhere meanwhile is overwritten", async () => {
+				mountBackground("static");
+
+				await upload();
+
+				expect(wrapper!.emitted("filled")).toEqual([
+					["landing_background_landscape", MARKER],
+					["landing_background_landscape_mode", "static"],
+				]);
+				expect(pressed("landing_background_landscape_mode")).toBe("static");
+				// Same as saved: not marked changed.
+				expect(row("landing_background_landscape_mode").querySelector("[data-icon='lucide:circle-alert']")).toBeNull();
+			});
+
+			it("leaves the source alone when typing, and for a key without a source", async () => {
+				mountBackground("photo_id");
+				await wrapper!.find("#landing_background_landscape").setValue("https://example.com/bg.jpg");
+				expect(wrapper!.emitted("filled")).toEqual([["landing_background_landscape", "https://example.com/bg.jpg"]]);
+				expect(pressed("landing_background_landscape_mode")).toBe("photo_id");
+				wrapper!.unmount();
+
+				vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+				mountLogo();
+				wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "logo.png", { type: "image/png" }));
+				await flushPromises();
+				expect(wrapper!.emitted("filled")).toEqual([["site_logo", MARKER]]);
+			});
+		});
+
 		it("shows the saved image from its preview_url", () => {
 			mountLogo(logo(MARKER, { preview_url: "/uploads/site/saved.png" }));
 
