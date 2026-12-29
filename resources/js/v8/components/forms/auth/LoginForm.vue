@@ -31,7 +31,7 @@
 				}"
 				:title="oauth.provider"
 			>
-				<i class="items-center" :class="oauth.icon"></i>
+				<UIcon :name="oauthProviderIcon(oauth.provider)" />
 				<span v-if="!is_basic_auth_enabled" class="ml-2 text-base">{{ sprintf(trans("dialogs.login.auth_with"), oauth.provider) }}</span>
 			</a>
 		</div>
@@ -134,6 +134,7 @@ import { sprintf } from "@/utils/sprintf";
 import { useUserStore } from "@/stores/UserState";
 import { useClearViewerState } from "@/composables/useClearViewerState";
 import { magicLinkAlbumId, shouldOfferMagicLink } from "@/v8/utils/magicLink";
+import { oauthProviderIcon } from "@/v8/icons";
 
 const emits = defineEmits<{
 	"logged-in": [];

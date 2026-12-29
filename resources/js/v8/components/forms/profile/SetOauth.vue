@@ -25,6 +25,7 @@ import { trans } from "laravel-vue-i18n";
 import { sprintf } from "@/utils/sprintf";
 import { computed, ref } from "vue";
 import Fieldset from "@/v8/components/forms/basic/Fieldset.vue";
+import { oauthProviderIcon } from "@/v8/icons";
 
 type OauthData = {
 	providerType: string;
@@ -53,7 +54,7 @@ function mapToOauthData(data: App.Http.Resources.Oauth.OauthRegistrationData): O
 		providerType: data.provider_type,
 		isEnabled: data.is_enabled,
 		registrationRoute: data.registration_route,
-		icon: OauthService.providerIcon(data.provider_type),
+		icon: oauthProviderIcon(data.provider_type),
 	};
 }
 
