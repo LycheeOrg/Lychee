@@ -1,7 +1,7 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Testing – I1 … I5 and the in-repo parts of I6 done; browser check of the Site images page (T-146-16) open, the rollback note for the upgrade docs (T-146-17) goes to the docs site with the implementation PR  
+_Status:_ Testing – I1 … I5 and the in-repo parts of I6 done, browser check passed (T-146-16); the rollback note for the upgrade docs (T-146-17) goes to the docs site with the implementation PR  
 _Last updated:_ 2026-12-29
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -92,7 +92,7 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 
 **Results after I5 (2026-12-29).** `vp test` 180 files, 1567 tests passed; `vp run typecheck` clean; `vp check --fix` 0 errors; PHP `LangTest`, `SiteImagesTest`, `ConfigTest`, `LandingPageContentTest`, `MetaTest`: 108 passed (594 assertions).
 
-**Left for later.** The browser check of the Site images page (T-146-16). The rollback note for the upgrade docs (T-146-17) is written for the docs site (copy `site/` from the active uploads disk, clear the site image settings, then roll back) and goes out with the implementation PR.
+**Left for later.** The rollback note for the upgrade docs (T-146-17) is written for the docs site (copy `site/` from the active uploads disk, clear the site image settings, then roll back) and goes out with the implementation PR. Not tested: a real SE licence and S3. The contrast axe reports on the page (primary button and `text-primary` labels, 2.7 : 1 in light) comes from app-wide colours.
 
 ## Increment Map
 
@@ -185,6 +185,7 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 - 2026-12-28: browser check of the editors (then T-146-14, now part of T-146-16) at 390 and 1280 px, light and dark: passed, see tasks.md.
 - 2026-12-28: review fixes. Backend: `release()` catches and logs its own failure, `SiteImages::rejectMissingFiles()` holds the missing-file check, `setConfigs` always runs lock → check → update in one transaction, `SiteImages::isMarker()` replaces the inline `site:` checks, the 422 text names no config key and sits under `configs`, scenario IDs in four test comments corrected, empty `public/uploads/site/index.html` keeps the folder, SQLite note (`lockForUpdate()` is a no-op there) in FR-146-11, FR-146-12 and the risks. Frontend: `SiteImageField.vue` removed, All settings uses `StringField.vue` with a `leading` slot (20 px thumbnail on mid-grey, so white and black logos both show, or an image icon) and a `trailing` slot (upload button), the landing and watermark editors put the same button in their input's trailing slot, the button shows `loading` while the upload runs, and the hint toast shows only on 422 or 413. Re-check in a throwaway install at 390 and 1280 px, light and dark: site image inputs as wide as the plain string inputs (151 px at 390, 396 px at 1280, before 71 px at 390), thumbnail 20 × 20 px, upload button 28 px inside the input, text padding 36 px each side and 64 px on the right with the changed icon, no horizontal scroll.
 - 2026-12-29: implementation rebased onto the page update of the spec (#5207 up to the All settings limit of FR-146-07). I5 test-first: the strings, the upload tooltip, `SiteImages.vue` with route and tile; the editors send site image keys only when changed (FR-146-08, FR-146-09). Own review found the page's changed icon was a clickable icon the keyboard never reaches; it is now `ResetField`. Spec, plan and tasks brought in line with the code: `StringField.vue` slots instead of `SiteImageField.vue`, the lock on every save, the SQLite note, test file names, the I5 interpretations above.
+- 2026-12-29: browser check of the Site images page (T-146-16) in a throwaway install at 390 and 1280 px, light and dark, without SE and with SE: passed, see tasks.md. A direct load of `/admin/site-images` returned 404 because the web route was missing; fixed test-first (`PagesTest`).
 
 ## Follow-ups / Backlog
 - `gallery_header` as a ninth key (Q-146-05 B).
