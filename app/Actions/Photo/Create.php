@@ -43,6 +43,7 @@ use App\Services\Telemetry\TraceService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Facades\DB;
 use LycheeVerify\Contract\VerifyInterface;
 
 class Create
@@ -391,24 +392,32 @@ class Create
 	 * Adds a video as live partner to an existing still.
 	 *
 	 * The still is not new: a failure fails the upload and leaves the still
-	 * as it was, it is never deleted (Feature 137, FR-137-04). A video file
-	 * placed before the failure is found by Ghostbuster.
+	 * as it was, it is never deleted (Feature 137, FR-137-04). The file is
+	 * placed first; every database write follows in one transaction, so a
+	 * failure rolls the hold, the attach and the save back together. A video
+	 * file placed before the failure has no row and is found by Ghostbuster.
 	 */
 	private function handleVideoLivePartner(InitDTO $init_dto): Photo
 	{
-		$pipes = [
-			VideoPartner\GetVideoPath::class,
-			VideoPartner\PlaceVideo::class,
-			VideoPartner\UpdateLivePartner::class,
-			Shared\Save::class,
-			Shared\SaveStatistics::class,
-		];
+		$dto = VideoPartnerDTO::ofInit($init_dto);
 
-		/** @var VideoPartnerDTO $dto */
-		$dto = app(Pipeline::class)
-			->send(VideoPartnerDTO::ofInit($init_dto))
-			->through($pipes)
+		app(Pipeline::class)
+			->send($dto)
+			->through([
+				VideoPartner\GetVideoPath::class,
+				VideoPartner\PlaceVideo::class,
+			])
 			->thenReturn();
+
+		DB::transaction(fn () => app(Pipeline::class)
+			->send($dto)
+			->through([
+				VideoPartner\HoldForApproval::class,
+				VideoPartner\UpdateLivePartner::class,
+				Shared\Save::class,
+				Shared\SaveStatistics::class,
+			])
+			->thenReturn());
 
 		return $dto->getPhoto();
 	}

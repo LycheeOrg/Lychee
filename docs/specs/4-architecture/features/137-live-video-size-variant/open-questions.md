@@ -124,4 +124,4 @@ Owner selected A on 2026-12-23. Normative outcome: spec FR-137-13 (the hand-over
 - Pros: no change.
 - Cons: a `check` user can show a clip nobody approved, behind a still that was approved.
 
-Owner selected A on 2026-12-28. Normative outcome: spec FR-137-05, S-137-25. The agent's reading, not part of the answer: the still is held before the video is attached, so the clip is never shown unapproved; a still that is already waiting stays so and gets no second event; `monitor` and `trust_but_verify` uploads hold nothing, as `SetUploadValidated`.
+Owner selected A on 2026-12-28. Normative outcome: spec FR-137-05, S-137-25. The agent's reading, not part of the answer: the still is held in the transaction of the attach, before it, so the clip is never shown unapproved and a failure undoes the hold too; a still that is already waiting stays so and gets no second event; `monitor` and `trust_but_verify` uploads hold nothing, as `SetUploadValidated`.
