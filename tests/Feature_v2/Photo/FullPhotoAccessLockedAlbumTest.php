@@ -21,6 +21,7 @@ namespace Tests\Feature_v2\Photo;
 use App\Contracts\Models\AbstractAlbum;
 use App\Models\AccessPermission;
 use App\Models\Album;
+use App\Models\Configs;
 use App\Models\Photo;
 use App\Models\User;
 use App\Policies\AlbumPolicy;
@@ -85,8 +86,8 @@ class FullPhotoAccessLockedAlbumTest extends BaseApiWithDataTest
 	}
 
 	/**
-	 * A share that withholds full-photo access gives no right to the public
-	 * full-photo grant behind the password.
+	 * A share gives access to the album, so its public full-photo grant counts
+	 * without the password, even when the share itself does not carry it.
 	 */
 	public function testShareOpensPublicFullPhotoWithoutUnlocking(): void
 	{
@@ -104,6 +105,61 @@ class FullPhotoAccessLockedAlbumTest extends BaseApiWithDataTest
 
 		self::assertTrue(Gate::check(AlbumPolicy::CAN_ACCESS_FULL_PHOTO, [AbstractAlbum::class, $this->locked_album]));
 		self::assertNotNull($this->originalUrl($this->userLocked));
+	}
+
+	/**
+	 * Every v2 listing showing the photo through `subAlbum4` withholds the
+	 * original from a guest and from a user without any right on the locked
+	 * album, and gives it once the album is unlocked.
+	 */
+	public function testListingsWithholdOriginalUntilUnlocked(): void
+	{
+		Configs::set('timeline_page_enabled', '1');
+		Configs::set('timeline_photos_public', '1');
+		Configs::set('search_public', '1');
+
+		foreach ([null, $this->userMayUpload1] as $user) {
+			$who = $user === null ? 'guest' : 'user';
+			if ($user !== null) {
+				$this->actingAs($user);
+			}
+			session()->forget(AlbumPolicy::UNLOCKED_ALBUMS_SESSION_KEY);
+
+			self::assertFalse(Gate::check(AlbumPolicy::CAN_ACCESS, [AbstractAlbum::class, $this->locked_album]));
+			foreach ($this->listings() as $endpoint => $params) {
+				self::assertNull($this->listedOriginalUrl($endpoint, $params), "{$endpoint} leaks the original to a {$who}");
+			}
+
+			resolve(AlbumPolicy::class)->unlock($this->locked_album);
+			foreach ($this->listings() as $endpoint => $params) {
+				self::assertNotNull($this->listedOriginalUrl($endpoint, $params), "{$endpoint} withholds the original from a {$who} after the unlock");
+			}
+		}
+	}
+
+	/**
+	 * @return array<string,array<string,string>>
+	 */
+	private function listings(): array
+	{
+		return [
+			'Album::photos' => ['album_id' => $this->subAlbum4->id],
+			'Search' => ['terms' => base64_encode($this->subPhoto4->title)],
+			'Timeline' => [],
+		];
+	}
+
+	/**
+	 * @param array<string,string> $params
+	 */
+	private function listedOriginalUrl(string $endpoint, array $params): ?string
+	{
+		$response = $this->getJsonWithData($endpoint, $params);
+		$this->assertOk($response);
+		$photo = collect($response->json('photos'))->firstWhere('id', $this->subPhoto4->id);
+		self::assertIsArray($photo, "subPhoto4 is listed by {$endpoint}");
+
+		return $photo['size_variants']['original']['url'] ?? null;
 	}
 
 	/**

@@ -607,7 +607,8 @@ class AlbumQueryPolicy
 	 * SQL equivalent of {@link AlbumPolicy::canEdit()} for regular albums:
 	 *  - the user is an admin, or
 	 *  - the user owns the album and has the edit right (`may_edit`, Feature 118), or
-	 *  - a user, group or public permission on the album grants edit.
+	 *  - a user or group permission on the album grants edit, or
+	 *  - the public permission grants edit and the user can access the album.
 	 *
 	 * Only sub-queries on `$album_id_column` are used, so the condition does
 	 * not depend on which joins the calling query already carries: a query
@@ -642,7 +643,8 @@ class AlbumQueryPolicy
 	/**
 	 * Fills $query with the `access_permissions` rows granting edit on the
 	 * album in column $album_id_column to $user: their own rows, their
-	 * groups' rows, and the public row.
+	 * groups' rows, and the public row if they can access the album
+	 * ({@see self::appendAccessiblePublicPermissionCondition()}).
 	 */
 	public function editGrantQuery(BaseBuilder $query, User $user, string $album_id_column): BaseBuilder
 	{
@@ -658,7 +660,7 @@ class AlbumQueryPolicy
 				fn ($q) => $q
 					->where('edit_perm.' . APC::USER_ID, '=', $user->id)
 					->orWhereIn('edit_perm.' . APC::USER_GROUP_ID, $user_groups)
-					->orWhere(fn ($q2) => $q2->whereNull('edit_perm.' . APC::USER_ID)->whereNull('edit_perm.' . APC::USER_GROUP_ID))
+					->orWhere(fn (BaseBuilder $q2): BaseBuilder => $this->appendAccessiblePublicPermissionCondition($q2, 'edit_perm', $user, $user_groups, AlbumPolicy::getUnlockedAlbumIDs()))
 			);
 	}
 
@@ -749,12 +751,8 @@ class AlbumQueryPolicy
 			APC::GRANTS_UPLOAD,
 		]);
 
-		$open = fn (BaseBuilder $q): BaseBuilder => $q
-			->whereNull(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::PASSWORD)
-			->orWhereIn(APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID, $unlocked_album_ids);
-
 		if ($user === null) {
-			return $query->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID)->where($open);
+			return $this->appendAccessiblePublicPermissionCondition($query, APC::COMPUTED_ACCESS_PERMISSIONS, null, [], $unlocked_album_ids);
 		}
 
 		/** @var int[] $user_groups */
@@ -772,26 +770,46 @@ class AlbumQueryPolicy
 							->where('acc_per.' . APC::USER_ID, '=', $user->id)
 					)
 			)
-			->orWhere(
-				fn (BaseBuilder $q) => $q->whereNull(APC::USER_ID)->whereNull(APC::USER_GROUP_ID)
-					->where(
-						fn (BaseBuilder $q2) => $open($q2)
-							// A user or group permission gives access, whatever the password.
-							->orWhereIn(
-								APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
-								fn (BaseBuilder $q3) => $q3->select('held.' . APC::BASE_ALBUM_ID)
-									->from('access_permissions', 'held')
-									->where('held.' . APC::USER_ID, '=', $user->id)
-									->orWhereIn('held.' . APC::USER_GROUP_ID, $user_groups)
-							)
-							// So does owning the album.
-							->orWhereIn(
-								APC::COMPUTED_ACCESS_PERMISSIONS . '.' . APC::BASE_ALBUM_ID,
-								fn (BaseBuilder $q3) => $q3->select('owned.id')
-									->from('base_albums', 'owned')
-									->where('owned.owner_id', '=', $user->id)
-							)
-					)
+			->orWhere(fn (BaseBuilder $q): BaseBuilder => $this->appendAccessiblePublicPermissionCondition($q, APC::COMPUTED_ACCESS_PERMISSIONS, $user, $user_groups, $unlocked_album_ids));
+	}
+
+	/**
+	 * Restricts a query over `access_permissions` to the public permissions of
+	 * the albums the user can access, as {@see AlbumPolicy::canAccess()}: the
+	 * permission has no password, the album is unlocked, or the user owns the
+	 * album or holds a user or group permission on it.
+	 *
+	 * @param string   $table              alias of `access_permissions` in $query
+	 * @param int[]    $user_groups        IDs of the groups of the user
+	 * @param string[] $unlocked_album_ids array of unlocked album IDs
+	 */
+	private function appendAccessiblePublicPermissionCondition(BaseBuilder $query, string $table, ?User $user, array $user_groups, array $unlocked_album_ids): BaseBuilder
+	{
+		$album_id = $table . '.' . APC::BASE_ALBUM_ID;
+
+		return $query
+			->whereNull($table . '.' . APC::USER_ID)
+			->whereNull($table . '.' . APC::USER_GROUP_ID)
+			->where(
+				fn (BaseBuilder $q) => $q
+					->whereNull($table . '.' . APC::PASSWORD)
+					->orWhereIn($album_id, $unlocked_album_ids)
+					->when($user !== null, fn (BaseBuilder $q1) => $q1
+						// A user or group permission gives access, whatever the password.
+						->orWhereIn(
+							$album_id,
+							fn (BaseBuilder $q2) => $q2->select('held.' . APC::BASE_ALBUM_ID)
+								->from('access_permissions', 'held')
+								->where('held.' . APC::USER_ID, '=', $user?->id)
+								->orWhereIn('held.' . APC::USER_GROUP_ID, $user_groups)
+						)
+						// So does owning the album.
+						->orWhereIn(
+							$album_id,
+							fn (BaseBuilder $q2) => $q2->select('owned.id')
+								->from('base_albums', 'owned')
+								->where('owned.owner_id', '=', $user?->id)
+						))
 			);
 	}
 
