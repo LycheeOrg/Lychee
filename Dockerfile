@@ -83,7 +83,7 @@ RUN npm run build
 # ============================================================================
 # Debian's ImageMagick is built without JPEG XL, so we build our own (ADR-101-01).
 # Bump IMAGEMAGICK_VERSION/IMAGEMAGICK_SHA256 on ImageMagick security releases.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS imagemagick
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS imagemagick
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
@@ -145,7 +145,7 @@ RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK
 # ============================================================================
 # Debian trixie ships ExifTool 13.25, affected by CVE-2026-151084 (code
 # execution from crafted metadata, fixed in 13.68): use the CPAN release.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS exiftool
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS exiftool
 
 ARG EXIFTOOL_VERSION=13.68
 ARG EXIFTOOL_SHA256=5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef
@@ -169,7 +169,7 @@ RUN curl -fsSL -o /build/exiftool.tar.gz "https://cpan.metacpan.org/authors/id/E
 # SHA-256; arm64 builds the same version of the crate, with the dependency
 # versions its Cargo.lock pins. BuildKit builds only the stage of the target
 # architecture (`TARGETARCH`, declared at the top of this file).
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS c2patool-amd64
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS c2patool-amd64
 
 ARG C2PATOOL_VERSION
 ARG C2PATOOL_SHA256=7b8a09f85eeb4c8fe96ce00ffb6985209ebbb05fc39d6c13224a8b33547ba2a4
@@ -214,7 +214,7 @@ FROM ghcr.io/mlocati/install-php-extensions:0.14.0@sha256:bafc2558cb279f4c744c93
 # ============================================================================
 # Stage 7: Production FrankenPHP Image
 # ============================================================================
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb
 
 ARG USER=appuser
 
