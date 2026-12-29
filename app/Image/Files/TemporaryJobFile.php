@@ -14,8 +14,6 @@ use App\Exceptions\MediaFileOperationException;
 use function Safe\fopen;
 
 /**
- * Class TemporaryJobFile.
- *
  * Represents a local file with an automatically chosen, unique name intended
  * to be used temporarily.
  */

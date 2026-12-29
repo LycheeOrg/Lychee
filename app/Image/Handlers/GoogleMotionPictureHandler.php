@@ -25,8 +25,6 @@ use FFMpeg\FFMpeg;
 use FFMpeg\Media\Video;
 
 /**
- * Class GoogleMotionPictureHandler.
- *
  * This class provides methods to extract the additional video stream inside
  * Google Motion Pictures and save the stream to an independent file.
  *

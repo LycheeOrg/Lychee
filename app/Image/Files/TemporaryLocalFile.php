@@ -12,8 +12,6 @@ use App\Exceptions\MediaFileOperationException;
 use App\Facades\Helpers;
 
 /**
- * Class TemporaryLocalFile.
- *
  * Represents a local file with an automatically chosen, unique name intended
  * to be used temporarily.
  */

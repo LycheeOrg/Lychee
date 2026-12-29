@@ -14,8 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * Class Helpers.
- *
  * Provides static access to methods of {@link \App\Assets\Helpers}.
  *
  * Keep the list of documented method in sync with {@link \App\Assets\Helpers}.

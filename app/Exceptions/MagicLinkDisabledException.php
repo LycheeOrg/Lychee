@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * MagicLinkDisabledException.
- *
  * Returns status code 403 (Forbidden): magic link login is not active (Feature 130, FR-130-01).
  */
 class MagicLinkDisabledException extends BaseLycheeException

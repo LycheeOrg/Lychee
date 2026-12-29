@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Class EmptyFolderException.
- *
  * Indicates that an operation was attempted on an empty folder.
  * Returns status code 412 to an HTTP client.
  *

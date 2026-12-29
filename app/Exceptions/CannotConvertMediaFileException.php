@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * CannotConvertMediaFileException.
- *
  * Indicates that a media file cannot be converted to another format.
  */
 class CannotConvertMediaFileException extends BaseLycheeException

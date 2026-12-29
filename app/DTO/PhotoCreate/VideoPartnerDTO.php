@@ -10,6 +10,7 @@ namespace App\DTO\PhotoCreate;
 
 use App\Contracts\Image\StreamStats;
 use App\Contracts\PhotoCreate\PhotoDTO;
+use App\Enum\UserUploadTrustLevel;
 use App\Image\Files\NativeLocalFile;
 use App\Models\Photo;
 use Illuminate\Support\Collection;
@@ -26,6 +27,8 @@ class VideoPartnerDTO implements PhotoDTO
 		public readonly Photo $photo,
 		public readonly bool $shall_import_via_symlink,
 		public readonly bool $shall_delete_imported,
+		// The trust level of the upload: a `check` upload holds the still for approval (Feature 137, FR-137-05).
+		public readonly UserUploadTrustLevel $upload_trust_level,
 	) {
 	}
 
@@ -46,6 +49,7 @@ class VideoPartnerDTO implements PhotoDTO
 			photo: $init_dto->live_partner,
 			shall_import_via_symlink: $init_dto->import_mode->shall_import_via_symlink,
 			shall_delete_imported: $init_dto->import_mode->shall_delete_imported,
+			upload_trust_level: $init_dto->upload_trust_level,
 		);
 	}
 }

@@ -14,8 +14,6 @@ use App\Exceptions\BaseLycheeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * PersonAlreadyClaimedException.
- *
  * Thrown when a user tries to claim a Person which is already linked to another user.
  *
  * Returns status code 409 (Conflict) to an HTTP client.

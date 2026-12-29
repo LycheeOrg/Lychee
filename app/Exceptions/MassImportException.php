@@ -12,8 +12,6 @@ use App\Exceptions\Internal\LycheeDomainException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Class MassImportException.
- *
  * This exception collects a list of exceptions which may be thrown when
  * a sequence of photos is imported iteratively.
  * In particular, this exception has not only a single previous exception,

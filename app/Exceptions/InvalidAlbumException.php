@@ -13,10 +13,8 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * InvalidAlbumException.
- *
  * Indicates that the provided album does not match the conditions required.
- * This is for example when we expect an Album but we get a Smart Album or a Tag Al bum
+ * This is for example when we expect an Album but we get a Smart Album or a Tag Al bum.
  */
 class InvalidAlbumException extends BaseLycheeException
 {

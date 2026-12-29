@@ -16,8 +16,6 @@ use App\Http\Middleware\Checks\IsInstalled;
 use Illuminate\Http\Request;
 
 /**
- * Class InstallationStatus.
- *
  * This middleware ensures that the installation has the required status.
  * If the installation has the required status, then the request passes
  * unchanged.

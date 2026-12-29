@@ -14,8 +14,6 @@ use App\Exceptions\BaseLycheeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * DifferentPersonAlreadyClaimedException.
- *
  * Thrown when a user tries to claim a Person while already being linked to a different Person.
  * A user may be linked to at most one Person.
  *

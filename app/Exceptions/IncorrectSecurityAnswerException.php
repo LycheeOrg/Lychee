@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * IncorrectSecurityAnswerException.
- *
  * The answer given in the contact form does not match the configured
  * security question.
  * Returns status code 422 (Unprocessable entity) to an HTTP client.

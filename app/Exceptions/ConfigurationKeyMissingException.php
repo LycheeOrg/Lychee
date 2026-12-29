@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ConfigurationKeyMissingException.
- *
  * Returns status code 500 (Internal Server Error) to an HTTP client.
  */
 class ConfigurationKeyMissingException extends BaseLycheeException

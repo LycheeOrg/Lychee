@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * UnexpectedException.
- *
  * Last resort when nothing else matches.
  * Returns status code 500 (Internal Server Error) to an HTTP client.
  */

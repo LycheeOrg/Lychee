@@ -13,8 +13,6 @@ use App\Exceptions\UnexpectedContentType;
 use Illuminate\Http\Request;
 
 /**
- * Class ContentType.
- *
  * This middleware ensures that the request has sent the correct content type
  * The supported parameters are `:json` and `:multipart'.
  */

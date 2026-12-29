@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ConsentRequiredException.
- *
  * The contact form requires consent to the privacy policy and it was not
  * given.
  * Returns status code 422 (Unprocessable entity) to an HTTP client.

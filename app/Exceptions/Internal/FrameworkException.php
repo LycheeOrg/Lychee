@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace App\Exceptions\Internal;
 
 /**
- * FrameworkException.
- *
  * This exception is meant to wrap the generic PHP standard exceptions which
  * are thrown by the framework.
  * Unfortunately, some methods of the framework don't throw exceptions which

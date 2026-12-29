@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ExternalComponentMissingException.
- *
  * Returns status code 501 (Not implemented) to an HTTP client.
  */
 class ExternalComponentMissingException extends BaseLycheeException
