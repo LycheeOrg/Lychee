@@ -33,6 +33,11 @@ const header = { template: '<div><slot name="title" /><slot /><slot name="right"
 const passthrough = { template: "<div><slot /></div>" };
 const tooltip = { props: ["text"], template: '<div :data-tooltip="text"><slot /></div>' };
 const button = { props: ["icon"], template: '<button :data-icon="icon"><slot /></button>' };
+// Exposes the labels of the menu a dropdown opens, so a test can tell which menu a button belongs to.
+const dropdown = {
+	props: ["items"],
+	template: '<div data-dropdown :data-items="JSON.stringify((items ?? []).flat().map((item) => item.label))"><slot /></div>',
+};
 
 function setup(touchSelectMode: boolean) {
 	const lycheeStore = useLycheeStateStore();
@@ -53,16 +58,17 @@ function setup(touchSelectMode: boolean) {
 	togglableStore.selectedPhotosIds = touchSelectMode ? ["p1"] : [];
 }
 
-function mountHeader() {
+function mountHeader(props: InstanceType<typeof AlbumHeader>["$props"] = {}) {
 	return mount(AlbumHeader, {
+		props,
 		global: {
 			mocks: { $t: (key: string) => key },
 			// Nuxt UI components resolve without their `U` prefix, so both names are stubbed.
 			stubs: {
 				Header: header,
 				UHeader: header,
-				DropdownMenu: passthrough,
-				UDropdownMenu: passthrough,
+				DropdownMenu: dropdown,
+				UDropdownMenu: dropdown,
 				Tooltip: tooltip,
 				UTooltip: tooltip,
 				Button: button,
@@ -107,5 +113,25 @@ describe("AlbumHeader tooltips", () => {
 
 		expect(tooltipOf(wrapper, "lucide:ellipsis-vertical")).toBe("gallery.album.photo_actions");
 		expect(tooltipOf(wrapper, "lucide:check-square")).toBe("gallery.album.toggle_touch_select");
+	});
+});
+
+/**
+ * The header sits outside the context menu that wraps the gallery, so the
+ * "photo actions" button of the touch selection mode opens the actions of
+ * the selection in a menu of its own.
+ */
+describe("AlbumHeader selection actions", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	it("opens the actions of the selection from the photo actions button", () => {
+		setup(true);
+		const wrapper = mountHeader({ selectionMenu: [[{ label: "gallery.menus.tag_all" }], [{ label: "gallery.menus.move_all" }]] });
+
+		const menu = wrapper.find('[data-icon="lucide:ellipsis-vertical"]').element.closest("[data-dropdown]");
+		expect(menu, "the photo actions button opens a menu").not.toBeNull();
+		expect(menu?.getAttribute("data-items")).toBe('["gallery.menus.tag_all","gallery.menus.move_all"]');
 	});
 });

@@ -8,8 +8,8 @@
 		@toggle-edit="emits('toggleEdit')"
 		@open-search="emits('openSearch')"
 		@go-back="emits('goBack')"
+		:selection-menu="menuSections"
 		@show-selected="albumCallbacks.copyHighlighted()"
-		@open-context-menu="openContextMenuFromHeader"
 	/>
 	<UMain>
 		<div class="flex">
@@ -334,14 +334,6 @@ const { photoRoute, getParentId } = usePhotoRoute(router);
 
 function photoClick(photoId: string, _e: MouseEvent) {
 	router.push(photoRoute(photoId));
-}
-
-function openContextMenuFromHeader(e: MouseEvent): void {
-	if (selectedPhotosIds.value.length > 0) {
-		contextMenuPhotoOpen(selectedPhotosIds.value[0], e);
-	} else if (selectedAlbumsIds.value.length > 0) {
-		contextMenuAlbumOpen(e, selectedAlbumsIds.value[0]);
-	}
 }
 
 function goToPhotosPage(page: number) {
