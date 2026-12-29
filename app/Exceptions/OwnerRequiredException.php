@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * OwnerRequiredException.
- *
  * This exception is thrown, if a user tries to upload to an album which does not have an owner.
  */
 class OwnerRequiredException extends BaseLycheeException

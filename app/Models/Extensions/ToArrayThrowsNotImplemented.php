@@ -14,8 +14,6 @@ use App\Exceptions\Internal\NotImplementedException;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Trait ToArrayThrowsNotImplemented.
- *
  * Now that we use Resources toArray should no longer be used.
  * Throw an exception if we encounter this function in the code.
  */

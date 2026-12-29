@@ -18,8 +18,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Money\Money;
 
 /**
- * Class PurchasablePrice.
- *
  * @property int                        $id
  * @property int                        $purchasable_id
  * @property PurchasableSizeVariantType $size_variant

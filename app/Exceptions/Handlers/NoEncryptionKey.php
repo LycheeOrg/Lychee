@@ -15,8 +15,6 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface as HttpException;
 
 /**
- * Class NoEncryptionKey.
- *
  * If no encryption key exists, we need to run the installation.
  */
 class NoEncryptionKey implements HttpExceptionHandler

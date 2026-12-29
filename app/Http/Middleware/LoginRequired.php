@@ -17,8 +17,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Class LoginRequired.
- *
  * This middleware is ensures that only logged in users can access Lychee.
  */
 class LoginRequired

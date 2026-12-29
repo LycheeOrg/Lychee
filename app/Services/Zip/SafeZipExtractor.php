@@ -21,8 +21,6 @@ use function Safe\realpath;
 use function Safe\unlink;
 
 /**
- * SafeZipExtractor.
- *
  * Defends against zip-bomb (decompression) and zip-slip (path traversal)
  * attacks when handling untrusted .zip uploads.
  *

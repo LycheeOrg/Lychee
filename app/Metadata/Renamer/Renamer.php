@@ -17,8 +17,6 @@ use LycheeVerify\Contract\VerifyInterface;
 use function Safe\preg_replace;
 
 /**
- * Class Renamer.
- *
  * Handles the application of renamer rules to strings.
  *
  * This class provides functionality to transform strings (typically file names or titles)

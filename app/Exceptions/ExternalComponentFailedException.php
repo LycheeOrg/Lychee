@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ExternalComponentFailedException.
- *
  * Returns status code 503 (Service unavailable) to an HTTP client.
  */
 class ExternalComponentFailedException extends BaseLycheeException

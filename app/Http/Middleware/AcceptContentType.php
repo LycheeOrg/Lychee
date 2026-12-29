@@ -13,8 +13,6 @@ use App\Exceptions\UnexpectedContentType;
 use Illuminate\Http\Request;
 
 /**
- * Class AcceptContentType.
- *
  * This middleware ensures that the client also accepts a suitable content
  * type as a response.
  * The supported parameters are `:json`, `:html` and `:any'.

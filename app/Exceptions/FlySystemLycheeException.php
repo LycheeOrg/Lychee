@@ -14,8 +14,6 @@ use League\Flysystem\FilesystemException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * FlySystemLycheeException.
- *
  * Returns status code 500 to an HTTP client.
  */
 class FlySystemLycheeException extends BaseLycheeException implements FilesystemException

@@ -23,8 +23,6 @@ use Illuminate\Support\Carbon;
 use Money\Money;
 
 /**
- * Class Order.
- *
  * Represents a complete purchase transaction in the Lychee webshop system.
  * Orders manage the entire lifecycle of a customer purchase, from initial
  * basket creation through payment processing to final fulfillment.

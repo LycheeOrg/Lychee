@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * QuotaExceededException.
- *
  * Returns status code 413 (Payload Too Large) to an HTTP client.
  */
 class QuotaExceededException extends BaseLycheeException

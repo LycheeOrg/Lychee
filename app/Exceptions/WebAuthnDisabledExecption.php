@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * WebAuthnDisabledExecption.
- *
  * Returns status code 403 (Forbidden) to an HTTP client.
  */
 class WebAuthnDisabledExecption extends BaseLycheeException

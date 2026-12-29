@@ -21,8 +21,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
 /**
- * Trait ForwardsToParentImplementation.
- *
  * This trait is supposed to be used by "child" classes of a parent-child
  * relation that follows the design pattern as described in
  * {@link \App\Models\BaseAlbumImpl}.

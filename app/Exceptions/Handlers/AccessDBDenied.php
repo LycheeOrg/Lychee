@@ -15,8 +15,6 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface as HttpException;
 
 /**
- * Class AccessDBDenied.
- *
  * If access to the DB is denied, we need to run the installation.
  */
 class AccessDBDenied implements HttpExceptionHandler

@@ -14,11 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
 /**
- * Class DisableCSP.
- *
  * This middleware disables the CSP when needed.
  * This ensures that some external dependencies are loaded for e.g.
- * docs/api or log-viewer
+ * docs/api or log-viewer.
  */
 class DisableCSP
 {

@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 /**
- * PhotoReSyncedException.
- *
  * Returns status code 409 (Conflict) to an HTTP client.
  */
 class PhotoResyncedException extends PhotoSkippedException

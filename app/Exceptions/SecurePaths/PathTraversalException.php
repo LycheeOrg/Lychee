@@ -14,8 +14,6 @@ use App\Exceptions\BaseLycheeException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * PathTraversalException.
- *
  * This exception is thrown when a path traversal attack is detected.
  * We throw an error 418 because we use this with fail-to-ban for the honeypot.
  */

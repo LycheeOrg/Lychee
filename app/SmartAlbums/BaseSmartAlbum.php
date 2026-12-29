@@ -37,8 +37,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Class BaseSmartAlbum.
- *
  * The common base class for all built-in smart albums which can neither
  * be created nor deleted, but always exist.
  * Smart albums are never explicit "parent albums" of photos.
