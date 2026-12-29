@@ -692,7 +692,7 @@ describe("v8 Settings", () => {
 		const MODE_RANGE = "static|photo_id|random|latest_album_cover|random_from_album";
 		const pressed = (key: string) => rowOf(key).querySelector("button[data-color='primary']")?.textContent?.trim();
 
-		function withBackgrounds(mode: string, landscape = "") {
+		function withBackgrounds(mode: string, landscape = "", portrait = "") {
 			return [
 				...freshConfigs(),
 				category(
@@ -700,7 +700,7 @@ describe("v8 Settings", () => {
 					[
 						config("landing_background_landscape", "string", landscape),
 						config("landing_background_landscape_mode", MODE_RANGE, mode),
-						config("landing_background_portrait", "string", ""),
+						config("landing_background_portrait", "string", portrait),
 						config("landing_background_portrait_mode", MODE_RANGE, mode),
 					],
 					30,
@@ -768,6 +768,30 @@ describe("v8 Settings", () => {
 
 			expect(useSettingsStore().modified).toEqual([]);
 			expect(saveButton()).toBeUndefined();
+		});
+
+		it("keeps a source that differs from the reload once the marker is stored: the upload's and one picked after it", async () => {
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("photo_id") } as never);
+			await mountSettings("Landing");
+			useSettingsStore().update("landing_background_landscape", MARKER);
+			useSettingsStore().update("landing_background_landscape_mode", "static");
+			useSettingsStore().update("landing_background_portrait", MARKER);
+			useSettingsStore().update("landing_background_portrait_mode", "random");
+
+			// Another editor saved both markers, under `random_from_album`.
+			vi.mocked(SettingsService.setConfigs).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("random_from_album", MARKER, MARKER) } as never);
+			await useSettingsStore().write([{ key: "nsfw_visible", value: "1" }], () =>
+				SettingsService.setConfigs({ configs: [{ key: "nsfw_visible", value: "1" }] }).then((r) => r.data),
+			);
+			await flushPromises();
+
+			expect(useSettingsStore().modified).toEqual([
+				{ key: "landing_background_landscape_mode", value: "static" },
+				{ key: "landing_background_portrait_mode", value: "random" },
+			]);
+			expect(pressed("landing_background_landscape_mode")).toBe("static");
+			expect(hasResetIcon("landing_background_landscape_mode")).toBe(true);
 		});
 	});
 
