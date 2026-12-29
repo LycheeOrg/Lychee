@@ -307,10 +307,10 @@
 						<p class="text-sm text-center">{{ $t("watermark.preview.no_watermark_image") }}</p>
 					</div>
 
-					<!-- Preview canvas -->
+					<!-- Preview canvas: always dark, so it takes the dark theme colours. -->
 					<div
 						v-else
-						class="w-full overflow-hidden rounded flex items-center justify-center"
+						class="dark w-full overflow-hidden rounded flex items-center justify-center"
 						style="min-height: 400px; background: #1e1e1e"
 					>
 						<!-- A box the size of the shown photo, so the overlay sits and is measured on the photo, not on the empty area around it. -->
@@ -324,7 +324,7 @@
 								alt="Preview background"
 								@load="onPhotoLoad"
 							/>
-							<div v-else class="flex flex-col items-center justify-center text-neutral-400 gap-2" style="min-height: 400px">
+							<div v-else class="flex flex-col items-center justify-center text-muted gap-2" style="min-height: 400px">
 								<UIcon name="lucide:image" class="text-5xl opacity-30" />
 								<p class="text-sm text-center px-4">{{ $t("watermark.preview.no_preview_photo") }}</p>
 							</div>
