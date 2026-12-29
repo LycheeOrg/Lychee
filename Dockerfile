@@ -209,7 +209,7 @@ FROM c2patool-${TARGETARCH} AS c2patool
 # ============================================================================
 # The bash installer bundled in the FrankenPHP image is discontinued upstream
 # (its last release, 2.13.4, fails to build redis 6.4.0): use its successor.
-FROM ghcr.io/mlocati/install-php-extensions:0.14.0@sha256:bafc2558cb279f4c744c93d14f46d769b89027a83837a2905504862787630f04 AS php-extension-installer
+FROM ghcr.io/mlocati/install-php-extensions:0.14.1@sha256:62387ec48bd0e92fb0f947b62e0132bfa63e3dfc0f5668d976eb22157700a462 AS php-extension-installer
 
 # ============================================================================
 # Stage 7: Production FrankenPHP Image
