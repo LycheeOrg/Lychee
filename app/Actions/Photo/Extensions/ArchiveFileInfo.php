@@ -13,8 +13,6 @@ namespace App\Actions\Photo\Extensions;
 use App\Image\Files\BaseMediaFile;
 
 /**
- * Class ArchiveFileInfo.
- *
  * This class keeps the compiled information about a media file which are
  * required to offer a file download to a client or to add the file to an
  * archive.

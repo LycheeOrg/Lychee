@@ -96,7 +96,7 @@
         "socialiteproviders/google": "^4.1",
         "socialiteproviders/kanidm": "^5.2",
         "socialiteproviders/keycloak": "^5.3",
-        "socialiteproviders/microsoft": "^4.2",
+        "socialiteproviders/microsoft": "^5.0",
         "socialiteproviders/nextcloud": "^4.0",
         "socialiteproviders/pocketid": "^5.1",
         "spatie/enum": "^3.13",

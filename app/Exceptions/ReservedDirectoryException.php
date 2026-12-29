@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 /**
- * Class ReservedDirectoryException.
- *
  * Indicates that the front-end provided a string which should point to a
  * directory outside Lychee, but the directory is actually part of Lychee.
  * Returns status code 409 (Conflict) to an HTTP client.

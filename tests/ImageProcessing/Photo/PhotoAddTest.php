@@ -19,8 +19,14 @@
 namespace Tests\ImageProcessing\Photo;
 
 use App\Actions\Photo\LiveVideo;
+use App\Actions\Photo\Pipes\Shared\Save;
+use App\Actions\Photo\Pipes\VideoPartner\PlaceVideo;
+use App\Enum\ModerationEvent;
+use App\Enum\ModerationSource;
 use App\Enum\SizeVariantType;
 use App\Enum\UserUploadTrustLevel;
+use App\Exceptions\MediaFileOperationException;
+use App\Exceptions\ModelDBException;
 use App\Jobs\DispatchFaceScanJob;
 use App\Jobs\DispatchNsfwScanJob;
 use App\Jobs\RecomputeAlbumSizeJob;
@@ -277,6 +283,114 @@ class PhotoAddTest extends BaseApiWithDataTest
 		self::assertSame([$live_size, $stored(SizeVariantType::ORIGINAL)], [intval($sizes->size_live), intval($sizes->size_original)]);
 	}
 
+	/** Feature 137 (FR-137-05, S-137-21): a still uploaded into another user's album leaves the album owner's video alone. */
+	public function testAStillOfAnotherUserDoesNotTakeTheVideo(): void
+	{
+		$this->catchFailureSilence = [];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+		$video_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$video_row = DB::table('size_variants')->where('photo_id', '=', $video_id)->where('type', '=', SizeVariantType::ORIGINAL->value)->sole();
+
+		// userMayUpload2 may only upload into album1 (perm1).
+		$this->assertCreated($this->actingAs($this->userMayUpload2)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+		$still_id = DB::table('photos')->whereNotIn('id', [...$existing_ids, $video_id])->sole()->id;
+
+		self::assertSame(1, DB::table('photos')->where('id', '=', $video_id)->count(), 'the video photo stays');
+		self::assertSame([$video_id, SizeVariantType::ORIGINAL->value], [DB::table('size_variants')->where('id', '=', $video_row->id)->value('photo_id'), (int) DB::table('size_variants')->where('id', '=', $video_row->id)->value('type')]);
+		self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'the still has no live video');
+	}
+
+	/** Feature 137 (FR-137-04, S-137-26): a video uploaded after its still that cannot be placed fails alone; the still stays as it was. */
+	public function testAFailedVideoAfterItsStillKeepsTheStill(): void
+	{
+		$this->catchFailureSilence = [MediaFileOperationException::class];
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE));
+		$still_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		$variant_ids = DB::table('size_variants')->where('photo_id', '=', $still_id)->orderBy('id')->pluck('id')->all();
+
+		$this->mock(PlaceVideo::class, fn (MockInterface $mock) => $mock->shouldReceive('handle')->once()->andThrow(new MediaFileOperationException('placement failed')));
+		$response = $this->actingAs($this->admin)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO);
+		self::assertSame(500, $response->getStatusCode());
+
+		self::assertSame([$still_id], DB::table('photos')->whereNotIn('id', $existing_ids)->pluck('id')->all(), 'the still is kept, no video photo is made');
+		self::assertSame($variant_ids, DB::table('size_variants')->where('photo_id', '=', $still_id)->orderBy('id')->pluck('id')->all(), 'its variants are kept, no live video is added');
+		// The placeholder is stored in its row, not as a file.
+		foreach (DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '!=', SizeVariantType::PLACEHOLDER->value)->get() as $variant) {
+			self::assertTrue(Storage::disk($variant->storage_disk)->exists($variant->short_path), $variant->short_path);
+		}
+	}
+
+	/** Feature 137 (FR-137-04, S-137-27): a failure after the video is attached rolls the attach and the hold back. */
+	public function testAFailureAfterTheAttachLeavesTheStillAsItWas(): void
+	{
+		$this->catchFailureSilence = [ModelDBException::class];
+		$this->asTrustLevel(UserUploadTrustLevel::CHECK, function (): void {
+			$still_id = $this->approvedStill();
+			$events = $this->heldEvents($still_id);
+
+			$this->mock(Save::class, fn (MockInterface $mock) => $mock->shouldReceive('handle')->once()->andThrow(ModelDBException::create('photo', 'updating')));
+			$response = $this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id);
+			self::assertSame(500, $response->getStatusCode());
+
+			self::assertSame(0, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'no live video');
+			self::assertSame(0, DB::table('photo_version_checksums')->where('checksum', '=', \Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_TRAIN_VIDEO)))->count(), 'no hash of the video');
+			self::assertTrue((bool) DB::table('photos')->where('id', '=', $still_id)->value('is_validated'), 'still approved');
+			self::assertSame($events, $this->heldEvents($still_id), 'no event');
+		});
+	}
+
+	/** Feature 137 (FR-137-05, S-137-25, Q-137-05 A): the video of a `check` user for their approved still is attached, and the still waits for approval again. */
+	public function testAVideoOfACheckUserHoldsItsApprovedStill(): void
+	{
+		$this->catchFailureSilence = [];
+		$this->asTrustLevel(UserUploadTrustLevel::CHECK, function (): void {
+			$still_id = $this->approvedStill();
+			$events = $this->heldEvents($still_id);
+
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+
+			self::assertSame(1, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'the video is attached');
+			self::assertFalse((bool) DB::table('photos')->where('id', '=', $still_id)->value('is_validated'), 'the still waits for approval');
+			self::assertSame($events + 1, $this->heldEvents($still_id), 'one held event');
+		});
+	}
+
+	/** Feature 137 (FR-137-05, S-137-25): a still that is already waiting keeps waiting, with no second event. */
+	public function testAVideoOfACheckUserForAWaitingStillRecordsNoSecondHold(): void
+	{
+		$this->catchFailureSilence = [];
+		$this->asTrustLevel(UserUploadTrustLevel::CHECK, function (): void {
+			$existing_ids = DB::table('photos')->pluck('id')->all();
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+			$still_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+			$events = $this->heldEvents($still_id);
+
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+
+			self::assertSame(1, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'the video is attached');
+			self::assertFalse((bool) DB::table('photos')->where('id', '=', $still_id)->value('is_validated'), 'the still still waits');
+			self::assertSame($events, $this->heldEvents($still_id), 'no second event');
+		});
+	}
+
+	/** Feature 137 (FR-137-05, S-137-25): a `monitor` upload holds nothing. */
+	public function testAVideoOfAMonitorUserLeavesItsStillApproved(): void
+	{
+		$this->catchFailureSilence = [];
+		$this->asTrustLevel(UserUploadTrustLevel::MONITOR, function (): void {
+			$still_id = $this->approvedStill();
+			$events = $this->heldEvents($still_id);
+
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_VIDEO, album_id: $this->album1->id));
+
+			self::assertSame(1, DB::table('size_variants')->where('photo_id', '=', $still_id)->where('type', '=', SizeVariantType::LIVE->value)->count(), 'the video is attached');
+			self::assertTrue((bool) DB::table('photos')->where('id', '=', $still_id)->value('is_validated'), 'the still stays approved');
+			self::assertSame($events, $this->heldEvents($still_id), 'no event');
+		});
+	}
+
 	/** Feature 137 (FR-137-13, S-137-17): a failed hand-over leaves the video photo as it was and no still. */
 	public function testAFailedHandOverKeepsTheVideoPhotoAndLeavesNoStill(): void
 	{
@@ -361,5 +475,42 @@ class PhotoAddTest extends BaseApiWithDataTest
 		});
 
 		$this->catchFailureSilence = ["App\Exceptions\MediaFileOperationException"];
+	}
+
+	/**
+	 * Runs `$test` with userMayUpload1 at the given upload trust level.
+	 */
+	private function asTrustLevel(UserUploadTrustLevel $trust, \Closure $test): void
+	{
+		$this->userMayUpload1->upload_trust_level = $trust;
+		$this->userMayUpload1->save();
+		try {
+			$test();
+		} finally {
+			$this->userMayUpload1->upload_trust_level = UserUploadTrustLevel::TRUSTED;
+			$this->userMayUpload1->save();
+		}
+	}
+
+	/**
+	 * A still of userMayUpload1 in album1, approved after its upload.
+	 */
+	private function approvedStill(): string
+	{
+		$existing_ids = DB::table('photos')->pluck('id')->all();
+		$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', filename: TestConstants::SAMPLE_FILE_TRAIN_IMAGE, album_id: $this->album1->id));
+		$still_id = DB::table('photos')->whereNotIn('id', $existing_ids)->sole()->id;
+		DB::table('photos')->where('id', '=', $still_id)->update(['is_validated' => true]);
+
+		return $still_id;
+	}
+
+	private function heldEvents(string $photo_id): int
+	{
+		return DB::table('photo_moderation_events')
+			->where('photo_id', '=', $photo_id)
+			->where('event', '=', ModerationEvent::HELD->value)
+			->where('source', '=', ModerationSource::UPLOAD->value)
+			->count();
 	}
 }

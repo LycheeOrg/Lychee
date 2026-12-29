@@ -14,8 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 
 /**
- * Class FeatureEnabled.
- *
  * This middleware checks whether a feature flag is enabled via the `features`
  * config file. If the flag resolves to false, a 501 Not Implemented response
  * is returned. Use as `feature:feature_name` in route definitions.

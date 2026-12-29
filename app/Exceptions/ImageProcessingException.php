@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ImageProcessingException.
- *
  * Indicates any error related to image processing.
  * Returns status code 500 (Internal server error) to an HTTP client.
  *

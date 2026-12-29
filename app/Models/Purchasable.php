@@ -19,8 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Money\Money;
 
 /**
- * Class Purchasable.
- *
  * @property int                                  $id
  * @property string|null                          $photo_id
  * @property string|null                          $album_id

@@ -14,8 +14,6 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * ModelDBException.
- *
  * Indicates any error related to models and DB.
  * This includes error like failed saves, updates, fetches but also problems
  * with queries.

@@ -16,8 +16,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Money\Money;
 
 /**
- * Class PurchasablePrintSize.
- *
  * Represents a per-purchasable print size assignment with price.
  * Each row links a Purchasable to a PrintSize from the global catalogue
  * and defines the price for that combination.

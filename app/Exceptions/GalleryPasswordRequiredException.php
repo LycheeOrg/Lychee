@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * GalleryPasswordRequiredException.
- *
  * Thrown when an anonymous visitor requests gallery content while a gallery
  * password is set and the visitor has not unlocked the gallery yet.
  */

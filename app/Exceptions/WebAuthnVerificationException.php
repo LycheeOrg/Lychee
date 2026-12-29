@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * WebAuthnVerificationException.
- *
  * A WebAuthn registration or login could not be verified (Feature 107):
  * missing or expired challenge, unknown credential, or a check of the
  * WebAuthn ceremony failed.

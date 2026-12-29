@@ -16,8 +16,6 @@ use App\Http\Middleware\Checks\IsMigrated;
 use Illuminate\Http\Request;
 
 /**
- * Class MigrationStatus.
- *
  * This middleware ensures that the migration has the required status.
  * If the migration has the required status, then the request passes
  * unchanged.

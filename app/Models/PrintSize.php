@@ -14,8 +14,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class PrintSize.
- *
  * Represents a global print size catalogue entry. Administrators define
  * available print sizes (dimensions + unit + optional paper type) here;
  * per-purchasable prices are stored in the `purchasable_print_sizes` table.

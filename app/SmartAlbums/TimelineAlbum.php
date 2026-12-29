@@ -16,8 +16,6 @@ use App\Policies\AlbumPolicy;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Class TimelineAlbum.
- *
  * Models the cross-album, library-wide "all photos by date" scope served by
  * the v8 Timeline (`/timeline`) - reachable as `album_id='timeline'` through
  * the existing v3 photo-tier routes ({@see \App\Http\Controllers\Gallery\AlbumListing\PhotoChildrenController}).

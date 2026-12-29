@@ -16,8 +16,6 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface as HttpException;
 
 /**
- * Class InstallationHandler.
- *
  * If the exception {@link InstallationRequiredException} or
  * {@link InstallationAlreadyCompletedException} is thrown, this handler
  * redirects to the installation or to the home page.

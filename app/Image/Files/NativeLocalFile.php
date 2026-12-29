@@ -22,8 +22,6 @@ use function Safe\stream_copy_to_stream;
 use function Safe\unlink;
 
 /**
- * Class NativeLocalFile.
- *
  * Represents a file which must be handled with native PHP methods
  * like `fopen`, etc.
  * This mostly applies to files which are uploaded to the server or

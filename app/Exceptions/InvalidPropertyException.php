@@ -13,8 +13,6 @@ namespace App\Exceptions;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * InvalidPropertyException.
- *
  * Indicates that a model could not be processed, because one of its
  * properties had an invalid value.
  * The error message should at least indicate the type of model and the name

@@ -83,7 +83,7 @@ RUN npm run build
 # ============================================================================
 # Debian's ImageMagick is built without JPEG XL, so we build our own (ADR-101-01).
 # Bump IMAGEMAGICK_VERSION/IMAGEMAGICK_SHA256 on ImageMagick security releases.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS imagemagick
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS imagemagick
 
 ARG IMAGEMAGICK_VERSION=7.1.2-36
 ARG IMAGEMAGICK_SHA256=5ba807e38a6bcb7c3c96a166485e270c5017aaa6b166f0440dc4b2badf6e6167
@@ -145,7 +145,7 @@ RUN curl -fsSL -o /build/imagick.tgz "https://pecl.php.net/get/imagick-${IMAGICK
 # ============================================================================
 # Debian trixie ships ExifTool 13.25, affected by CVE-2026-151084 (code
 # execution from crafted metadata, fixed in 13.68): use the CPAN release.
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS exiftool
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS exiftool
 
 ARG EXIFTOOL_VERSION=13.68
 ARG EXIFTOOL_SHA256=5924f8d1c12f1ac2327eaa0fc59516506d3ae14fdaf5e691b025a0946c2453ef
@@ -169,7 +169,7 @@ RUN curl -fsSL -o /build/exiftool.tar.gz "https://cpan.metacpan.org/authors/id/E
 # SHA-256; arm64 builds the same version of the crate, with the dependency
 # versions its Cargo.lock pins. BuildKit builds only the stage of the target
 # architecture (`TARGETARCH`, declared at the top of this file).
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93 AS c2patool-amd64
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS c2patool-amd64
 
 ARG C2PATOOL_VERSION
 ARG C2PATOOL_SHA256=7b8a09f85eeb4c8fe96ce00ffb6985209ebbb05fc39d6c13224a8b33547ba2a4
@@ -186,7 +186,7 @@ RUN curl -fsSL -o /build/c2patool.tar.gz "https://github.com/contentauth/c2pa-rs
     && cp c2patool /opt/c2patool/c2patool \
     && /opt/c2patool/c2patool --version
 
-FROM rust:1.100.1-slim-trixie@sha256:bdf548b9314415469f081d13981d641e7720fb716ca288af2006993cdf8fd819 AS c2patool-arm64
+FROM rust:1.100.1-slim-trixie@sha256:ad7ede69a91f2774ba938f9beeb7971568f056854f269b7be7b27cfb4d72062e AS c2patool-arm64
 
 ARG C2PATOOL_VERSION
 
@@ -209,12 +209,12 @@ FROM c2patool-${TARGETARCH} AS c2patool
 # ============================================================================
 # The bash installer bundled in the FrankenPHP image is discontinued upstream
 # (its last release, 2.13.4, fails to build redis 6.4.0): use its successor.
-FROM ghcr.io/mlocati/install-php-extensions:0.14.0@sha256:bafc2558cb279f4c744c93d14f46d769b89027a83837a2905504862787630f04 AS php-extension-installer
+FROM ghcr.io/mlocati/install-php-extensions:0.14.1@sha256:62387ec48bd0e92fb0f947b62e0132bfa63e3dfc0f5668d976eb22157700a462 AS php-extension-installer
 
 # ============================================================================
 # Stage 7: Production FrankenPHP Image
 # ============================================================================
-FROM dunglas/frankenphp:1.14.2-php8.5-trixie@sha256:b4d48156eddb8f24b56b27f19d046745d2b27c7a576f2d762c31d02937361e93
+FROM dunglas/frankenphp:1.14.3-php8.5-trixie@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb
 
 ARG USER=appuser
 

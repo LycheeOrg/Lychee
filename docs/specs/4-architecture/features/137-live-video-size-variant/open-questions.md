@@ -10,6 +10,7 @@ Open questions for [Feature 137](spec.md). Log every high- and medium-impact que
 | ~~Q-137-02~~ | 137 | High | Shape of the API: `live_photo_url` and `live_photo_checksum` keep their place on the photo, filled from the row (A); the live video is an entry of `size_variants` like the others and the two fields go, v7 and v8 updated (B) | Resolved (B; owner 2026-12-21, spec FR-137-10, UI-137-01, ADR-137-01) | 2026-12-21 | 2026-12-21 |
 | ~~Q-137-03~~ | 137 | Medium | Storage figures: the live video counts, as its own type (A); it has a row but is left out of the figures, as today (B) | Resolved (A; owner 2026-12-21, spec FR-137-11, DO-137-03, UI-137-02) | 2026-12-21 | 2026-12-21 |
 | ~~Q-137-04~~ | 137 | Medium | A still uploaded after its video (`Create::handlePhotoLivePartner`), now that the video is a row: the video photo's ORIGINAL row becomes the still's LIVE row where the file is, then the rest of the video photo is deleted (A); the same, and the file is still renamed under the still's stem (B); the three passes stay (C); no delete, the video photo itself becomes the live photo (D) | Resolved (A; owner 2026-12-23, spec FR-137-04, FR-137-13, N2, S-137-02, S-137-15 … 18) | 2026-12-23 | 2026-12-23 |
+| ~~Q-137-05~~ | 137 | Medium | A video uploaded by a user whose uploads need approval (`check`), for a still of theirs that is already approved: paired, and the still waits for approval again (A); paired only with a still that is itself still waiting, otherwise the video stays a photo of its own, held like any upload (B); paired as today, nothing held (C) | Resolved (A; owner 2026-12-28, spec FR-137-05, S-137-25) | 2026-12-28 | 2026-12-28 |
 
 ## Question Details
 
@@ -100,3 +101,27 @@ Read in the code on 2026-12-23, not reproduced:
 - Cons: the largest change; a photo changes media kind; the video is usually seconds old, so little is attached to it.
 
 Owner selected A on 2026-12-23. Normative outcome: spec FR-137-13 (the hand-over), FR-137-04, N2, S-137-02, S-137-15 … 18. Two points of FR-137-13 are the agent's reading, not part of the answer: a still that already has a live video of its own is not paired, and a failed delete of the video photo after the hand-over keeps the still.
+
+### ~~Q-137-05~~ — A video for an approved still, from an upload that needs approval
+
+**Context.** FR-137-05 pairs only the uploader's own halves, whatever the trust level, so that a `check` user's live photo still comes together (both halves held, or a still uploaded after its video and held as any upload, S-137-15). One order is not held: the still was approved earlier, then the video arrives. `handleVideoLivePartner` attaches it to the still and runs no `SetUploadValidated`, so the motion shows at once to everyone who may see the still. Photo versions avoid this by allowing only trusted uploads (`FindVersionTarget::mayVersion`), but the same rule here would end pairing for `monitor` users (S-137-15) and for `check` users even when both halves are held.
+
+**Option A (recommended): paired, and the still waits for approval again.**
+- Idea: when a `check` upload attaches a video, the still's `is_validated` becomes `false`; the live photo comes back once an admin approves it.
+- Spec impact: FR-137-05 (one sentence), a scenario S-137-25; a pipe in the video-partner list.
+- Pros: the live photo stays one photo; everything a `check` user adds is seen before it is shown.
+- Cons: an approved photo disappears from view until approved again.
+
+**Option B: paired only with a still that is itself still waiting.**
+- Idea: for a `check` upload of a video, `FindLivePartner` skips stills that are approved; the video becomes a photo of its own, held like any upload.
+- Spec impact: FR-137-05, S-137-25; the query only.
+- Pros: nothing approved changes; one condition in the query.
+- Cons: that live photo stays two photos for good, even after approval.
+
+**Option C: as today.**
+- Idea: the video is attached and shown, since the user owns both halves.
+- Spec impact: FR-137-05 says so.
+- Pros: no change.
+- Cons: a `check` user can show a clip nobody approved, behind a still that was approved.
+
+Owner selected A on 2026-12-28. Normative outcome: spec FR-137-05, S-137-25. The agent's reading, not part of the answer: the still is held in the transaction of the attach, before it, so the clip is never shown unapproved and a failure undoes the hold too; a still that is already waiting stays so and gets no second event; `monitor` and `trust_but_verify` uploads hold nothing, as `SetUploadValidated`.

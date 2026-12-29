@@ -15,8 +15,6 @@ use Illuminate\Contracts\Database\Eloquent\CastsInboundAttributes;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class MustNotSetCast.
- *
  * This cast prevents attributes from being set accidentally.
  * If there is an attempt to set the affected attribute, an exception is
  * thrown whose error message optionally indicates an alternative attribute

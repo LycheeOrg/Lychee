@@ -16,8 +16,6 @@ use App\Http\Middleware\Checks\HasAdminUser;
 use Illuminate\Http\Request;
 
 /**
- * Class AdminUserStatus.
- *
  * This middleware ensures that the admin user has been set has the required status.
  * If the installation has the required status, then the request passes
  * unchanged.

@@ -31,8 +31,6 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 
 /**
- * Interface BaseAlbum.
- *
  * This is the common interface for all albums which can be created and
  * deleted by a user at runtime or more accurately which can be persisted
  * to the DB.

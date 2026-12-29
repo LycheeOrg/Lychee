@@ -13,8 +13,6 @@ namespace App\Contracts\Image;
 use App\Exceptions\MediaFileOperationException;
 
 /**
- * Class BinaryBlob.
- *
  * A binary blob is a file-like object in the sense that one can write
  * to and read from it via streams.
  * However, it may also completely exist in memory and thus lack certain

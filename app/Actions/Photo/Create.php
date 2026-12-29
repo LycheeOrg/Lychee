@@ -43,6 +43,7 @@ use App\Services\Telemetry\TraceService;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pipeline\Pipeline;
+use Illuminate\Support\Facades\DB;
 use LycheeVerify\Contract\VerifyInterface;
 
 class Create
@@ -387,34 +388,48 @@ class Create
 		}
 	}
 
+	/**
+	 * Adds a video as live partner to an existing still.
+	 *
+	 * The still is not new: a failure fails the upload and leaves the still
+	 * as it was, it is never deleted (Feature 137, FR-137-04). The file is
+	 * placed first; every database write follows in one transaction, so a
+	 * failure rolls the hold, the attach and the save back together. A video
+	 * file placed before the failure has no row and is found by Ghostbuster.
+	 */
 	private function handleVideoLivePartner(InitDTO $init_dto): Photo
 	{
 		$dto = VideoPartnerDTO::ofInit($init_dto);
 
-		$pipes = [
-			VideoPartner\GetVideoPath::class,
-			VideoPartner\PlaceVideo::class,
-			VideoPartner\UpdateLivePartner::class,
-			Shared\Save::class,
-			Shared\SaveStatistics::class,
-		];
+		app(Pipeline::class)
+			->send($dto)
+			->through([
+				VideoPartner\GetVideoPath::class,
+				VideoPartner\PlaceVideo::class,
+			])
+			->thenReturn();
 
-		return $this->executePipeOnDTO($pipes, $dto)->getPhoto();
+		DB::transaction(fn () => app(Pipeline::class)
+			->send($dto)
+			->through([
+				VideoPartner\HoldForApproval::class,
+				VideoPartner\UpdateLivePartner::class,
+				Shared\Save::class,
+				Shared\SaveStatistics::class,
+			])
+			->thenReturn());
+
+		return $dto->getPhoto();
 	}
 
 	/**
-	 * Execute the pipes on the DTO.
-	 *
-	 * @template T of VideoPartnerDTO|StandaloneDTO
+	 * Execute the pipes on the DTO of a new photo.
 	 *
 	 * @param array<int,mixed> $pipes
-	 * @param T                $dto
-	 *
-	 * @return T
 	 *
 	 * @throws LycheeException
 	 */
-	private function executePipeOnDTO(array $pipes, VideoPartnerDTO|StandaloneDTO $dto): VideoPartnerDTO|StandaloneDTO
+	private function executePipeOnDTO(array $pipes, StandaloneDTO $dto): StandaloneDTO
 	{
 		try {
 			return app(Pipeline::class)

@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 /**
- * MediaFileOperationException.
- *
  * Indicates any error related to media files.
  * This includes error like moving/copying media files, etc.
  * Returns status code 500 (Internal server error) to an HTTP client.
