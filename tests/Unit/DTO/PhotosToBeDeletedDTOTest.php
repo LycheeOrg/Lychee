@@ -126,9 +126,11 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 	}
 
 	/**
-	 * S-112-25: one SELECT on size_variants and one on faces per chunk, and
-	 * every statement on the photo rows of the first chunk runs before any
-	 * on the second.
+	 * S-112-25: one SELECT on size_variants by photo and one on faces per
+	 * chunk, and every statement on the photo rows of the first chunk runs
+	 * before any on the second. Feature 136 (FR-136-09, NFR-136-02): after
+	 * the last of them, the paths are looked up, two SELECTs per disk and
+	 * chunk of paths.
 	 *
 	 * @return void
 	 */
@@ -146,8 +148,13 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 		$this->dto()->executeDelete();
 
 		$selects = array_filter($queries, fn (QueryExecuted $q): bool => str_starts_with(strtolower(ltrim($q->sql)), 'select'));
-		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'size_variants')), 'SELECTs reading size_variants');
+		$variant_selects = array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'size_variants'));
+		$by_photo = array_filter($variant_selects, fn (QueryExecuted $q): bool => array_intersect($q->bindings, $this->photo_ids) !== []);
+		$by_path = array_diff_key($variant_selects, $by_photo);
+		self::assertCount(2, $by_photo, 'SELECTs reading size_variants by photo');
 		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'faces')), 'SELECTs reading faces');
+		$path_chunks = array_sum(array_map(fn (array $paths): int => (int) ceil(count(array_unique($paths)) / QueryLimits::ID_CHUNK_SIZE), $this->expected_paths));
+		self::assertCount(2 * $path_chunks, $by_path, 'SELECTs looking up the paths (NFR-136-02)');
 
 		$last_of_first = -1;
 		$first_of_second = PHP_INT_MAX;
@@ -164,6 +171,9 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 		}
 		self::assertGreaterThanOrEqual(0, $last_of_first, 'No statement on the first chunk');
 		self::assertLessThan($first_of_second, $last_of_first, 'A statement on the first chunk runs after one on the second');
+
+		$last_on_photo_rows = max(array_keys(array_filter($queries, fn (QueryExecuted $q): bool => self::mentionsAny($q->sql, self::PHOTO_ROW_TABLES) && array_intersect($q->bindings, $this->photo_ids) !== [])));
+		self::assertGreaterThan($last_on_photo_rows, min(array_keys($by_path)), 'The paths are looked up after the row deletes (FR-136-09)');
 	}
 
 	private function dto(): PhotosToBeDeletedDTO
