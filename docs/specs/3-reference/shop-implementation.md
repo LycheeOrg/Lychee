@@ -109,6 +109,7 @@ Key attributes:
 Key methods:
 - `calculateTotal()`: Calculate total from order items as Money object
 - `updateTotal()`: Update amount_cents based on order items
+- `whileLocked(Closure $callback)`: Run the callback in a transaction which holds the order row, after reading the order and its items again
 - `markAsPaid(string $transaction_id)`: Mark order as completed with transaction ID
 - `canCheckout()`: Check if order can proceed to checkout (status allows + has items)
 - `canProcessPayment()`: Check if payment can be processed (can checkout + provider set + email requirements met)
@@ -368,6 +369,8 @@ In the implementation, the distinction between "basket" and "order" is a semanti
 - **Order**: The same entity, but may have different statuses indicating progression through payment
 
 The `BasketService` validates that orders are in PENDING status before allowing modifications. Once payment begins, the status changes to PROCESSING, OFFLINE, or COMPLETED, and the order can no longer be modified as a basket.
+
+The status loaded with a request can be stale: a basket request and the payment request for the same order can run at the same time. Every change of the basket (`BasketService`), the start of the payment (`CheckoutService::processPayment()`) and the return from the provider (`CheckoutService::handlePaymentReturn()`) therefore run through `Order::whileLocked()`, and they check the status of the order as it is read under that lock. The start of the payment computes the total from the items read under the lock and writes it together with the PROCESSING status, before it calls the provider. A basket change that waited for that lock then finds the order no longer pending and is refused, so the provider is asked for the price of exactly the items that are delivered. On SQLite `lockForUpdate()` is a no-op and the IMMEDIATE transaction mode (`config/database.php`) serializes these transactions instead.
 ## Size Variants and License Types
 
 ### Size Variants

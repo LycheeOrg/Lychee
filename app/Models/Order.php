@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Money\Money;
 
 /**
@@ -173,6 +174,33 @@ class Order extends Model
 		$this->save();
 
 		return $this;
+	}
+
+	/**
+	 * Run the callback in a transaction which holds the row of this order.
+	 *
+	 * The order is read again under the lock, with its items: the status and items
+	 * loaded with the request may be stale, as a concurrent request may have
+	 * changed the basket or started the payment since. The changes of the basket,
+	 * the start of the payment and the return from the provider go through here,
+	 * so they run one after the other on the order as it is at that moment.
+	 *
+	 * On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode
+	 * (config/database.php) takes the write lock when the transaction begins.
+	 *
+	 * @template T
+	 *
+	 * @param \Closure(): T $callback
+	 *
+	 * @return T
+	 */
+	public function whileLocked(\Closure $callback): mixed
+	{
+		return DB::transaction(function () use ($callback): mixed {
+			$this->refreshForUpdate();
+
+			return $callback();
+		});
 	}
 
 	/**
