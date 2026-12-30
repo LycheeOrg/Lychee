@@ -54,6 +54,31 @@ readonly class BasketService
 	}
 
 	/**
+	 * Change the basket while its row is locked.
+	 *
+	 * The status loaded with the request may be stale: the payment may have started
+	 * since. The basket is read again under the lock which the checkout also takes
+	 * to start the payment, so no item is added or removed once it has started.
+	 *
+	 * @template T
+	 *
+	 * @param Order         $basket The basket to change
+	 * @param \Closure(): T $change The change, run on the basket as it is now
+	 *
+	 * @return T
+	 *
+	 * @throws OrderIsNotPendingException If the basket is not in pending state
+	 */
+	private function changeBasket(Order $basket, \Closure $change): mixed
+	{
+		return $basket->whileLocked(function () use ($basket, $change): mixed {
+			$this->ensurePendingStatus($basket);
+
+			return $change();
+		});
+	}
+
+	/**
 	 * Get an existing basket by ID or create a new one if ID is null.
 	 *
 	 * @param Order|null $basket existing basket or null to create new
@@ -97,17 +122,18 @@ readonly class BasketService
 		PurchasableLicenseType $license_type,
 		?string $notes = null,
 	): Order {
-		$this->ensurePendingStatus($basket);
-		$basket = $this->order_service->addPhotoToOrder(
-			$basket,
-			$photo,
-			$album_id,
-			$size_variant,
-			$license_type,
-			$notes
-		);
+		return $this->changeBasket($basket, function () use ($basket, $photo, $album_id, $size_variant, $license_type, $notes): Order {
+			$basket = $this->order_service->addPhotoToOrder(
+				$basket,
+				$photo,
+				$album_id,
+				$size_variant,
+				$license_type,
+				$notes
+			);
 
-		return $this->order_service->refreshBasket($basket);
+			return $this->order_service->refreshBasket($basket);
+		});
 	}
 
 	/**
@@ -128,8 +154,6 @@ readonly class BasketService
 		?string $notes = null,
 		bool $include_subalbums = false,
 	): Order {
-		$this->ensurePendingStatus($basket);
-
 		// Select the list of accessible albums from current.
 		// The reason why we do this selection before fetching purchasables
 		// and then directly select the photos from the purchasable
@@ -154,34 +178,36 @@ readonly class BasketService
 			$albums_ids = [$album->id];
 		}
 
-		// TODO: it is worth wondering if it is the full album that is bought or if it is just a collection of photos
-		foreach ($albums_ids as $album_id) {
-			// Get all purchasable photos in the album
-			$photos = $this->purchasable_service->getPurchasablePhotosInAlbum($album_id);
+		return $this->changeBasket($basket, function () use ($basket, $albums_ids, $size_variant, $license_type, $notes): Order {
+			// TODO: it is worth wondering if it is the full album that is bought or if it is just a collection of photos
+			foreach ($albums_ids as $album_id) {
+				// Get all purchasable photos in the album
+				$photos = $this->purchasable_service->getPurchasablePhotosInAlbum($album_id);
 
-			foreach ($photos as $photo) {
-				try {
-					$basket = $this->order_service->addPhotoToOrder(
-						$basket,
-						$photo,
-						$album_id,
-						$size_variant,
-						$license_type,
-						$notes
-					);
-				} catch (\Exception $e) {
-					// Continue with other photos even if one fails
-					Log::warning('Failed to add photo to basket', [
-						'photo_id' => $photo->id,
-						'album_id' => $album_id,
-						'error' => $e->getMessage(),
-					]);
-					continue;
+				foreach ($photos as $photo) {
+					try {
+						$basket = $this->order_service->addPhotoToOrder(
+							$basket,
+							$photo,
+							$album_id,
+							$size_variant,
+							$license_type,
+							$notes
+						);
+					} catch (\Exception $e) {
+						// Continue with other photos even if one fails
+						Log::warning('Failed to add photo to basket', [
+							'photo_id' => $photo->id,
+							'album_id' => $album_id,
+							'error' => $e->getMessage(),
+						]);
+						continue;
+					}
 				}
 			}
-		}
 
-		return $this->order_service->refreshBasket($basket);
+			return $this->order_service->refreshBasket($basket);
+		});
 	}
 
 	/**
@@ -202,16 +228,17 @@ readonly class BasketService
 		PrintSize $print_size,
 		?string $notes = null,
 	): Order {
-		$this->ensurePendingStatus($basket);
-		$basket = $this->order_service->addPrintPhotoToOrder(
-			$basket,
-			$photo,
-			$album_id,
-			$print_size,
-			$notes
-		);
+		return $this->changeBasket($basket, function () use ($basket, $photo, $album_id, $print_size, $notes): Order {
+			$basket = $this->order_service->addPrintPhotoToOrder(
+				$basket,
+				$photo,
+				$album_id,
+				$print_size,
+				$notes
+			);
 
-		return $this->order_service->refreshBasket($basket);
+			return $this->order_service->refreshBasket($basket);
+		});
 	}
 
 	/**
@@ -233,17 +260,18 @@ readonly class BasketService
 		PurchasableLicenseType $license_type,
 		?string $notes = null,
 	): Order {
-		$this->ensurePendingStatus($basket);
-		$basket = $this->order_service->addPixelPhotoToOrder(
-			$basket,
-			$photo,
-			$album_id,
-			$pixel_size,
-			$license_type,
-			$notes
-		);
+		return $this->changeBasket($basket, function () use ($basket, $photo, $album_id, $pixel_size, $license_type, $notes): Order {
+			$basket = $this->order_service->addPixelPhotoToOrder(
+				$basket,
+				$photo,
+				$album_id,
+				$pixel_size,
+				$license_type,
+				$notes
+			);
 
-		return $this->order_service->refreshBasket($basket);
+			return $this->order_service->refreshBasket($basket);
+		});
 	}
 
 	/**
@@ -258,16 +286,16 @@ readonly class BasketService
 	 */
 	public function removeItemFromBasket(Order $basket, int $item_id): Order
 	{
-		$this->ensurePendingStatus($basket);
+		return $this->changeBasket($basket, function () use ($basket, $item_id): Order {
+			$item = $basket->items()->find($item_id);
+			if ($item === null) {
+				throw new \Exception('Item not found in the current basket');
+			}
 
-		$item = $basket->items()->find($item_id);
-		if ($item === null) {
-			throw new \Exception('Item not found in the current basket');
-		}
+			$item->delete();
 
-		$item->delete();
-
-		return $this->order_service->refreshBasket($basket);
+			return $this->order_service->refreshBasket($basket);
+		});
 	}
 
 	/**
@@ -282,30 +310,30 @@ readonly class BasketService
 	 */
 	public function deleteBasket(Order $basket): bool
 	{
-		$this->ensurePendingStatus($basket);
+		return $this->changeBasket($basket, function () use ($basket): bool {
+			try {
+				// Delete all items first
+				$basket->items()->delete();
+			} catch (\Exception $e) {
+				Log::error('Failed to delete basket items', [
+					'basket_id' => $basket->id,
+					'exception' => $e,
+				]);
+				throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket items');
+			}
 
-		try {
-			// Delete all items first
-			$basket->items()->delete();
-		} catch (\Exception $e) {
-			Log::error('Failed to delete basket items', [
-				'basket_id' => $basket->id,
-				'exception' => $e,
-			]);
-			throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket items');
-		}
+			try {
+				// Then delete the basket
+				$basket->delete();
+			} catch (\Exception $e) {
+				Log::error('Failed to delete basket items', [
+					'basket_id' => $basket->id,
+					'exception' => $e,
+				]);
+				throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket record');
+			}
 
-		try {
-			// Then delete the basket
-			$basket->delete();
-		} catch (\Exception $e) {
-			Log::error('Failed to delete basket items', [
-				'basket_id' => $basket->id,
-				'exception' => $e,
-			]);
-			throw new BasketDeletionFailedException($basket->id, 'Failed to delete basket record');
-		}
-
-		return true;
+			return true;
+		});
 	}
 }

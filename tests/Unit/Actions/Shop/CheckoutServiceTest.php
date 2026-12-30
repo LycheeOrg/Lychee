@@ -145,8 +145,8 @@ class CheckoutServiceTest extends AbstractTestCase
 		$order_mock = \Mockery::mock(Order::class)->makePartial();
 		$order_mock->shouldReceive('items')->andReturn(collect([1])); // Simulate having items
 		$order_mock->shouldReceive('canProcessPayment')->andReturn(true);
-		$order_mock->shouldReceive('updateTotal')->once();
-		$order_mock->shouldReceive('save')->once(); // Only for status update
+		$order_mock->shouldReceive('calculateTotal')->once()->andReturn(new Money(1999, new Currency('USD')));
+		$order_mock->shouldReceive('save')->once(); // Total and status are written together
 		$order_mock->provider = OmnipayProviderType::STRIPE;
 		$order_mock->amount_cents = new Money(1999, new Currency('USD'));
 		$order_mock->transaction_id = 'test-transaction-123';
@@ -236,6 +236,7 @@ class CheckoutServiceTest extends AbstractTestCase
 	public function testProcessPaymentOrderCannotBeProcessed(): void
 	{
 		$this->order->status = PaymentStatusType::COMPLETED;
+		$this->order->save();
 
 		// Execute
 		$result = $this->checkout_service->processPayment(
@@ -536,7 +537,7 @@ class CheckoutServiceTest extends AbstractTestCase
 
 		// Mock canProcessPayment to return true
 		$this->order->user_id = $user->id;
-		$this->order->load('user');
+		$this->order->save();
 
 		// Mock response
 		$response_mock = \Mockery::mock(ResponseInterface::class);

@@ -17,7 +17,6 @@ use App\Exceptions\Internal\LycheeLogicException;
 use App\Factories\OmnipayFactory;
 use App\Models\Order;
 use App\Services\MoneyService;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Omnipay\Common\Exception\InvalidCreditCardException;
@@ -55,28 +54,19 @@ class CheckoutService
 	 */
 	public function processPayment(Order $order, string $return_url, string $cancel_url, array $additional_data = []): CheckoutDTO
 	{
-		if (!$order->canProcessPayment()) {
+		$params = $order->whileLocked(fn (): ?array => $this->startPayment($order, $return_url, $cancel_url, $additional_data));
+
+		if ($params === null) {
 			return new CheckoutDTO(
 				is_success: false,
 				message: 'Order cannot be checked out.',
 			);
 		}
 
-		// Update the total amount before processing
-		$order->updateTotal();
-
 		/** @var OmnipayProviderType $provider : we can narrow it because we can process the payment */
 		$provider = $order->provider;
-		$this->gateway = $this->omnipay_factory->create_gateway($provider);
-
-		// Prepare the purchase request parameters
-		$params = $this->preparePurchaseParameters($order, $return_url, $cancel_url, $additional_data);
 
 		try {
-			// Update order status to processing
-			$order->status = PaymentStatusType::PROCESSING;
-			$order->save();
-
 			// Create the purchase request
 			$request = $this->gateway->purchase($params);
 
@@ -149,6 +139,40 @@ class CheckoutService
 	}
 
 	/**
+	 * Freeze the order and prepare the purchase request for the payment provider.
+	 *
+	 * Called while the order row is locked, on the order as it is now: the total is
+	 * computed from the current items and written together with the PROCESSING status.
+	 * A change of the basket waits for the lock and then finds the order no longer
+	 * pending, so the provider is asked for the price of exactly the items delivered.
+	 *
+	 * @param Order               $order           The order to process
+	 * @param string              $return_url      The URL to return to after successful payment
+	 * @param string              $cancel_url      The URL to return to after canceled payment
+	 * @param array<string,mixed> $additional_data Additional data for the payment gateway
+	 *
+	 * @return array<string,mixed>|null The purchase parameters, null if the order cannot be checked out
+	 */
+	private function startPayment(Order $order, string $return_url, string $cancel_url, array $additional_data): ?array
+	{
+		if (!$order->canProcessPayment()) {
+			return null;
+		}
+
+		/** @var OmnipayProviderType $provider : we can narrow it because we can process the payment */
+		$provider = $order->provider;
+		$this->gateway = $this->omnipay_factory->create_gateway($provider);
+
+		$order->amount_cents = $order->calculateTotal();
+		$params = $this->preparePurchaseParameters($order, $return_url, $cancel_url, $additional_data);
+
+		$order->status = PaymentStatusType::PROCESSING;
+		$order->save();
+
+		return $params;
+	}
+
+	/**
 	 * Complete the payment process after a successful payment.
 	 *
 	 * @param Order             $order    The order being processed
@@ -179,14 +203,8 @@ class CheckoutService
 
 		$gateway = $this->omnipay_factory->create_gateway($provider);
 
-		return DB::transaction(function () use ($order, $gateway, $metadata, $provider): Order {
-			// Lock the order row so that concurrent return requests are processed one after the other.
-			// On SQLite lockForUpdate() is a no-op: the IMMEDIATE transaction mode (config/database.php)
-			// takes the write lock before this read, so the save after the gateway call cannot fail on it.
-			Order::query()->lockForUpdate()->findOrFail($order->id);
-			// Re-read the status under the lock: the status loaded with this request may be stale.
-			$order->refresh();
-
+		// Concurrent return requests are processed one after the other, on the status as it is now.
+		return $order->whileLocked(function () use ($order, $gateway, $metadata, $provider): Order {
 			// Another return request has already handled this order: keep its final state untouched.
 			if ($order->status !== PaymentStatusType::PROCESSING) {
 				Log::error('Error handling payment return: Order with invalid status.', ['order_id' => $order->id]);
