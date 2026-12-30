@@ -5,8 +5,10 @@
  */
 
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { mount } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
+import type { Component } from "vue";
+import UDropdownMenu from "@nuxt/ui/components/DropdownMenu.vue";
 import { createPinia, setActivePinia } from "pinia";
 import AlbumHeader from "@/v8/components/headers/AlbumHeader.vue";
 import { useAlbumStore } from "@/stores/AlbumState";
@@ -33,6 +35,11 @@ const header = { template: '<div><slot name="title" /><slot /><slot name="right"
 const passthrough = { template: "<div><slot /></div>" };
 const tooltip = { props: ["text"], template: '<div :data-tooltip="text"><slot /></div>' };
 const button = { props: ["icon"], template: '<button :data-icon="icon"><slot /></button>' };
+// Exposes the labels of the menu a dropdown opens, so a test can tell which menu a button belongs to.
+const dropdown = {
+	props: ["items"],
+	template: '<div data-dropdown :data-items="JSON.stringify((items ?? []).flat().map((item) => item.label))"><slot /></div>',
+};
 
 function setup(touchSelectMode: boolean) {
 	const lycheeStore = useLycheeStateStore();
@@ -53,16 +60,19 @@ function setup(touchSelectMode: boolean) {
 	togglableStore.selectedPhotosIds = touchSelectMode ? ["p1"] : [];
 }
 
-function mountHeader() {
+function mountHeader(props: InstanceType<typeof AlbumHeader>["$props"] = {}, options: { dropdownMenu?: Component; attachTo?: HTMLElement } = {}) {
+	const dropdownMenu = options.dropdownMenu ?? dropdown;
 	return mount(AlbumHeader, {
+		props,
+		attachTo: options.attachTo,
 		global: {
 			mocks: { $t: (key: string) => key },
 			// Nuxt UI components resolve without their `U` prefix, so both names are stubbed.
 			stubs: {
 				Header: header,
 				UHeader: header,
-				DropdownMenu: passthrough,
-				UDropdownMenu: passthrough,
+				DropdownMenu: dropdownMenu,
+				UDropdownMenu: dropdownMenu,
 				Tooltip: tooltip,
 				UTooltip: tooltip,
 				Button: button,
@@ -107,5 +117,59 @@ describe("AlbumHeader tooltips", () => {
 
 		expect(tooltipOf(wrapper, "lucide:ellipsis-vertical")).toBe("gallery.album.photo_actions");
 		expect(tooltipOf(wrapper, "lucide:check-square")).toBe("gallery.album.toggle_touch_select");
+	});
+});
+
+/**
+ * The header sits outside the context menu that wraps the gallery, so the
+ * "photo actions" button of the touch selection mode opens the actions of
+ * the selection in a menu of its own.
+ */
+describe("AlbumHeader selection actions", () => {
+	let wrapper: VueWrapper | undefined;
+
+	beforeEach(() => {
+		setActivePinia(createPinia());
+	});
+
+	afterEach(() => {
+		wrapper?.unmount();
+		wrapper = undefined;
+		document.body.innerHTML = "";
+	});
+
+	/** The entries of the menus that are open: the menu is drawn in the body, outside the header. */
+	function openActions(): HTMLElement[] {
+		return [...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+	}
+
+	it("opens the actions of the selection from the photo actions button", () => {
+		setup(true);
+		wrapper = mountHeader({ selectionMenu: [[{ label: "gallery.menus.tag_all" }], [{ label: "gallery.menus.move_all" }]] });
+
+		const menu = wrapper.find('[data-icon="lucide:ellipsis-vertical"]').element.closest("[data-dropdown]");
+		expect(menu, "the photo actions button opens a menu").not.toBeNull();
+		expect(menu?.getAttribute("data-items")).toBe('["gallery.menus.tag_all","gallery.menus.move_all"]');
+	});
+
+	// The real dropdown is mounted here: pressing the button and picking an action is what is tested.
+	it("shows the actions once the photo actions button is pressed and runs the one picked", async () => {
+		setup(true);
+		const tagAll = vi.fn();
+		wrapper = mountHeader(
+			{ selectionMenu: [[{ label: "gallery.menus.tag_all", onSelect: tagAll }], [{ label: "gallery.menus.move_all" }]] },
+			{ dropdownMenu: UDropdownMenu, attachTo: document.body },
+		);
+		await flushPromises();
+		expect(openActions(), "no action is shown before the button is pressed").toHaveLength(0);
+
+		await wrapper.find('[data-icon="lucide:ellipsis-vertical"]').trigger("click");
+		await flushPromises();
+
+		expect(openActions().map((action) => action.textContent?.trim())).toEqual(["gallery.menus.tag_all", "gallery.menus.move_all"]);
+
+		openActions()[0].click();
+		await flushPromises();
+		expect(tagAll).toHaveBeenCalledOnce();
 	});
 });
