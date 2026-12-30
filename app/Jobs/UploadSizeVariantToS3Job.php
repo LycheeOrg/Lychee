@@ -9,6 +9,7 @@
 namespace App\Jobs;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\JobStatus;
 use App\Enum\StorageDiskType;
 use App\Models\JobHistory;
@@ -104,11 +105,22 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 			return JobStatus::SKIPPED;
 		}
 
-		$this->handlePath($variant->short_path);
-		$this->handlePath($variant->short_path_watermarked);
+		$paths = array_values(array_filter(
+			[$variant->short_path, $variant->short_path_watermarked],
+			fn (?string $path): bool => $path !== null && $path !== '',
+		));
+		foreach ($paths as $path) {
+			self::copyToS3($path);
+		}
 
 		$variant->storage_disk = StorageDiskType::S3;
 		$variant->save();
+
+		// Feature 136, FR-136-09: the local copies go once the row names S3,
+		// unless a local row of another photo still names them.
+		foreach (resolve(UnnamedPaths::class)->of(StorageDiskType::LOCAL, $paths) as $path) {
+			Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
+		}
 
 		return JobStatus::SUCCESS;
 	}
@@ -127,16 +139,11 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	}
 
 	/**
-	 * Move the file from local storage to S3.
+	 * Copy the file from local storage to S3, under the same path.
 	 */
-	private function handlePath(?string $path): void
+	private static function copyToS3(string $path): void
 	{
-		if ($path === null || $path === '') {
-			return;
-		}
-
 		$read_stream = Storage::disk(StorageDiskType::LOCAL->value)->readStream($path);
 		Storage::disk(StorageDiskType::S3->value)->writeStream($path, $read_stream);
-		Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
 	}
 }

@@ -12,6 +12,7 @@ use App\Actions\Photo\C2pa\MarkC2paFileModified;
 use App\Actions\Photo\PhotoFileLock;
 use App\Actions\Photo\Versions\VersionChecksums;
 use App\Actions\SizeVariant\Delete as DeleteSizeVariants;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\DTO\CreateSizeVariantFlags;
 use App\DTO\ImageDimension;
@@ -144,7 +145,7 @@ readonly class ResizeOriginal
 			}
 			// From here on the new file belongs to the row.
 			$new_file = null;
-			self::deleteQuietly($old_file);
+			self::deleteUnlessNamed($old_file, $original->storage_disk ?? StorageDiskType::LOCAL);
 			$this->afterResize($photo, $original, $dimension, $old_watermarked);
 			// Feature 138, FR-138-05: the file no longer matches its Content Credentials.
 			$this->mark_c2pa->do($original);
@@ -208,7 +209,11 @@ readonly class ResizeOriginal
 			return;
 		}
 
-		Storage::disk(($original->storage_disk ?? StorageDiskType::LOCAL)->value)->delete($old_watermarked);
+		$disk = $original->storage_disk ?? StorageDiskType::LOCAL;
+		// Feature 136, FR-136-09: a row of another photo may still name the old copy.
+		if (resolve(UnnamedPaths::class)->of($disk, [$old_watermarked]) !== []) {
+			Storage::disk($disk->value)->delete($old_watermarked);
+		}
 		resolve(Watermarker::class)->do($original);
 	}
 
@@ -312,9 +317,8 @@ readonly class ResizeOriginal
 	/**
 	 * Whether the `ORIGINAL` row and its stored hash are still those the
 	 * action read; both stay locked until the commit ends (FR-126-15,
-	 * Q-126-16 A). The file lock does not stop every writer: `Rotate`
-	 * rewrites same-checksum duplicates under another photo's lock, and the
-	 * lock can expire under a long resize.
+	 * Q-126-16 A). The file lock does not stop every writer: it can expire
+	 * under a long resize.
 	 */
 	private static function isUnchanged(Photo $photo, SizeVariant $original): bool
 	{
@@ -326,6 +330,22 @@ readonly class ResizeOriginal
 			$row->short_path === $original->short_path &&
 			$row->storage_disk === $original->storage_disk &&
 			$checksum === $original->version_checksum?->checksum;
+	}
+
+	/**
+	 * The old original, once the row names the new file: kept while a row of
+	 * another photo still names it (Feature 136, FR-136-09). A failed lookup
+	 * keeps it, with the warning of a failed delete.
+	 */
+	private static function deleteUnlessNamed(FlysystemFile $file, StorageDiskType $disk): void
+	{
+		try {
+			if (resolve(UnnamedPaths::class)->of($disk, [$file->getRelativePath()]) !== []) {
+				$file->delete();
+			}
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Auto-resize could not delete a file.', ['exception' => $e]);
+		}
 	}
 
 	private static function deleteQuietly(FlysystemFile|NativeLocalFile $file): void

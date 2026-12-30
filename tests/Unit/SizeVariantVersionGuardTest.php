@@ -56,6 +56,8 @@ class SizeVariantVersionGuardTest extends TestCase
 		'app/Actions/Photo/Versions/VersionShifter.php',
 		// Hashes of older versions, read on purpose to find their photo (DO-134-09).
 		'app/Actions/Photo/Versions/VersionChecksums.php',
+		// A file a row of any version still names is not deleted (Feature 136, FR-136-09).
+		'app/Actions/SizeVariant/UnnamedPaths.php',
 	];
 
 	/**

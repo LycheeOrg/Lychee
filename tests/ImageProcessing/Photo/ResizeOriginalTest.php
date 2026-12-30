@@ -103,6 +103,27 @@ class ResizeOriginalTest extends BaseApiWithDataTest
 		self::assertSame([200, 133], array_slice(getimagesize($new_path), 0, 2));
 	}
 
+	/**
+	 * Feature 136, S-136-17 (FR-136-09): the old original stays when a row of
+	 * another photo still names it, as older Lychee versions made them.
+	 */
+	public function testAnOldOriginalAnotherPhotosRowNamesIsKept(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$before = clone $photo->size_variants->getOriginal();
+		$old_path = $this->originalPath($before);
+		$this->cleanup[] = $old_path;
+		$twin = Photo::factory()->owned_by($this->userMayUpload2)->in($this->album2)->create();
+		DB::table('size_variants')->where('photo_id', '=', $twin->id)->where('type', '=', $before->type)->update(['short_path' => $before->short_path]);
+
+		$outcome = $this->resize($photo, self::settings());
+
+		self::assertSame(ResizeStatus::RESIZED, $outcome->status);
+		self::assertNotSame($before->short_path, self::freshOriginal($photo)->short_path);
+		self::assertFileExists($old_path);
+		self::assertSame($before->short_path, self::freshOriginal($twin)->short_path);
+	}
+
 	public function testPngStaysPng(): void
 	{
 		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_PNG);

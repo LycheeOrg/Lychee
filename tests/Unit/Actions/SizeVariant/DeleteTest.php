@@ -19,6 +19,7 @@
 namespace Tests\Unit\Actions\SizeVariant;
 
 use App\Actions\SizeVariant\Delete;
+use App\Enum\SizeVariantType;
 use App\Jobs\FileDeleterJob;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -27,6 +28,7 @@ use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Tests\AbstractTestCase;
 
 class DeleteTest extends AbstractTestCase
@@ -314,5 +316,65 @@ class DeleteTest extends AbstractTestCase
 			$this->assertDatabaseMissing('size_variants', ['id' => $sv->id]);
 			self::assertContains($sv->short_path, $queued);
 		}
+	}
+
+	/**
+	 * Feature 136, S-136-16 (FR-136-09): a file another photo's row still
+	 * names, as its file or as its watermarked copy, stays; the other files
+	 * of the deleted variants go.
+	 */
+	public function testAFileAnotherPhotosRowNamesIsKept(): void
+	{
+		Bus::fake();
+		$user = User::factory()->create();
+		$deleted = Photo::factory()->owned_by($user)->create();
+		$other = Photo::factory()->owned_by($user)->create();
+		$original = $this->variantOf($deleted, SizeVariantType::ORIGINAL);
+		$medium = $this->variantOf($deleted, SizeVariantType::MEDIUM);
+		$thumb = $this->variantOf($deleted, SizeVariantType::THUMB);
+		DB::table('size_variants')->where('id', '=', $medium->id)->update(['short_path_watermarked' => 'medium/wm/shared.jpg']);
+		DB::table('size_variants')->where('id', '=', $this->variantOf($other, SizeVariantType::ORIGINAL)->id)->update(['short_path' => $original->short_path]);
+		DB::table('size_variants')->where('id', '=', $this->variantOf($other, SizeVariantType::MEDIUM)->id)->update(['short_path_watermarked' => 'medium/wm/shared.jpg']);
+		$ids = SizeVariant::query()->where('photo_id', '=', $deleted->id)->pluck('id')->all();
+
+		new Delete()->do($ids);
+
+		$queued = $this->queuedPaths();
+		self::assertNotContains($original->short_path, $queued);
+		self::assertNotContains('medium/wm/shared.jpg', $queued);
+		self::assertContains($medium->short_path, $queued);
+		self::assertContains($thumb->short_path, $queued);
+	}
+
+	/** Feature 136, S-136-16 (FR-136-09): two rows naming one file and deleted together leave nothing that keeps it. */
+	public function testTwoRowsNamingOneFileDeletedTogetherDeleteIt(): void
+	{
+		Bus::fake();
+		$user = User::factory()->create();
+		$first = $this->variantOf(Photo::factory()->owned_by($user)->create(), SizeVariantType::ORIGINAL);
+		$second = $this->variantOf(Photo::factory()->owned_by($user)->create(), SizeVariantType::ORIGINAL);
+		DB::table('size_variants')->where('id', '=', $second->id)->update(['short_path' => $first->short_path]);
+
+		new Delete()->do([$first->id, $second->id]);
+
+		self::assertSame([$first->short_path], array_values(array_unique($this->queuedPaths())));
+	}
+
+	private function variantOf(Photo $photo, SizeVariantType $type): SizeVariant
+	{
+		return SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', $type)->firstOrFail();
+	}
+
+	/**
+	 * Paths of every FileDeleterJob dispatched (inline or after the response).
+	 *
+	 * @return string[]
+	 */
+	private function queuedPaths(): array
+	{
+		return Bus::dispatched(FileDeleterJob::class)
+			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
+			->flatMap(fn (FileDeleterJob $job): array => $job->file_list)
+			->all();
 	}
 }

@@ -49,7 +49,7 @@ Decisions: Q-112-01 A, Q-112-02 A (with the thumb refresh computed once per dele
 - Changing how other event listeners in the delete flow dispatch their jobs (album stats, album size, caches). `WebhookListener`'s delete webhooks are the one exception (FR-112-12).
 - Protecting files referenced by a free-text `order_items.download_link` (for example a pasted Lychee size-variant URL). The DB does not track them, so deleting the photo breaks such a link, as today.
 - Any other shop behaviour (fulfilment, how `size_variant_id` is assigned).
-- Keeping files shared by same-checksum duplicates (`Rotate` points duplicates at the same files, so deleting one deletes the shared files). Pre-existing; only the `collectSizeVariantPathsByPhotoID()` docblock, which claims those files are skipped, is corrected.
+- Keeping files shared by same-checksum duplicates (`Rotate` points duplicates at the same files, so deleting one deletes the shared files). Pre-existing; only the `collectSizeVariantPathsByPhotoID()` docblock, which claims those files are skipped, is corrected. Done since by [Feature 136](../136-move-photo-checksums/spec.md) (FR-136-05, FR-136-09, ADR-136-01): the rotation changes only its photo, and every delete keeps a file another row still names.
 - Re-enabling foreign-key checks when `AlbumsToBeDeletedDTO::executeDelete()` fails (pre-existing).
 - Guaranteed delivery of delete webhooks or of the other deferred jobs on `sync` (no outbox, no retry). After-response work there is best effort (Q-112-10 A, FR-112-04, FR-112-12).
 - Isolating a delete from a concurrent sale of the same size variant (Q-112-11 C, FR-112-10) or a concurrent move of the same photo (Q-112-12 A, FR-112-09). Both races exist on master; no row lock is added.

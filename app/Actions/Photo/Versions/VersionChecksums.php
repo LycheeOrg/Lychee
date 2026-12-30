@@ -84,14 +84,6 @@ class VersionChecksums
 				->orWhere($table . '.original_checksum', '=', $checksum));
 	}
 
-	/**
-	 * IDs of the photos whose current file, as stored, is this one: they share it on disk.
-	 */
-	public function photosStoring(string $checksum): Builder
-	{
-		return $this->rows('=')->where(PhotoVersionChecksum::TABLE . '.checksum', '=', $checksum);
-	}
-
 	private function rows(string $version_operator): Builder
 	{
 		return PhotoVersionChecksum::query()->toBase()

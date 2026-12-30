@@ -16,9 +16,11 @@ namespace Tests\ImageProcessing\Photo;
 use App\Actions\Photo\ResizeOriginal\ResizeOriginal;
 use App\Actions\Photo\ResizeOriginal\ResizeSettings;
 use App\Enum\ResizeStatus;
+use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Models\Configs;
 use App\Models\Photo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -92,5 +94,24 @@ class ResizeOriginalWatermarkTest extends BaseApiWithDataTest
 
 		self::assertNull($photo->fresh('size_variants')->size_variants->getOriginal()->short_path_watermarked);
 		self::assertFalse(self::disk()->exists($old_watermarked));
+	}
+
+	/**
+	 * Feature 136, S-136-17 (FR-136-09): the old watermarked copy stays when
+	 * a row of another photo still names it.
+	 */
+	public function testAnOldWatermarkedCopyAnotherPhotosRowNamesIsKept(): void
+	{
+		$photo = $this->uploadPhotoModel(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+		$old_watermarked = $photo->size_variants->getOriginal()->short_path_watermarked;
+		self::assertNotNull($old_watermarked);
+		$twin = Photo::factory()->owned_by($this->userMayUpload2)->in($this->album2)->create();
+		DB::table('size_variants')->where('photo_id', '=', $twin->id)->where('type', '=', SizeVariantType::ORIGINAL)->update(['short_path_watermarked' => $old_watermarked]);
+
+		self::assertSame(ResizeStatus::RESIZED, $this->resize($photo));
+
+		self::assertNotSame($old_watermarked, $photo->fresh('size_variants')->size_variants->getOriginal()->short_path_watermarked);
+		self::assertTrue(self::disk()->exists($old_watermarked));
+		self::disk()->delete($old_watermarked);
 	}
 }

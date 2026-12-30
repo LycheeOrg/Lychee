@@ -36,7 +36,7 @@ Decisions: Q-126-01 A, Q-126-02 A, Q-126-03 A, Q-126-04 A with a clear warning, 
 - v7 (owner, 2026-12-04): no v7 Maintenance card (Q-126-08); with `features.v8` off the settings are hidden and nothing is resized (FR-126-14).
 - Automatic processing of existing photos (Q-126-08 B rejected).
 - Per-user or per-album limits; resizing in the browser before upload.
-- Same-checksum duplicates sharing files (legacy, Feature 112 Non-Goals): not handled, beyond the resize commit that never overwrites a duplicate rotated meanwhile (FR-126-15, Q-126-16 A).
+- Same-checksum duplicates sharing files (legacy, Feature 112 Non-Goals): not handled, beyond the resize commit that never overwrites a duplicate rotated meanwhile (FR-126-15, Q-126-16 A). Since [Feature 136](../136-move-photo-checksums/spec.md) the rotation changes only its photo (FR-136-05) and the resize keeps an old original or watermarked copy another row still names (FR-136-09).
 
 ## Settings
 
@@ -150,7 +150,7 @@ v8 Maintenance page card (Q-126-08 A), shown when the count is above 0:
 | S-126-26 | Sold original (an order item references the `ORIGINAL` row): a forced job skips `sold` without a record; Maintenance `GET` leaves it out of the count and `POST` does not dispatch it. |
 | S-126-27 | File lock held by another writer: the resize skips `busy` without a record, the file unchanged; `Photo::rotate` answers 409 with the original unchanged; the S3 upload of a variant goes back to the queue, the variant still local. A photo changed before the resize took the lock is read again: an original now within the limits is skipped `within_limits`. The S3 upload of a deleted variant uploads nothing. |
 | S-126-28 | Photo offered in the shop (a `purchasables` row for an album that contains it, or for the photo itself, active or inactive): the eligibility skips `purchasable`, so the upload pipe dispatches no resize and a forced job changes nothing, without a record; Maintenance `GET` leaves it out of the count and `POST` does not dispatch it; the command neither lists nor dispatches it. An offer on an album that does not contain the photo changes nothing. |
-| S-126-29 | Another writer bypassed the photo's file lock during a resize (the `ORIGINAL` row replaced, as `Rotate` does to a same-checksum duplicate, or the photo's checksum changed): the resize skips `changed` without a record, the row and the checksum keep the other writer's values, its new file is deleted and the old file is not. A `Photo::rotate` on a photo that became 360° while it waited for the lock is refused, the photo unchanged. A queued S3 upload of a size variant deleted before the worker runs it records `skipped`. |
+| S-126-29 | Another writer bypassed the photo's file lock during a resize (the `ORIGINAL` row replaced, or the photo's checksum changed): the resize skips `changed` without a record, the row and the checksum keep the other writer's values, its new file is deleted and the old file is not. A `Photo::rotate` on a photo that became 360° while it waited for the lock is refused, the photo unchanged. A queued S3 upload of a size variant deleted before the worker runs it records `skipped`. |
 
 ## Test Strategy
 - **Job and resize action (Feature_v2):** the resize job on `tests/Samples` images with low limits (for example long 200, short 150): dimensions, file size, row id kept, old file deleted, checksums, skips, failure path, variant deletion, watermark, metadata (Imagick; GD with and without exiftool where the test environment allows), S3 dispatch flag with `Queue::fake()`.

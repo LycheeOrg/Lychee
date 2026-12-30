@@ -10,8 +10,64 @@ Open questions for [Feature 136](spec.md). Log every high- and medium-impact que
 | ~~Q-136-02~~ | 136 | Medium | What the API returns for a photo whose current original has no row (no original at all, broken data): `null`, the fields becoming nullable (A); an empty string, types unchanged (B) | Resolved (B; owner 2026-12-21, spec FR-136-08) | 2026-12-21 | 2026-12-21 |
 | ~~Q-136-03~~ | 136 | Medium | When a RAW upload is compared by its own hash: after its conversion, as the draft does (A: conversion still paid for a duplicate); before it, the conversion skipped on a match (B) | Resolved (B; owner 2026-12-21, spec FR-136-06, S-136-12) | 2026-12-21 | 2026-12-21 |
 | ~~Q-136-04~~ | 136 | Medium | Hashes on the two map endpoints, which load only the small variants so the photo cannot read its original's row: `''` there, documented (A); one batched query for the hashes, independent of the loaded variants (B); the original loaded too (C); no hash in the photo responses at all, nothing in the frontend reads them (D) | Resolved (D; owner 2026-12-23, spec FR-136-08, ADR-137-01 decision 6) | 2026-12-21 | 2026-12-23 |
+| ~~Q-136-05~~ | 136 | High | A rotation rewrites every photo with the same stored hash, whoever owns it, although two such photos need not share a file: only the photo asked for is rotated, and a file is deleted only when no other size variant names it (A); the rotation follows only the photos that name the same file (B); it follows the same stored hash among the owner's own photos only (C) | Resolved (A; owner 2026-12-29, spec FR-136-05, FR-136-09, R4, G4, N5, N6, NFR-136-02, S-136-05, S-136-14 … 16, ADR-136-01) | 2026-12-29 | 2026-12-29 |
+| ~~Q-136-06~~ | 136 | Medium | Three more places delete a file a row named, outside the two delete paths of FR-136-09: the old original after a resize, the image of a placeholder once encoded, the local copy after a move to S3. The same rule there (A); left as they are, a Non-Goal for photos that older Lychee versions made share files (B) | Resolved (A; owner 2026-12-29, spec FR-136-09, N6, S-136-17 … 19, ADR-136-01 decision 3) | 2026-12-29 | 2026-12-29 |
 
 ## Question Details
+
+### ~~Q-136-06~~ — The other places that delete a file a row named
+
+**Context.** Q-136-05 A applies the rule "a file is deleted only when no other size variant names it" to `SizeVariant\Delete` and the purge (FR-136-09). Three more places delete the file a row named, after the row moved on to another file. Once the rotation no longer makes rows share files (FR-136-05), only photos from older Lychee versions can still share one, and for them:
+- `ResizeOriginal` (Feature 126) writes the smaller original under a new path, points the row at it, then deletes the old file (`deleteQuietly($old_file)`). The other photo's original is then gone. The resize runs from Maintenance and from a command over every oversized original, so a library with such pairs loses one original of each pair that the resize reaches.
+- `PlaceholderEncoder` writes the placeholder into its row as base64, then deletes the image file. The other photo's placeholder fails its own encode later, and that row is deleted (it is only the blurred preview).
+- `UploadSizeVariantToS3Job` copies the local file to S3 under the same path, then deletes the local file. `lychee:s3_migrate` (`MoveToS3`) sends every local variant, so of a pair the first job moves the file and the second finds no local file; that row stays on the local disk, pointing at nothing.
+
+The watermarker already keeps a copy another size variant shares (Feature 140, FR-140-12, `Watermarker::shares_short_path()`). A rewrite in place (`EmbedMetadataJob`) is not a delete: N6 of the spec. Read in the code on 2026-12-29, not reproduced.
+
+**Option A (recommended): the same rule there.**
+- Idea: each of the three asks the helper of FR-136-09 before deleting its file, after its row has moved on, and keeps the file when another row names it on that disk. For the S3 move the local copy stays while a local row names it.
+- Spec impact: FR-136-09 names the three; one scenario each.
+- Pros: one rule for every delete of a variant's file; the resize and the S3 move no longer break a photo of an old pair.
+- Cons: three more call sites and their tests; a local copy kept after an S3 move takes space until its last local row goes.
+
+**Option B: left as they are.**
+- Idea: FR-136-09 covers the two delete paths only; the three go into the Non-Goals, with the effect on old pairs written down.
+- Pros: the smallest change, limited to what Q-136-05 A named.
+- Cons: an old pair still loses a file to a bulk resize or an S3 move, the case Feature 126 already lists as not handled.
+
+Owner selected A on 2026-12-29. Normative outcome: spec FR-136-09 (callers 3 … 5), N6, S-136-17 … 19; ADR-136-01 decision 3. The agent's reading, not part of the answer: the resize's old watermarked copy (`rewatermark()`) follows the same rule as its old original, being the same kind of delete; the S3 job saves the row as S3 before it deletes the local copies, so the check sees its own move (today it deletes first, then saves); `lychee:extract_motion_photos --reencode` joins `EmbedMetadataJob` in N6, as a rewrite.
+
+### ~~Q-136-05~~ — Which photos a rotation changes
+
+**Context.** FR-136-05 and S-136-05: `Rotate` recreates the photo's variants, then does the same to every photo whose current original has the rotated one's stored hash (`VersionChecksums::photosStoring()`), with no condition on the owner. It deletes their variants and files and gives them rows that name the rotated photo's new files. The loop assumes that the same stored hash means the same file. That is no longer true:
+- An upload whose EXIF orientation is not 1 is saved again by `Standalone\PlacePhoto` (`auto_fix_orientation`, on by default). The stored hash is that of the re-encoded pixels, so two different uploads of the same picture get the same stored hash. One byte added to the file is enough: the received hashes differ, so `FindDuplicate` does not catch it, and each upload gets its own photo and its own files.
+- Rotating one of them then removes the other photo's files and makes its rows point at the rotated photo's files, whoever owns the other photo. Deleting either one afterwards deletes those files, so the other photo has no files left (`SizeVariant\Delete` and `PhotosToBeDeletedDTO` delete every path of the deleted rows; Feature 112 lists "files shared by same-checksum duplicates" as a Non-Goal, and Features 119 and 126 repeat it).
+- A user with upload and edit rights can do this to another user's photo when they have its file, for example from an album shared with them for viewing and download only. The 403 on rotating or deleting that photo directly does not help.
+- Nothing else in the code creates rows that share a file. Older Lychee versions did (duplicates of an upload or a copy pointed at the same files), so such photos can still exist in old libraries.
+
+Read in the code on 2026-12-29, not reproduced. The current test `PhotoVersionChecksumsTest::testARotationUpdatesThePhotosSharingTheStoredHash` asserts the loop: its twin is a factory photo with files of its own, and it ends up with the rotated photo's hash.
+
+Duplicate detection is not part of this question. A second upload whose received hash differs stays a photo of its own, under every option.
+
+**Option A (recommended): only the photo asked for is rotated, and a file is deleted only when no other size variant names it.**
+- Idea: the loop over `photosStoring()` goes, and so does `photosStoring()` (no other caller). `SizeVariant\Delete` (rotation, resize, version delete and discard, a single variant) and `PhotosToBeDeletedDTO` (the purge) keep a path that a row outside the deleted set still names on the same disk, as `short_path` or `short_path_watermarked`, of any version, a sold row detached from its photo included. One lookup per chunk and disk, on the two indexed columns.
+- Spec impact: FR-136-05 and S-136-05 rewritten, new scenarios for the other owner's photo and for the delete; the Non-Goal of Feature 112 closed, with the lines in Features 119 and 126 (Non-Goals, the example in S-126-29); the docblock of `collectPathsOfChunk()` and the comment in `SizeVariants::deleteAll()`. An ADR for the delete rule if you want one, since it holds for every delete path.
+- Pros: no action on a photo changes another photo. Old photos that share files keep working: rotating one gives it new files and leaves the other its old ones; deleting one leaves the files the other still uses. That also closes the known gap of Features 112, 119 and 126. `Rotate` then writes only the photo whose file lock it holds (FR-126-15).
+- Cons: two old photos that share files are no longer rotated together; each is rotated on its own. A larger change: one action and two delete paths, with their tests.
+
+**Option B: the rotation follows only the photos that name the same file.**
+- Idea: the loop selects the photos whose current original has the same disk and `short_path` as the rotated one, in place of the same stored hash, whoever owns them. Delete unchanged.
+- Spec impact: FR-136-05, S-136-05, one new scenario.
+- Pros: small; old photos that share a file stay together, rotated as today; a photo with its own file is never changed by another photo's rotation.
+- Cons: for an old pair with two owners, one owner's rotation still changes the other's photo, and deleting one photo still deletes the files the other uses (the gap of Feature 112 stays). The rotation still writes photos whose file lock it does not hold.
+
+**Option C: the rotation follows the same stored hash among the owner's own photos only.**
+- Idea: one condition on `photos.owner_id` in the loop. Delete unchanged.
+- Spec impact: FR-136-05, S-136-05.
+- Pros: the smallest change; another user's photo is never changed by a rotation.
+- Cons: the owner's own photo with the same stored hash and files of its own still loses them and then shares the rotated ones, so deleting one later deletes both. An old pair with two owners that shares files: rotating one deletes the shared files and leaves the other photo pointing at files that are gone.
+
+Owner selected A on 2026-12-29. Normative outcome: spec R4, G4, FR-136-05 (only the photo asked for; `photosStoring()` removed), FR-136-09 (a delete keeps a file another row names, in `SizeVariant\Delete` and the purge), N5, N6, NFR-136-02, S-136-05, S-136-14 … 16; [ADR-136-01](../../../6-decisions/ADR-136-01-a-file-goes-with-its-last-row.md). The agent's reading, not part of the answer: the check runs after the row deletes of the call, so two rows naming one file and deleted together leave nothing that keeps it; the three other places that delete a variant's file are Q-136-06.
 
 ### ~~Q-136-01~~ — What a RAW variant gets
 

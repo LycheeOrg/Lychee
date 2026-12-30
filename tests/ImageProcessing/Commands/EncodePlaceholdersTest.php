@@ -19,9 +19,14 @@
 namespace Tests\ImageProcessing\Commands;
 
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
+use App\Image\PlaceholderEncoder;
 use App\Models\Configs;
+use App\Models\Photo;
+use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\Assert;
 use Tests\Constants\TestConstants;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
@@ -72,5 +77,46 @@ class EncodePlaceholdersTest extends BaseApiWithDataTest
 		Assert::assertStringContainsString('WEBPVP8', \Safe\base64_decode($photo2['size_variants']['placeholder']['url']));
 
 		Configs::set('low_quality_image_placeholder', $originalConfig);
+	}
+
+	/**
+	 * Feature 136, S-136-18 (FR-136-09): the image of an encoded placeholder
+	 * stays while a placeholder row of another photo still names it; that
+	 * row is then encoded from it, and the image goes.
+	 */
+	public function testAnImageAnotherPlaceholderRowNamesIsKept(): void
+	{
+		$config_manager = resolve(ConfigManager::class);
+		$original_config = $config_manager->getValueAsBool('low_quality_image_placeholder');
+		Configs::set('low_quality_image_placeholder', true);
+
+		try {
+			$photo = $this->createPhoto(TestConstants::SAMPLE_FILE_NIGHT_IMAGE);
+			DB::table('size_variants')->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::PLACEHOLDER)->delete();
+			$this->artisan(self::GENERATE_THUMBS_COMMAND, ['type' => 'placeholder'])->assertExitCode(0);
+			$first = SizeVariant::query()->where('photo_id', '=', $photo['id'])->where('type', '=', SizeVariantType::PLACEHOLDER)->firstOrFail();
+			$image = $first->short_path;
+			$disk = Storage::disk(StorageDiskType::LOCAL->value);
+			self::assertTrue($disk->exists($image));
+
+			$twin = Photo::factory()->owned_by($this->userMayUpload2)->create();
+			$row = (array) DB::table('size_variants')->where('id', '=', $first->id)->first();
+			unset($row['id']);
+			$row['photo_id'] = $twin->id;
+			DB::table('size_variants')->insert($row);
+			$second = SizeVariant::query()->where('photo_id', '=', $twin->id)->where('type', '=', SizeVariantType::PLACEHOLDER)->firstOrFail();
+
+			new PlaceholderEncoder()->do($first);
+
+			self::assertNotSame($image, $first->fresh()->short_path);
+			self::assertTrue($disk->exists($image), 'the other row still names the image');
+
+			new PlaceholderEncoder()->do($second);
+
+			self::assertNotSame($image, $second->fresh()->short_path);
+			self::assertFalse($disk->exists($image));
+		} finally {
+			Configs::set('low_quality_image_placeholder', $original_config);
+		}
 	}
 }

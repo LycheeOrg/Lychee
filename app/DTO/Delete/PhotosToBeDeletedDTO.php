@@ -9,6 +9,7 @@
 namespace App\DTO\Delete;
 
 use App\Actions\SizeVariant\Delete as SizeVariantDelete;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Assets\DbBool;
 use App\Constants\QueryLimits;
 use App\Enum\StorageDiskType;
@@ -103,8 +104,8 @@ final class PhotosToBeDeletedDTO
 	 *   for the buyer.
 	 * - The live video is a size variant like the others (Feature 137, FR-137-07).
 	 *
-	 * Files shared with a same-checksum duplicate that is not deleted are NOT
-	 * skipped.
+	 * A file that a row of a photo not deleted also names is kept later, in
+	 * {@see self::jobsFor()} (Feature 136, FR-136-09).
 	 *
 	 * @param string[] $chunk photo ids
 	 *
@@ -197,6 +198,10 @@ final class PhotosToBeDeletedDTO
 	 * bounded batches (FR-112-03), then the person stats (recounted after
 	 * their faces have been cascade-deleted) and the face embeddings.
 	 *
+	 * Called once every chunk's rows are deleted: a path that a remaining row
+	 * still names, as photos of older Lychee versions can share files, is
+	 * kept (Feature 136, FR-136-09).
+	 *
 	 * @param array<string,string[]> $paths      disk => paths
 	 * @param list<int|string>       $person_ids
 	 * @param list<string>           $face_ids
@@ -205,9 +210,10 @@ final class PhotosToBeDeletedDTO
 	 */
 	private static function jobsFor(array $paths, array $person_ids, array $face_ids): array
 	{
+		$unnamed_paths = resolve(UnnamedPaths::class);
 		$jobs = [];
 		foreach (StorageDiskType::cases() as $disk) {
-			array_push($jobs, ...FileDeleterJob::batches($disk, $paths[$disk->value] ?? []));
+			array_push($jobs, ...FileDeleterJob::batches($disk, $unnamed_paths->of($disk, $paths[$disk->value] ?? [])));
 		}
 		if ($person_ids !== []) {
 			$jobs[] = new RecomputePersonStatsJob($person_ids);

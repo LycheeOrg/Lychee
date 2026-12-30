@@ -30,6 +30,7 @@ use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Tests\AbstractTestCase;
 
@@ -373,6 +374,64 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('size_variants', ['id' => $kept_sold->id, 'photo_id' => $kept_photo->id]);
 		$this->assertDatabaseHas('size_variants', ['id' => $deleted_sold->id, 'photo_id' => null]);
 		self::assertNotContains($deleted_sold->short_path, $this->queuedPaths());
+	}
+
+	/**
+	 * Feature 136, S-136-15 (FR-136-09): two photos whose rows name the same
+	 * files, as older Lychee versions made them. Purging one leaves every
+	 * file the other names; purging the other then deletes them.
+	 */
+	public function testPurgingOnePhotoOfAPairSharingFilesKeepsThemForTheOther(): void
+	{
+		Bus::fake();
+		[$album, $first, $second, $paths] = $this->pairSharingFiles();
+
+		resolve(Delete::class)->do([$first->id], $album->id);
+		new PurgeTrash()->run();
+
+		$this->assertDatabaseMissing('photos', ['id' => $first->id]);
+		self::assertSame([], array_values(array_intersect($paths, $this->queuedPaths())));
+
+		resolve(Delete::class)->do([$second->id], $album->id);
+		new PurgeTrash()->run();
+
+		$this->assertDatabaseMissing('photos', ['id' => $second->id]);
+		self::assertSame([], array_values(array_diff($paths, $this->queuedPaths())));
+	}
+
+	/** Feature 136, S-136-15: both photos of the pair purged together: the files are deleted. */
+	public function testPurgingBothPhotosOfAPairSharingFilesDeletesThem(): void
+	{
+		Bus::fake();
+		[$album, $first, $second, $paths] = $this->pairSharingFiles();
+
+		resolve(Delete::class)->do([$first->id, $second->id], $album->id);
+		new PurgeTrash()->run();
+
+		self::assertSame([], array_values(array_diff($paths, $this->queuedPaths())));
+	}
+
+	/**
+	 * Two photos in one album, the second's rows pointed at the first's files.
+	 *
+	 * @return array{0:Album,1:Photo,2:Photo,3:string[]} the album, the photos and the shared paths
+	 */
+	private function pairSharingFiles(): array
+	{
+		$user = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($user)->create();
+		$first = Photo::factory()->owned_by($user)->create();
+		$second = Photo::factory()->owned_by($user)->create();
+		$first->albums()->attach($album->id);
+		$second->albums()->attach($album->id);
+		$paths = [];
+		foreach (SizeVariant::query()->where('photo_id', '=', $first->id)->get() as $variant) {
+			DB::table('size_variants')->where('photo_id', '=', $second->id)->where('type', '=', $variant->type)->update(['short_path' => $variant->short_path]);
+			$paths[] = $variant->short_path;
+		}
+		self::assertNotEmpty($paths);
+
+		return [$album, $first, $second, $paths];
 	}
 
 	/**

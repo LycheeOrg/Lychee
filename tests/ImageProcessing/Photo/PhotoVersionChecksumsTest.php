@@ -113,38 +113,28 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		self::assertSame([$this->originalId($photo->id, 0) => [$new_stored, $new_received]], $this->kept());
 	}
 
-	/** S-136-05: the photos sharing the stored file follow the rotation, each keeping its own as-received hash. */
-	public function testARotationUpdatesThePhotosSharingTheStoredHash(): void
+	/**
+	 * S-136-05, FR-136-05 (Q-136-05 A): a photo with the rotated one's stored
+	 * hash and files of its own is not touched by the rotation: rows, hashes,
+	 * live video (Feature 137, N4).
+	 */
+	public function testARotationLeavesAPhotoWithTheSameStoredHash(): void
 	{
 		$photo = $this->firstPhoto();
 		[$stored] = $this->hashesOf($photo->id);
-		$twin = Photo::factory()->owned_by($this->userMayUpload1)->with_checksum($stored)->in($this->album)->create();
+		$twin = Photo::factory()->owned_by($this->userMayUpload2)->with_checksum($stored)->in($this->album)->create();
 		DB::table(self::TABLE)->where('size_variant_id', '=', $this->originalId($twin->id, 0))->update(['original_checksum' => str_repeat('b', 40)]);
-		Configs::set('editor_enabled', true);
-
-		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
-		Configs::set('editor_enabled', false);
-		$this->assertCreated($response);
-
-		[$new_stored] = $this->hashesOf($photo->id);
-		self::assertNotSame($stored, $new_stored);
-		self::assertSame([$new_stored, str_repeat('b', 40)], $this->hashesOf($twin->id));
-	}
-
-	/** Feature 137, N4: a live photo sharing the stored file keeps its live video when the other photo is rotated. */
-	public function testARotationLeavesTheLiveVideoOfAPhotoSharingTheStoredHash(): void
-	{
-		$photo = $this->firstPhoto();
-		[$stored] = $this->hashesOf($photo->id);
-		$twin = Photo::factory()->owned_by($this->userMayUpload1)->with_checksum($stored)->in($this->album)->create();
 		$live = resolve(LiveVideo::class)->attach($twin, 'original/ab/cd/twin.mov', StorageDiskType::LOCAL, 1000, str_repeat('c', 40));
+		$twin_variants = $this->variantsOf($twin->id);
 		Configs::set('editor_enabled', true);
 
 		$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', ['photo_id' => $photo->id, 'direction' => 1, 'from_id' => $this->album->id]);
 		Configs::set('editor_enabled', false);
 		$this->assertCreated($response);
 
-		self::assertNotSame($stored, $this->hashesOf($twin->id)[0], 'the twin followed the rotation');
+		self::assertNotSame($stored, $this->hashesOf($photo->id)[0], 'the photo itself is rotated');
+		self::assertSame([$stored, str_repeat('b', 40)], $this->hashesOf($twin->id));
+		self::assertSame($twin_variants, $this->variantsOf($twin->id));
 		self::assertSame($live->id, (int) DB::table('size_variants')->where('photo_id', '=', $twin->id)->where('type', '=', SizeVariantType::LIVE->value)->value('id'));
 		self::assertSame(str_repeat('c', 40), DB::table(self::TABLE)->where('size_variant_id', '=', $live->id)->value('checksum'));
 	}
@@ -414,6 +404,18 @@ class PhotoVersionChecksumsTest extends BaseApiWithDataTest
 		$photo = Photo::query()->findOrFail($photo_id);
 
 		return [$photo->checksum, $photo->original_checksum];
+	}
+
+	/**
+	 * @return array<int,string> size variant id → short path, of every version
+	 */
+	private function variantsOf(string $photo_id): array
+	{
+		return SizeVariant::allVersions()
+			->where('photo_id', '=', $photo_id)
+			->orderBy('id')
+			->pluck('short_path', 'id')
+			->all();
 	}
 
 	private function originalId(string $photo_id, int $version): int

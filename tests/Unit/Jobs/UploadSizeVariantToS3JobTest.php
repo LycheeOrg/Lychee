@@ -230,4 +230,33 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::SKIPPED, $history->status);
 	}
+
+	/**
+	 * Feature 136, S-136-19 (FR-136-09): the local file stays while a local
+	 * row of another photo still names it, as older Lychee versions made
+	 * them; the move of that row then deletes it.
+	 */
+	public function testKeepsTheLocalFileWhileALocalRowOfAnotherPhotoNamesIt(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+
+		$user = User::factory()->create();
+		$first = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		$second = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		$second->short_path = $first->short_path;
+		$second->save();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($first->short_path, 'variant-data');
+
+		new UploadSizeVariantToS3Job($first, $user->id)->handle();
+
+		Storage::disk(StorageDiskType::S3->value)->assertExists($first->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($first->short_path);
+		self::assertEquals(StorageDiskType::S3, $first->refresh()->storage_disk);
+
+		new UploadSizeVariantToS3Job($second, $user->id)->handle();
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
+		self::assertEquals(StorageDiskType::S3, $second->refresh()->storage_disk);
+	}
 }
