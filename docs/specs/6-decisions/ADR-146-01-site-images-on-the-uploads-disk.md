@@ -34,7 +34,7 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 
 ### Negative
 - A string convention instead of a type or a table; each reader must call the service.
-- Rolling back to a release without this feature needs care: an older Ghostbuster removes `site/` files as orphans, and clearing the settings deletes them. So the upgrade notes say to copy `site/` from the uploads disk first, then clear the site image settings, then roll back (plan, T-146-17).
+- Rolling back to a release without this feature needs care: an older Ghostbuster removes `site/` files as orphans, and clearing the settings deletes them. So the upgrade notes say to copy `site/` from the uploads disk first, then clear the site image settings, then roll back (plan, T-146-17). Without SE (for example after the licence ran out) the watermark keys cannot be changed, in the UI or through the API (`ConfigKeyRequireSupportRule`); their markers can stay, since the older Watermarker skips an unknown photo ID and the copy of `site/` keeps the files.
 - The marker does not name the disk: switching `use-s3` on after uploading breaks the links until the images are uploaded again.
 - Ghostbuster must know one more folder.
 
