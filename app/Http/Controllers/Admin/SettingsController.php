@@ -122,6 +122,12 @@ class SettingsController extends Controller
 		'imagick',
 		'watermark_auto_color',
 		'watermark_photo_id_dark',
+		// The details tier sends these fields, and the search matches them,
+		// only while the viewer is shown them (`PhotoSearch::buildStrategyRegistry()`).
+		'location_show',
+		'location_show_public',
+		'display_exif_data',
+		'file_name_hidden',
 	];
 
 	/**

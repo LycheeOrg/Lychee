@@ -27,6 +27,7 @@ use App\Enum\SearchModifier;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
+use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Repositories\ConfigManager;
@@ -89,11 +90,11 @@ class PhotoSearch
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_search')
 		);
 
-		$strategies = $this->buildStrategyRegistry();
+		$strategies = $this->buildStrategyRegistry($user);
 
 		foreach ($tokens as $token) {
-			$strategy = $strategies[$token->modifier->value ?? ''] ?? $strategies[''];
-			$strategy->apply($query, $token);
+			// No strategy: the viewer is not shown the token's field, so the token is ignored.
+			($strategies[$token->modifier->value ?? ''] ?? null)?->apply($query, $token);
 		}
 
 		return $query;
@@ -102,12 +103,42 @@ class PhotoSearch
 	/**
 	 * Build the map from modifier value (or empty string for plain text) to a strategy instance.
 	 *
+	 * A field the viewer is not shown is not searched, as the photo responses hide it: guests
+	 * get a blank title under `file_name_hidden`, the decoded location needs `location_show`
+	 * (and `location_show_public` for guests), the camera data needs `display_exif_data`.
+	 * Its modifier is left out, so its tokens are ignored, and plain text leaves its column out.
+	 *
 	 * @return array<string, PhotoSearchTokenStrategy>
 	 */
-	private function buildStrategyRegistry(): array
+	private function buildStrategyRegistry(?User $user): array
 	{
-		return [
-			'' => new PlainTextStrategy(),
+		$is_guest = $user === null;
+		$is_title_shown = !$is_guest || !$this->config_manager->getValueAsBool('file_name_hidden');
+		$is_location_shown = $this->config_manager->getValueAsBool('location_show') &&
+			(!$is_guest || $this->config_manager->getValueAsBool('location_show_public'));
+		$is_exif_shown = $this->config_manager->getValueAsBool('display_exif_data');
+
+		$plain_text_columns = array_keys(array_filter([
+			'title' => $is_title_shown,
+			'description' => true,
+			'location' => $is_location_shown,
+			'model' => $is_exif_shown,
+		]));
+
+		$is_shown = [
+			SearchModifier::TITLE->value => $is_title_shown,
+			SearchModifier::LOCATION->value => $is_location_shown,
+			SearchModifier::MAKE->value => $is_exif_shown,
+			SearchModifier::MODEL->value => $is_exif_shown,
+			SearchModifier::LENS->value => $is_exif_shown,
+			SearchModifier::APERTURE->value => $is_exif_shown,
+			SearchModifier::ISO->value => $is_exif_shown,
+			SearchModifier::SHUTTER->value => $is_exif_shown,
+			SearchModifier::FOCAL->value => $is_exif_shown,
+		];
+
+		$strategies = [
+			'' => new PlainTextStrategy($plain_text_columns),
 			SearchModifier::TAG->value => new TagStrategy(),
 			SearchModifier::DATE->value => new DateStrategy(),
 			SearchModifier::TYPE->value => new TypeStrategy(),
@@ -129,5 +160,7 @@ class PhotoSearch
 			SearchModifier::LABEL->value => new CullingValueStrategy('colour_label', ColourLabel::tryFrom(...)),
 			SearchModifier::CULL->value => new CullingValueStrategy('cull_status', CullStatus::fromToken(...)),
 		];
+
+		return array_filter($strategies, fn (string $modifier): bool => $is_shown[$modifier] ?? true, ARRAY_FILTER_USE_KEY);
 	}
 }
