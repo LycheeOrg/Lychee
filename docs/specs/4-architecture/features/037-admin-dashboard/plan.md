@@ -2,7 +2,7 @@
 
 _Linked specification:_ [`docs/specs/4-architecture/features/037-admin-dashboard/spec.md`](spec.md)
 _Status:_ Complete
-_Last updated:_ 2026-11-30
+_Last updated:_ 2026-12-30
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec's normative sections (requirements/NFR/behaviour/telemetry) have been updated.
 
@@ -198,7 +198,7 @@ Record any drift (scope change, unresolved failure, deferred test) in the plan's
 | S-037-05 | I6 (leftMenu test — toggle OFF) | Legacy submenu. |
 | S-037-06 | I4 (router test) | `/admin/<slug>` resolves. |
 | S-037-07 | I4 (router test) | `/diagnostics` unchanged. |
-| S-037-08 | I4 (router test) | `/Logs` unchanged. |
+| S-037-08 | I4 (router test), I5 (`useAdminTiles.test.ts`) | Keep the external Logs link under the application base, as in the left menu. |
 | S-037-09 | I3 (cache hit test) | Cache within TTL. |
 | S-037-10 | I3 (force=1 test) | Cache busted / recomputed. |
 | S-037-11 | I3 (partial error test) | `errors[]` path, cache not stored. |
@@ -221,6 +221,8 @@ Record any drift (scope change, unresolved failure, deferred test) in the plan's
 ## Analysis Gate
 
 _Not yet completed — pending start of implementation. Run [docs/specs/5-operations/analysis-gate-checklist.md](../../../5-operations/analysis-gate-checklist.md) once this plan + tasks.md agree and the sibling spec is stable._
+
+**v7 Logs link (2026-12-30, S-037-08).** [Discussion 5234](https://github.com/LycheeOrg/Lychee/discussions/5234) reported a missing installation path. [PR 5238](https://github.com/LycheeOrg/Lychee/pull/5238) covered v8. The v7 regression test reproduced the missing path before the tile adopted the left menu's `Constants.BASE_URL`. Vitest now covers an empty base, a site origin and a subdirectory. Visibility rules and server routes are unchanged.
 
 ## Exit Criteria
 

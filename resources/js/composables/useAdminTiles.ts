@@ -8,6 +8,7 @@ import { computed, type ComputedRef } from "vue";
 import { storeToRefs } from "pinia";
 import { type GlobalRightsStore } from "@/stores/GlobalRightsState";
 import { type LycheeStateStore } from "@/stores/LycheeState";
+import Constants from "@/services/constants";
 
 export type AdminTileGroup = "core" | "monitoring" | "extensions";
 
@@ -157,7 +158,7 @@ export function useAdminTiles(lycheeStore: LycheeStateStore, globalRightsStore: 
 			group: "monitoring",
 			label: "left-menu.logs",
 			icon: "excerpt",
-			to: "/Logs",
+			to: Constants.BASE_URL + "/Logs",
 			isExternal: true,
 			visible: computed(() => is_log_viewer_enabled.value && (rights.value?.settings.can_see_logs ?? false)),
 		},

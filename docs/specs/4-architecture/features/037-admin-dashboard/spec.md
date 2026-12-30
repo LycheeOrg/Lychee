@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | Status | Complete |
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-30 |
 | Owners | LycheeOrg |
 | Linked plan | `docs/specs/4-architecture/features/037-admin-dashboard/plan.md` (TBD) |
 | Linked tasks | `docs/specs/4-architecture/features/037-admin-dashboard/tasks.md` (TBD) |
@@ -138,7 +138,7 @@ Left-menu behaviour driven by `use_admin_dashboard`:
 | S-037-05 | Toggle OFF: left menu renders the legacy nested "Admin" submenu unchanged. |
 | S-037-06 | `/admin/settings` loads the Settings view; same for the eight other `/admin/<slug>` routes. |
 | S-037-07 | `/diagnostics` still loads Diagnostics (URL unchanged). |
-| S-037-08 | `/Logs` still loads Logs (URL unchanged). |
+| S-037-08 | The Logs tile opens `/Logs` at the site root or `/Lychee/Logs` when Lychee is installed under `/Lychee`, matching the left menu. |
 | S-037-09 | Stats endpoint returns cached payload within 5-minute TTL (`cache_hit=true`). |
 | S-037-10 | Stats endpoint recomputes after TTL expiry or `force=1` (`cache_hit=false`). |
 | S-037-11 | Stats endpoint returns partial payload with `errors[]` when one aggregator fails; cache is not stored. |
