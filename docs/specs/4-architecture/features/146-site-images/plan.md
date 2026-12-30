@@ -1,8 +1,8 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Testing – I1 … I5 and the in-repo parts of I6 done, browser check passed (T-146-16); the rollback note for the upgrade docs (T-146-17) goes to the docs site with the implementation PR  
-_Last updated:_ 2026-12-29
+_Status:_ Testing – I1 … I6 done, browser check passed (T-146-16); the rollback note for the upgrade docs (T-146-17) is LycheeOrg/LycheeOrg.github.io#392  
+_Last updated:_ 2026-12-31
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
 
