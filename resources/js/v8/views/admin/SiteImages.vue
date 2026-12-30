@@ -31,7 +31,8 @@
 				<p v-if="locked(key)" class="text-muted">{{ $t("settings.site_image.requires_se") }}</p>
 				<p v-else-if="otherSource(key)" class="text-muted">{{ $t("settings.site_image.to_static") }}</p>
 			</div>
-			<ResetField v-if="changed(key)" @click="draft[key] = configs[key].value" />
+			<!-- Hidden while saving: a reset then could bring back a file the save deletes. -->
+			<ResetField v-if="changed(key) && !saving" @click="draft[key] = configs[key].value" />
 			<!-- Fixed width: the upload buttons stay in one column while a remove button is hidden. -->
 			<fieldset :disabled="locked(key) || saving" class="flex w-16 shrink-0">
 				<SiteImageUpload @uploaded="(image) => (draft[key] = image.value)" />

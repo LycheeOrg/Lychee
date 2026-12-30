@@ -237,6 +237,21 @@ describe("v8 SiteImages page (Feature 146, FR-146-14 … FR-146-17)", () => {
 		expect(saveButton().attributes("disabled")).toBeUndefined();
 	});
 
+	it("hides the reset of a changed row while Save runs, so it cannot bring back a file the save deletes", async () => {
+		await mountPage();
+		await upload("site_logo");
+		let saveFailed: (reason: unknown) => void = () => {};
+		vi.mocked(SettingsService.setConfigs).mockReturnValueOnce(new Promise((_, reject) => (saveFailed = reject)) as never);
+		await saveButton().trigger("click");
+
+		expect(changed("site_logo")).toBe(false);
+
+		// A failed save keeps the change, and its reset comes back.
+		saveFailed({ response: { status: 422, data: { message: "nope" } } });
+		await flushPromises();
+		expect(changed("site_logo")).toBe(true);
+	});
+
 	it("shows the toast of a failed upload and leaves the row (S-146-19)", async () => {
 		await mountPage();
 		vi.mocked(SiteImageService.upload).mockRejectedValueOnce({ response: { status: 422 } });
