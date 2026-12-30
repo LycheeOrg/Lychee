@@ -161,9 +161,11 @@ class Thumb
 	public static function createFromRandomQueryable(Relation|Builder $photo_queryable): ?self
 	{
 		try {
+			// The queryable may already be sorted (My rated pictures): inRandomOrder() only adds to that order.
 			/** @var Photo|null $cover */
 			$cover = $photo_queryable
 				->withOnly(['size_variants' => self::sizeVariantsFilter(...)])
+				->reorder()
 				->inRandomOrder()
 				->select(['photos.id', 'photos.mime_type', 'photos.owner_id'])
 				->first();
