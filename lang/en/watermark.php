@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Reset to 0',
 
+        'load' => 'Load',
         'save' => 'Save Settings',
         'saved' => 'Watermark settings saved.',
         'save_error' => 'Failed to save watermark settings.',

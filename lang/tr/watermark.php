@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => '0\'a sıfırla',
 
+        'load' => 'Yükle',
         'save' => 'Ayarları kaydet',
         'saved' => 'Filigran ayarları kaydedildi.',
         'save_error' => 'Filigran ayarları kaydedilemedi.',

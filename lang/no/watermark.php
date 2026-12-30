@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Tilbakestill til 0',
 
+        'load' => 'Last inn',
         'save' => 'Lagre innstillinger',
         'saved' => 'Vannmerkeinnstillinger lagret.',
         'save_error' => 'Kunne ikke lagre vannmerkeinnstillinger.',

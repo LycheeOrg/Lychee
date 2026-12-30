@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Restablecer a 0',
 
+        'load' => 'Load',
         'save' => 'Guardar ajustes',
         'saved' => 'Ajustes de la marca de agua guardados.',
         'save_error' => 'No se han podido guardar los ajustes de la marca de agua.',

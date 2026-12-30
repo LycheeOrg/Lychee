@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => '重置为 0',
 
+        'load' => 'Load',
         'save' => '保存设置',
         'saved' => '水印设置已保存。',
         'save_error' => '保存水印设置失败。',

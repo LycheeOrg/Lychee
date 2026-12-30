@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Đặt lại về 0',
 
+        'load' => 'Load',
         'save' => 'Lưu cài đặt',
         'saved' => 'Đã lưu cài đặt hình mờ.',
         'save_error' => 'Không thể lưu cài đặt hình mờ.',

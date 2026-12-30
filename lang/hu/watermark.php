@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Visszaállítás 0-ra',
 
+        'load' => 'Betöltés',
         'save' => 'Beállítások mentése',
         'saved' => 'A vízjel beállításai mentve.',
         'save_error' => 'Nem sikerült menteni a vízjel beállításait.',
