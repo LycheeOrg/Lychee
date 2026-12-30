@@ -151,10 +151,11 @@ class Ghostbuster extends Command
 					}
 				} elseif ($size_variants->count() === 0 && !$this->isInUse($filename)) {
 					// Remove orphaned files
-					$total_files++;
 					if ($dryrun) {
+						$total_files++;
 						$this->line(str_pad($filename, 50) . $this->col->red(' would be removed') . '.');
 					} elseif ($this->deleteOrphan($upload_disk, $filename, $site_images)) {
+						$total_files++;
 						$this->line(str_pad($filename, 50) . $this->col->red(' removed') . '.');
 					}
 				}
