@@ -12,8 +12,35 @@ Open questions for [Feature 136](spec.md). Log every high- and medium-impact que
 | ~~Q-136-04~~ | 136 | Medium | Hashes on the two map endpoints, which load only the small variants so the photo cannot read its original's row: `''` there, documented (A); one batched query for the hashes, independent of the loaded variants (B); the original loaded too (C); no hash in the photo responses at all, nothing in the frontend reads them (D) | Resolved (D; owner 2026-12-23, spec FR-136-08, ADR-137-01 decision 6) | 2026-12-21 | 2026-12-23 |
 | ~~Q-136-05~~ | 136 | High | A rotation rewrites every photo with the same stored hash, whoever owns it, although two such photos need not share a file: only the photo asked for is rotated, and a file is deleted only when no other size variant names it (A); the rotation follows only the photos that name the same file (B); it follows the same stored hash among the owner's own photos only (C) | Resolved (A; owner 2026-12-29, spec FR-136-05, FR-136-09, R4, G4, N5, N6, NFR-136-02, S-136-05, S-136-14 … 16, ADR-136-01) | 2026-12-29 | 2026-12-29 |
 | ~~Q-136-06~~ | 136 | Medium | Three more places delete a file a row named, outside the two delete paths of FR-136-09: the old original after a resize, the image of a placeholder once encoded, the local copy after a move to S3. The same rule there (A); left as they are, a Non-Goal for photos that older Lychee versions made share files (B) | Resolved (A; owner 2026-12-29, spec FR-136-09, N6, S-136-17 … 19, ADR-136-01 decision 3) | 2026-12-29 | 2026-12-29 |
+| ~~Q-136-07~~ | 136 | Medium | Where the check of FR-136-09 runs for the two delete paths, after the review of PR #5237: where the file is deleted, after the commit, with the S3 move checking its copy after its save (A); the same plus a lock per disk and path shared by the file job on S3 and the S3 move (B); where it is, both cases documented (C) | Resolved (A; owner 2026-12-30, spec FR-136-09, NFR-136-02, S-136-16, S-136-20 … 22, ADR-136-01 decisions 2 and 3) | 2026-12-30 | 2026-12-30 |
 
 ## Question Details
+
+### ~~Q-136-07~~ — Where the check of FR-136-09 runs for the two delete paths
+
+**Context.** CodeRabbit's review of PR #5237 (on 414246487) raised two cases, both checked against the code on 2026-12-30 and holding. Both need two photos whose rows name one file, which only older Lychee versions made.
+- **Two deletes at the same time leave the file.** `SizeVariant\Delete` and the purge ask `UnnamedPaths` inside their transaction, after their own row deletes. When two transactions each delete one of the two rows, each still sees the other's row: MySQL reads a snapshot (REPEATABLE READ), PostgreSQL sees only committed rows (READ COMMITTED). Neither queues the file, and once both commit no row names it. The file is left over, nothing is lost; `lychee:ghostbuster` removes it on the active upload disk. SQLite serialises its writes, so the tests cannot show it.
+- **A queued S3 delete can remove a file another photo has just moved there.** Photos A and B name one local file. `lychee:s3_migrate` moves A: the file is copied to S3, A's row names S3, the local file stays for B. A is then deleted: no S3 row names the key, so a `FileDeleterJob` for it is queued. If B's move runs before that job (copy to the same key, B's row on S3, the local file deleted, as no local row names it any more), the job then deletes the key and B has no file left. `FileDeleterJob` does not look at the rows. Before this branch A's move already deleted B's local file, so B was lost in every such migration; now only in this order.
+
+**Option A (recommended): the check runs where the file is deleted, after the commit.**
+- Idea: `SizeVariant\Delete` and the purge queue every path of their deleted rows, as before Feature 136; `FileDeleterJob::handle()` asks `UnnamedPaths` for its paths and deletes only those. `UploadSizeVariantToS3Job`, after saving its row on S3, checks that the S3 copy is still there and copies it again if a delete took it, before it deletes the local copies.
+- Spec impact: FR-136-09 (where callers 1 and 2 check), NFR-136-02 (the lookups move into the job: two per job of 500 paths), S-136-16, new scenarios for the two cases; ADR-136-01 decision 2; `PhotosToBeDeletedDTOTest` back to counting no lookup in the purge.
+- Pros: the leak is gone, since the job that runs last sees no row and deletes the file. The S3 case is left only to a delete whose check and delete fall between the S3 move's save and its re-check, a few statements apart. The request no longer pays the lookups (the time limit of Feature 112). No lock.
+- Cons: the file job reads the database; album track files go through it too and pay the two queries (no size variant names them, so they are deleted as before). Two writes of the same S3 key in that rare case. Not fully closed.
+
+**Option B: A, and a lock per disk and path shared by the file job on S3 and the S3 move.**
+- Idea: `FileDeleterJob` on S3 takes a cache lock `variant_file:s3:<path>` around its check and its delete; `UploadSizeVariantToS3Job` takes the same lock around its copy, save and re-check.
+- Spec impact: as A, plus the lock in FR-136-09 and ADR-126-04 or ADR-136-01.
+- Pros: the S3 case is closed.
+- Cons: one lock round trip per file deleted on S3 (an album of 7000 photos is about 56 000); a busy lock makes the S3 move wait or go back to the queue; a second lock beside the photo's file lock (ADR-126-04).
+
+**Option C: the check stays where it is, both cases documented.**
+- Idea: FR-136-09 names the two cases; the leak is left to `lychee:ghostbuster`, the S3 case is a Non-Goal.
+- Spec impact: FR-136-09, Non-Goals.
+- Pros: no code change.
+- Cons: a library from an older version can still lose a photo's only file during an S3 migration with deletes going on.
+
+Owner selected A on 2026-12-30. Normative outcome: spec FR-136-09 (callers 1 and 2 queue every path, `FileDeleterJob` checks when it runs; the S3 move checks its copy after its save), NFR-136-02, S-136-16, S-136-20 … 22; ADR-136-01 decisions 2 and 3. Folded in with it, from the same review (findings 3 … 5, no alternative): a failed local cleanup after the S3 move is logged with its paths and the move stays a success, and the spec and plan no longer say that `lychee:ghostbuster` removes such a local copy while S3 is the upload disk.
 
 ### ~~Q-136-06~~ — The other places that delete a file a row named
 

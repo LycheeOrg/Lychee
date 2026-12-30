@@ -66,14 +66,12 @@ class Delete
 			// One transaction for every chunk: a failing chunk rolls back the
 			// earlier ones, whose file jobs are never dispatched (FR-112-10).
 			$jobs = DB::transaction(function () use ($sv_ids): array {
-				$paths = [];
+				$jobs = [];
 				foreach (array_chunk(array_values(array_unique($sv_ids)), QueryLimits::ID_CHUNK_SIZE) as $chunk) {
-					foreach ($this->deleteChunk($chunk) as $disk => $chunk_paths) {
-						$paths[$disk] = array_merge($paths[$disk] ?? [], $chunk_paths);
-					}
+					array_push($jobs, ...$this->deleteChunk($chunk));
 				}
 
-				return self::jobsForUnnamed($paths);
+				return $jobs;
 			});
 
 			// After the response on `sync` (FR-112-04).
@@ -86,28 +84,7 @@ class Delete
 	}
 
 	/**
-	 * The jobs deleting the files that no row names any more, once every
-	 * chunk is deleted (Feature 136, FR-136-09): another photo's row may still
-	 * name one of them. Variants and watermarked variants of one disk are
-	 * merged, then split into bounded jobs (FR-112-03).
-	 *
-	 * @param array<string,string[]> $paths disk => paths
-	 *
-	 * @return list<FileDeleterJob>
-	 */
-	private static function jobsForUnnamed(array $paths): array
-	{
-		$unnamed_paths = resolve(UnnamedPaths::class);
-		$jobs = [];
-		foreach (StorageDiskType::cases() as $disk) {
-			array_push($jobs, ...FileDeleterJob::batches($disk, $unnamed_paths->of($disk, $paths[$disk->value] ?? [])));
-		}
-
-		return $jobs;
-	}
-
-	/**
-	 * Deletes one chunk of size variants and returns the paths of their files.
+	 * Deletes one chunk of size variants and returns the jobs deleting their files.
 	 *
 	 * Sold variants (referenced by an order item) keep their row and their
 	 * file but are detached from their photo, so that the photo can get a new
@@ -115,11 +92,15 @@ class Delete
 	 *
 	 * @param int[] $sv_ids
 	 *
-	 * @return array<string,string[]> disk => paths
+	 * @return list<FileDeleterJob>
 	 */
 	private function deleteChunk(array $sv_ids): array
 	{
-		$paths = [];
+		// Variants and watermarked variants of one disk are merged, then
+		// split into bounded jobs (FR-112-03). Every path is queued: the job
+		// keeps a file another row still names when it runs, after the commit
+		// (Feature 136, FR-136-09, Q-136-07 A).
+		$jobs = [];
 		foreach (StorageDiskType::cases() as $disk) {
 			// By id, whatever the version (Feature 134, FR-134-07).
 			$size_variants = SizeVariant::allVersions()
@@ -131,10 +112,11 @@ class Delete
 				->whereNotExists(fn (Builder $query): Builder => self::orderItemOf($query, 'sv.id'))
 				->toBase()
 				->get();
-			$paths[$disk->value] = array_merge(
+			$paths = array_merge(
 				$size_variants->pluck('short_path')->filter()->all(),
 				$size_variants->pluck('short_path_watermarked')->filter()->all(),
 			);
+			array_push($jobs, ...FileDeleterJob::batches($disk, $paths));
 		}
 
 		DB::table('size_variants')
@@ -147,7 +129,7 @@ class Delete
 			->whereNotExists(fn (Builder $query): Builder => self::orderItemOf($query, 'size_variants.id'))
 			->delete();
 
-		return $paths;
+		return $jobs;
 	}
 
 	/**

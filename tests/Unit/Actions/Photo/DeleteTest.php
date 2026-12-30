@@ -20,6 +20,7 @@ namespace Tests\Unit\Actions\Photo;
 
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\PurgeTrash;
+use App\Enum\StorageDiskType;
 use App\Events\PhotoDeleted;
 use App\Jobs\FileDeleterJob;
 use App\Models\Album;
@@ -32,6 +33,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
 
 class DeleteTest extends AbstractTestCase
@@ -377,38 +379,63 @@ class DeleteTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 136, S-136-15 (FR-136-09): two photos whose rows name the same
-	 * files, as older Lychee versions made them. Purging one leaves every
-	 * file the other names; purging the other then deletes them.
+	 * Feature 136, S-136-15 (FR-136-09, Q-136-07 A): two photos whose rows
+	 * name the same files, as older Lychee versions made them. Purging one
+	 * leaves every file the other names; purging the other then deletes them.
 	 */
 	public function testPurgingOnePhotoOfAPairSharingFilesKeepsThemForTheOther(): void
 	{
 		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
 		[$album, $first, $second, $paths] = $this->pairSharingFiles();
 
 		resolve(Delete::class)->do([$first->id], $album->id);
 		new PurgeTrash()->run();
+		$this->runFileJobsFrom(0);
 
 		$this->assertDatabaseMissing('photos', ['id' => $first->id]);
-		self::assertSame([], array_values(array_intersect($paths, $this->queuedPaths())));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($paths);
 
+		$done = count($this->fileJobs());
 		resolve(Delete::class)->do([$second->id], $album->id);
 		new PurgeTrash()->run();
+		$this->runFileJobsFrom($done);
 
 		$this->assertDatabaseMissing('photos', ['id' => $second->id]);
-		self::assertSame([], array_values(array_diff($paths, $this->queuedPaths())));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($paths);
 	}
 
 	/** Feature 136, S-136-15: both photos of the pair purged together: the files are deleted. */
 	public function testPurgingBothPhotosOfAPairSharingFilesDeletesThem(): void
 	{
 		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
 		[$album, $first, $second, $paths] = $this->pairSharingFiles();
 
 		resolve(Delete::class)->do([$first->id, $second->id], $album->id);
 		new PurgeTrash()->run();
+		$this->runFileJobsFrom(0);
 
-		self::assertSame([], array_values(array_diff($paths, $this->queuedPaths())));
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($paths);
+	}
+
+	/**
+	 * @return list<FileDeleterJob> every FileDeleterJob dispatched (inline or after the response), in order
+	 */
+	private function fileJobs(): array
+	{
+		return Bus::dispatched(FileDeleterJob::class)
+			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
+			->values()
+			->all();
+	}
+
+	/** Runs the file jobs dispatched since the first `$offset` ones, as the queue would. */
+	private function runFileJobsFrom(int $offset): void
+	{
+		foreach (array_slice($this->fileJobs(), $offset) as $job) {
+			$job->handle();
+		}
 	}
 
 	/**
@@ -430,6 +457,9 @@ class DeleteTest extends AbstractTestCase
 			$paths[] = $variant->short_path;
 		}
 		self::assertNotEmpty($paths);
+		foreach ($paths as $path) {
+			Storage::disk(StorageDiskType::LOCAL->value)->put($path, 'data');
+		}
 
 		return [$album, $first, $second, $paths];
 	}

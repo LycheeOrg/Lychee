@@ -18,10 +18,15 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\MediaFileOperationException;
 use App\Jobs\FileDeleterJob;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\FilesystemAdapter as FlysystemAdapter;
@@ -31,6 +36,8 @@ use Tests\AbstractTestCase;
 
 class FileDeleterJobTest extends AbstractTestCase
 {
+	use DatabaseTransactions;
+
 	public function testDoesNothingForEmptyFileList(): void
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
@@ -158,5 +165,43 @@ class FileDeleterJobTest extends AbstractTestCase
 		Storage::set(StorageDiskType::S3->value, $disk);
 
 		return $disk;
+	}
+
+	/**
+	 * Feature 136, S-136-16 (FR-136-09, Q-136-07 A): when it runs, the job
+	 * keeps a path a size variant row still names on its disk.
+	 */
+	public function testKeepsALocalPathARowStillNames(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$named = $this->variantOfANewPhoto()->short_path;
+		Storage::disk(StorageDiskType::LOCAL->value)->put($named, 'data');
+		Storage::disk(StorageDiskType::LOCAL->value)->put('free.jpg', 'data');
+
+		new FileDeleterJob(StorageDiskType::LOCAL, [$named, 'free.jpg'])->handle();
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($named);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('free.jpg');
+	}
+
+	/** Feature 136, S-136-21 (FR-136-09): an S3 key a row names on S3 when the job runs stays. */
+	public function testKeepsAnS3PathARowStillNamesOnS3(): void
+	{
+		Storage::fake(StorageDiskType::S3->value);
+		$variant = $this->variantOfANewPhoto();
+		$variant->storage_disk = StorageDiskType::S3;
+		$variant->save();
+		Storage::disk(StorageDiskType::S3->value)->put($variant->short_path, 'data');
+
+		new FileDeleterJob(StorageDiskType::S3, [$variant->short_path])->handle();
+
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+	}
+
+	private function variantOfANewPhoto(): SizeVariant
+	{
+		$photo = Photo::factory()->owned_by(User::factory()->create())->create();
+
+		return SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail();
 	}
 }

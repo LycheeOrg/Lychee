@@ -20,6 +20,7 @@ namespace Tests\Unit\Jobs;
 
 use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -32,6 +33,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Psr\Log\LoggerInterface;
 use Tests\AbstractTestCase;
 
 class UploadSizeVariantToS3JobTest extends AbstractTestCase
@@ -258,5 +260,64 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
 		self::assertEquals(StorageDiskType::S3, $second->refresh()->storage_disk);
+	}
+
+	/**
+	 * Feature 136, S-136-21 (FR-136-09, Q-136-07 A): the S3 copy disappears
+	 * after the copy and before the row is saved (a file job of another row
+	 * naming the key). After its save the job copies it again from the local
+	 * file, then deletes the local copy.
+	 */
+	public function testCopiesAgainAnS3CopyRemovedBeforeTheRowIsSaved(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+		$user = User::factory()->create();
+		$variant = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$removed = false;
+		SizeVariant::saving(function (SizeVariant $saved) use (&$removed, $variant): void {
+			if (!$removed && $saved->id === $variant->id) {
+				$removed = true;
+				Storage::disk(StorageDiskType::S3->value)->delete($variant->short_path);
+			}
+		});
+
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+
+		self::assertTrue($removed);
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path);
+		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
+	}
+
+	/**
+	 * Feature 136, S-136-22 (FR-136-09): the local cleanup fails after the
+	 * row names S3. The move stays a success, the local files stay, and a
+	 * jobs warning names them.
+	 */
+	public function testAFailedLocalCleanupIsLoggedAndTheMoveSucceeds(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+		$user = User::factory()->create();
+		$variant = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$this->app->instance(UnnamedPaths::class, new class() extends UnnamedPaths {
+			public function of(StorageDiskType $disk, array $paths): array
+			{
+				throw new \RuntimeException('lookup failed');
+			}
+		});
+		$channel = \Mockery::spy(LoggerInterface::class);
+		Log::shouldReceive('channel')->with('jobs')->andReturn($channel);
+
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+
+		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($variant->short_path);
+		$channel->shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => in_array($variant->short_path, $context['paths'] ?? [], true));
+		self::assertEquals(JobStatus::SUCCESS, JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first()->status);
 	}
 }

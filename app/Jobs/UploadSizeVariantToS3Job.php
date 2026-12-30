@@ -116,11 +116,14 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		$variant->storage_disk = StorageDiskType::S3;
 		$variant->save();
 
-		// Feature 136, FR-136-09: the local copies go once the row names S3,
-		// unless a local row of another photo still names them.
-		foreach (resolve(UnnamedPaths::class)->of(StorageDiskType::LOCAL, $paths) as $path) {
-			Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
+		// Feature 136, FR-136-09 (Q-136-07 A): a file job of another row
+		// naming the same key may have removed the copy before the save.
+		foreach ($paths as $path) {
+			if (!Storage::disk(StorageDiskType::S3->value)->exists($path)) {
+				self::copyToS3($path);
+			}
 		}
+		self::deleteLocalCopies($paths);
 
 		return JobStatus::SUCCESS;
 	}
@@ -135,6 +138,26 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		} else {
 			Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' Upload failed for ' . $this->short_path);
 			Log::channel('jobs')->error(__LINE__ . ':' . __FILE__ . ' ' . $th->getMessage(), $th->getTrace());
+		}
+	}
+
+	/**
+	 * The local copies go once the row names S3, unless a local row of
+	 * another photo still names them (Feature 136, FR-136-09). The move is
+	 * done: a failure keeps them and names them in a warning, as
+	 * `lychee:ghostbuster` does not look at the local disk while S3 is the
+	 * upload disk.
+	 *
+	 * @param string[] $paths
+	 */
+	private static function deleteLocalCopies(array $paths): void
+	{
+		try {
+			foreach (resolve(UnnamedPaths::class)->of(StorageDiskType::LOCAL, $paths) as $path) {
+				Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
+			}
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Upload to S3: the local copies could not be deleted.', ['paths' => $paths, 'exception' => $e]);
 		}
 	}
 

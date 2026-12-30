@@ -1,7 +1,7 @@
 # Feature 136 Tasks – Photo Checksums on the Original
 
-_Status: I1 … I6 done except T-136-02 (`down()` of the migration on the development database). I7 (T-136-20 … 23) done 2026-12-23. I8 … I11 (T-136-24 … 31) done 2026-12-29_  
-_Last updated: 2026-12-29_
+_Status: I1 … I6 done except T-136-02 (`down()` of the migration on the development database). I7 (T-136-20 … 23) done 2026-12-23. I8 … I11 (T-136-24 … 31) done 2026-12-29. I12 (T-136-32 … 35) done 2026-12-30_  
+_Last updated: 2026-12-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -93,6 +93,15 @@ _Last updated: 2026-12-29_
 
 - [x] T-136-30 – Docs and comments: Non-Goals of Feature 112 (shared files) and Feature 119 (its copy) and Feature 126 (line on same-checksum duplicates, the example in S-126-29) point to FR-136-09; ADR-126-04 context gets a note that the rotation writes only its photo since ADR-136-01; comments in `SizeVariants::deleteAll()`, `Watermarker::shares_short_path()`, `ResizeOriginal::isUnchanged()`; knowledge map (file hashes: no `photosStoring()`; `FileDeleterJob` producers: `UnnamedPaths`); spec, plan and tasks status; roadmap. Done 2026-12-29; also FR-140-12 and S-140-31 of Feature 140, which cited the rotation. Left as history: the open-questions, plans and task notes of Features 112, 126 and 140 that describe the rotation as it was.
 - [x] T-136-31 – Quality gate: `vendor/bin/rector process`, `vendor/bin/php-cs-fixer fix` (no path argument), every class of T-136-24 … 29 on `php8.4`, `make phpstan`. Done 2026-12-29: rector and php-cs-fixer changed nothing, `make phpstan` clean; `SizeVariantVersionGuardTest` needed `UnnamedPaths` in its list of files reading every version (added, green); `GhostbusterTest` 4 of 8 red locally, the same on the code without this change (it asserts files under `public_path()`).
+
+### I12 – Review of PR #5237 (Q-136-07 A)
+
+- [x] T-136-32 – Red tests (FR-136-09 callers 1, 2, 5; NFR-136-02; S-136-16, S-136-20 … 22). `FileDeleterJobTest`: a local path a row names on the local disk is kept, the other deleted; an S3 path a row names on S3 is kept. `SizeVariant\DeleteTest`: the queued jobs carry the shared path (the two tests of S-136-16 assert on the jobs' run, not on their list); S-136-20: two deletes, each while the other row exists, then both jobs run by hand: the file is gone. `Photo\DeleteTest`: the pair tests assert on the files after the jobs run. `PhotosToBeDeletedDTOTest`: no path lookup in the purge, every unsold path queued. `UploadSizeVariantToS3JobTest`: a `SizeVariant::saved` listener deletes the S3 copy once: after the job the copy is on S3 and the local file gone (S-136-21); `UnnamedPaths` bound to a stub that throws: outcome `SUCCESS`, row on S3, local files kept, one `jobs` warning naming them (S-136-22).  
+  _Verification commands:_ `--filter=FileDeleterJobTest`, `--filter=Tests\\Unit\\Actions\\SizeVariant\\DeleteTest`, `--filter=Tests\\Unit\\Actions\\Photo\\DeleteTest`, `--filter=PhotosToBeDeletedDTOTest`, `--filter=UploadSizeVariantToS3JobTest` (red expected). Seen red 2026-12-30: `FileDeleterJobTest` 2 of 10 (both named paths deleted), `SizeVariant\DeleteTest` 2 of 8 (the shared path not queued), `PhotosToBeDeletedDTOTest` 1 of 3 (6 lookups in the purge), `UploadSizeVariantToS3JobTest` 2 of 12 (the removed copy not copied again; the failed lookup thrown). `Photo\DeleteTest` 8 of 8 green, as expected: the files a purge keeps or deletes do not change.
+- [x] T-136-33 – Code: `FileDeleterJob::handle()` filters `file_list` through `UnnamedPaths` for its disk; `SizeVariant\Delete` back to its jobs per chunk without the filter; `PhotosToBeDeletedDTO::jobsFor()` without the filter (docblocks point to the job); `UploadSizeVariantToS3Job::upload()`: after the save, copy again each path missing on S3, then the local cleanup in a `try` that logs a `jobs` warning with the paths.  
+  _Verification commands:_ the classes of T-136-32 and of T-136-27 and T-136-29, `--filter=PhotoRotateTest`, `--filter=SizeVariantVersionGuardTest`, `--filter=AlbumDeleteTrackTest`, `--filter=DeleteAfterResponseTest`, `make phpstan`. Green 2026-12-30 on 8.4 (list in the plan's Intent Log); `SizeVariant\Delete` restored from 8994e4836 with one comment.
+- [x] T-136-34 – Docs: S-112-25 and NFR-112-05 (no lookup in the purge, the file jobs look up), knowledge map (`FileDeleterJob` checks; the S3 re-check), spec and plan status, roadmap.
+- [x] T-136-35 – Quality gate: `vendor/bin/rector process`, `vendor/bin/php-cs-fixer fix` (no path), the classes above on `php8.4`, `make phpstan`; after the push, CI on PR #5237. Done 2026-12-30 locally: rector no change, php-cs-fixer one test file, `make phpstan` clean. CI after the push: not yet.
 
 ## Notes / TODOs
 - Run PHP tests with the scratch `LARAVEL_STORAGE_PATH` and `LYCHEE_UPLOADS`, one command at a time.

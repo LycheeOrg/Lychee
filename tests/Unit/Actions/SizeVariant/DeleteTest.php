@@ -20,6 +20,7 @@ namespace Tests\Unit\Actions\SizeVariant;
 
 use App\Actions\SizeVariant\Delete;
 use App\Enum\SizeVariantType;
+use App\Enum\StorageDiskType;
 use App\Jobs\FileDeleterJob;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -29,6 +30,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
 
 class DeleteTest extends AbstractTestCase
@@ -319,13 +321,14 @@ class DeleteTest extends AbstractTestCase
 	}
 
 	/**
-	 * Feature 136, S-136-16 (FR-136-09): a file another photo's row still
-	 * names, as its file or as its watermarked copy, stays; the other files
-	 * of the deleted variants go.
+	 * Feature 136, S-136-16 (FR-136-09, Q-136-07 A): the file jobs carry
+	 * every path; when they run, a file another photo's row still names, as
+	 * its file or as its watermarked copy, stays and the others go.
 	 */
 	public function testAFileAnotherPhotosRowNamesIsKept(): void
 	{
 		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
 		$user = User::factory()->create();
 		$deleted = Photo::factory()->owned_by($user)->create();
 		$other = Photo::factory()->owned_by($user)->create();
@@ -335,29 +338,73 @@ class DeleteTest extends AbstractTestCase
 		DB::table('size_variants')->where('id', '=', $medium->id)->update(['short_path_watermarked' => 'medium/wm/shared.jpg']);
 		DB::table('size_variants')->where('id', '=', $this->variantOf($other, SizeVariantType::ORIGINAL)->id)->update(['short_path' => $original->short_path]);
 		DB::table('size_variants')->where('id', '=', $this->variantOf($other, SizeVariantType::MEDIUM)->id)->update(['short_path_watermarked' => 'medium/wm/shared.jpg']);
-		$ids = SizeVariant::query()->where('photo_id', '=', $deleted->id)->pluck('id')->all();
+		$files = [$original->short_path, 'medium/wm/shared.jpg', $medium->short_path, $thumb->short_path];
+		foreach ($files as $file) {
+			Storage::disk(StorageDiskType::LOCAL->value)->put($file, 'data');
+		}
 
-		new Delete()->do($ids);
+		new Delete()->do(SizeVariant::query()->where('photo_id', '=', $deleted->id)->pluck('id')->all());
 
-		$queued = $this->queuedPaths();
-		self::assertNotContains($original->short_path, $queued);
-		self::assertNotContains('medium/wm/shared.jpg', $queued);
-		self::assertContains($medium->short_path, $queued);
-		self::assertContains($thumb->short_path, $queued);
+		self::assertSame([], array_values(array_diff($files, $this->queuedPaths())), 'the jobs carry every path');
+		$this->runQueuedJobs();
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists([$original->short_path, 'medium/wm/shared.jpg']);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing([$medium->short_path, $thumb->short_path]);
 	}
 
 	/** Feature 136, S-136-16 (FR-136-09): two rows naming one file and deleted together leave nothing that keeps it. */
 	public function testTwoRowsNamingOneFileDeletedTogetherDeleteIt(): void
 	{
 		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
+		[$first, $second] = $this->twoRowsNamingOneFile();
+
+		new Delete()->do([$first->id, $second->id]);
+
+		$this->runQueuedJobs();
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
+	}
+
+	/**
+	 * Feature 136, S-136-20 (FR-136-09, Q-136-07 A): two deletes, each while
+	 * the other row still exists, as two transactions at the same time see
+	 * it. Both jobs carry the path; run after both deletes, they delete it.
+	 */
+	public function testTwoDeletesEachWhileTheOtherRowExistsDeleteTheFile(): void
+	{
+		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
+		[$first, $second] = $this->twoRowsNamingOneFile();
+
+		new Delete()->do([$first->id]);
+		self::assertContains($first->short_path, $this->queuedPaths(), 'queued although the other row still names it');
+		new Delete()->do([$second->id]);
+
+		$this->runQueuedJobs();
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
+	}
+
+	/**
+	 * Two ORIGINAL rows of two photos naming one file on the local disk, the file on the disk.
+	 *
+	 * @return array{0:SizeVariant,1:SizeVariant}
+	 */
+	private function twoRowsNamingOneFile(): array
+	{
 		$user = User::factory()->create();
 		$first = $this->variantOf(Photo::factory()->owned_by($user)->create(), SizeVariantType::ORIGINAL);
 		$second = $this->variantOf(Photo::factory()->owned_by($user)->create(), SizeVariantType::ORIGINAL);
 		DB::table('size_variants')->where('id', '=', $second->id)->update(['short_path' => $first->short_path]);
+		Storage::disk(StorageDiskType::LOCAL->value)->put($first->short_path, 'data');
 
-		new Delete()->do([$first->id, $second->id]);
+		return [$first, $second];
+	}
 
-		self::assertSame([$first->short_path], array_values(array_unique($this->queuedPaths())));
+	/** Runs every FileDeleterJob dispatched, as the queue would after the response. */
+	private function runQueuedJobs(): void
+	{
+		Bus::dispatched(FileDeleterJob::class)
+			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
+			->each(fn (FileDeleterJob $job) => $job->handle());
 	}
 
 	private function variantOf(Photo $photo, SizeVariantType $type): SizeVariant

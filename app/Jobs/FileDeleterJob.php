@@ -8,6 +8,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\StorageDiskType;
 use App\Exceptions\Internal\FileDeletionException;
 use App\Exceptions\MediaFileOperationException;
@@ -70,9 +71,13 @@ class FileDeleterJob implements ShouldQueue
 	/**
 	 * Execute the job.
 	 *
-	 * Deletes every file of the list. Missing files are skipped silently.
-	 * Errors are collected and the first one is rethrown after the loop,
-	 * so one failing file does not stop the others.
+	 * Deletes every file of the list that no size variant row names on this
+	 * disk when the job runs, after the commit of the delete that queued it
+	 * (Feature 136, FR-136-09, Q-136-07 A): photos of older Lychee versions
+	 * can share files, and a delete of the other row may run at the same
+	 * time. Missing files are skipped silently. Errors are collected and the
+	 * first one is rethrown after the loop, so one failing file does not stop
+	 * the others.
 	 */
 	public function handle(): void
 	{
@@ -83,12 +88,13 @@ class FileDeleterJob implements ShouldQueue
 		}
 
 		$disk = Storage::disk($this->storage_type->value);
+		$files = resolve(UnnamedPaths::class)->of($this->storage_type, $this->file_list);
 
 		// If the disk uses the local driver, we use low-level routines as
 		// these are also able to handle symbolic links in case of doubt
 		$first_exception = $disk->getAdapter() instanceof LocalFilesystemAdapter
-			? $this->deleteLocal($disk)
-			: $this->deleteRemote($disk);
+			? $this->deleteLocal($disk, $files)
+			: $this->deleteRemote($disk, $files);
 
 		Log::channel('jobs')->debug(sprintf('Processed %d paths on %s.', count($this->file_list), $this->storage_type->value));
 
@@ -100,12 +106,14 @@ class FileDeleterJob implements ShouldQueue
 	/**
 	 * Delete the files of a local disk.
 	 *
+	 * @param string[] $files
+	 *
 	 * @return \Throwable|null the first error, if any
 	 */
-	private function deleteLocal(Filesystem $disk): ?\Throwable
+	private function deleteLocal(Filesystem $disk, array $files): ?\Throwable
 	{
 		$first_exception = null;
-		foreach ($this->file_list as $file) {
+		foreach ($files as $file) {
 			try {
 				$absolute_path = $disk->path($file);
 				// Note, `file_exist` returns `false` for existing,
@@ -131,12 +139,14 @@ class FileDeleterJob implements ShouldQueue
 	 * Each file is a regular object. There is no `exists()` pre-check:
 	 * deleting a missing key is a no-op success, so one call per file is enough.
 	 *
+	 * @param string[] $files
+	 *
 	 * @return \Throwable|null the first error, if any
 	 */
-	private function deleteRemote(Filesystem $disk): ?\Throwable
+	private function deleteRemote(Filesystem $disk, array $files): ?\Throwable
 	{
 		$first_exception = null;
-		foreach ($this->file_list as $file) {
+		foreach ($files as $file) {
 			try {
 				if (!$disk->delete($file)) {
 					$first_exception ??= new FileDeletionException($this->storage_type->value, $file);
