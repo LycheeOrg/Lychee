@@ -214,6 +214,29 @@ describe("v8 SiteImages page (Feature 146, FR-146-14 … FR-146-17)", () => {
 		expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "success", summary: "settings.toasts.change_saved" }));
 	});
 
+	it("keeps an upload that finishes while Save runs pending for the next Save", async () => {
+		await mountPage();
+		let uploadDone: (value: unknown) => void = () => {};
+		vi.mocked(SiteImageService.upload).mockReturnValueOnce(new Promise((resolve) => (uploadDone = resolve)) as never);
+		wrapper!
+			.findAllComponents({ name: "FileUpload" })
+			[KEYS.indexOf("landing_logo")].vm.$emit("update:modelValue", new File(["png"], "a.png", { type: "image/png" }));
+		await removeButton("site_logo").trigger("click");
+		let saveDone: (value: unknown) => void = () => {};
+		vi.mocked(SettingsService.setConfigs).mockReturnValueOnce(new Promise((resolve) => (saveDone = resolve)) as never);
+		await saveButton().trigger("click");
+
+		uploadDone({ data: { value: UPLOADED, url: "https://cdn.example.com/upload.png" } });
+		await flushPromises();
+		saveDone(settings());
+		await flushPromises();
+
+		expect(sent()).toEqual([{ key: "site_logo", value: "" }]);
+		expect(changed("landing_logo")).toBe(true);
+		expect(thumbnail("landing_logo")).toBe("https://cdn.example.com/upload.png");
+		expect(saveButton().attributes("disabled")).toBeUndefined();
+	});
+
 	it("shows the toast of a failed upload and leaves the row (S-146-19)", async () => {
 		await mountPage();
 		vi.mocked(SiteImageService.upload).mockRejectedValueOnce({ response: { status: 422 } });

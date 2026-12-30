@@ -136,9 +136,13 @@ const changes = computed(() =>
 
 function save() {
 	saving.value = true;
+	const sent = { ...draft.value };
 	SettingsService.setConfigs({ configs: changes.value })
 		.then((response) => {
+			// An upload that finished while the request ran stays pending for the next Save.
+			const later = Object.fromEntries(KEYS.filter((key) => draft.value[key] !== sent[key]).map((key) => [key, draft.value[key]]));
 			fill(response.data);
+			Object.assign(draft.value, later);
 			toast.add({ severity: "success", summary: trans("settings.toasts.change_saved"), detail: trans("settings.toasts.details"), life: 3000 });
 		})
 		.catch((e) => {
