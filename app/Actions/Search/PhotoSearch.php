@@ -20,7 +20,6 @@ use App\Actions\Search\Strategies\TypeStrategy;
 use App\Contracts\Exceptions\InternalLycheeException;
 use App\Contracts\Search\PhotoSearchTokenStrategy;
 use App\DTO\PhotoSortingCriterion;
-use App\DTO\Search\SearchableFields;
 use App\DTO\Search\SearchToken;
 use App\Enum\ColourLabel;
 use App\Enum\CullStatus;
@@ -28,6 +27,7 @@ use App\Enum\SearchModifier;
 use App\Models\Album;
 use App\Models\Extensions\SortingDecorator;
 use App\Models\Photo;
+use App\Models\User;
 use App\Policies\AlbumPolicy;
 use App\Policies\PhotoQueryPolicy;
 use App\Repositories\ConfigManager;
@@ -90,7 +90,7 @@ class PhotoSearch
 			include_nsfw: !$this->config_manager->getValueAsBool('hide_nsfw_in_search')
 		);
 
-		$strategies = $this->buildStrategyRegistry(SearchableFields::for($this->config_manager, $user));
+		$strategies = $this->buildStrategyRegistry($user);
 
 		foreach ($tokens as $token) {
 			// No strategy: the viewer is not shown the token's field, so the token is ignored.
@@ -102,15 +102,43 @@ class PhotoSearch
 
 	/**
 	 * Build the map from modifier value (or empty string for plain text) to a strategy instance.
-	 * The modifiers of the fields the viewer is not shown are left out, so their tokens are
-	 * ignored; the plain-text strategy leaves those fields out too.
+	 *
+	 * A field the viewer is not shown is not searched, as the photo responses hide it: guests
+	 * get a blank title under `file_name_hidden`, the decoded location needs `location_show`
+	 * (and `location_show_public` for guests), the camera data needs `display_exif_data`.
+	 * Its modifier is left out, so its tokens are ignored, and plain text leaves its column out.
 	 *
 	 * @return array<string, PhotoSearchTokenStrategy>
 	 */
-	private function buildStrategyRegistry(SearchableFields $fields): array
+	private function buildStrategyRegistry(?User $user): array
 	{
+		$is_guest = $user === null;
+		$is_title_shown = !$is_guest || !$this->config_manager->getValueAsBool('file_name_hidden');
+		$is_location_shown = $this->config_manager->getValueAsBool('location_show') &&
+			(!$is_guest || $this->config_manager->getValueAsBool('location_show_public'));
+		$is_exif_shown = $this->config_manager->getValueAsBool('display_exif_data');
+
+		$plain_text_columns = array_keys(array_filter([
+			'title' => $is_title_shown,
+			'description' => true,
+			'location' => $is_location_shown,
+			'model' => $is_exif_shown,
+		]));
+
+		$is_shown = [
+			SearchModifier::TITLE->value => $is_title_shown,
+			SearchModifier::LOCATION->value => $is_location_shown,
+			SearchModifier::MAKE->value => $is_exif_shown,
+			SearchModifier::MODEL->value => $is_exif_shown,
+			SearchModifier::LENS->value => $is_exif_shown,
+			SearchModifier::APERTURE->value => $is_exif_shown,
+			SearchModifier::ISO->value => $is_exif_shown,
+			SearchModifier::SHUTTER->value => $is_exif_shown,
+			SearchModifier::FOCAL->value => $is_exif_shown,
+		];
+
 		$strategies = [
-			'' => new PlainTextStrategy($fields->plainTextColumns()),
+			'' => new PlainTextStrategy($plain_text_columns),
 			SearchModifier::TAG->value => new TagStrategy(),
 			SearchModifier::DATE->value => new DateStrategy(),
 			SearchModifier::TYPE->value => new TypeStrategy(),
@@ -133,10 +161,6 @@ class PhotoSearch
 			SearchModifier::CULL->value => new CullingValueStrategy('cull_status', CullStatus::fromToken(...)),
 		];
 
-		return array_filter(
-			$strategies,
-			fn (string $modifier): bool => $modifier === '' || $fields->isShown(SearchModifier::from($modifier)),
-			ARRAY_FILTER_USE_KEY,
-		);
+		return array_filter($strategies, fn (string $modifier): bool => $is_shown[$modifier] ?? true, ARRAY_FILTER_USE_KEY);
 	}
 }

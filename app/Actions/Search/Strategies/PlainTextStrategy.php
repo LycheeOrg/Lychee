@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
  *
  * Matches the value against the given photo columns and tags.name using
  * LIKE '%value%': title, description, location and model, less the ones the
- * viewer is not shown ({@see \App\DTO\Search\SearchableFields::plainTextColumns()}).
+ * viewer is not shown (see {@see \App\Actions\Search\PhotoSearch}).
  * All fields are OR-ed within the group so that a single plain-text term
  * can match any of these columns.
  */
