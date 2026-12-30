@@ -144,9 +144,9 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	/**
 	 * The local copies go once the row names S3, unless a local row of
 	 * another photo still names them (Feature 136, FR-136-09). The move is
-	 * done: a failure keeps them and names them in a warning, as
+	 * done: a failure that throws keeps them and names them in a warning, as
 	 * `lychee:ghostbuster` does not look at the local disk while S3 is the
-	 * upload disk.
+	 * upload disk. A delete returning `false` is not logged (spec N7).
 	 *
 	 * @param string[] $paths
 	 */

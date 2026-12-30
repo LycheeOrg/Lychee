@@ -106,4 +106,5 @@ _Last updated: 2026-12-30_
 ## Notes / TODOs
 - Run PHP tests with the scratch `LARAVEL_STORAGE_PATH` and `LYCHEE_UPLOADS`, one command at a time.
 - 2026-12-30: CI on PR #5237 failed `PhotosToBeDeletedDTOTest::testForceDeleteReadsEachChunkOnceAndInOrder` (S-112-25, 8 `SELECT`s on `size_variants` for 2): the class was missing from the verification list of T-136-27. The test now counts the reads by photo (2) and the path lookups of NFR-136-02 apart and checks the lookups run after the row deletes; S-112-25 and NFR-112-05 say the same. The code is unchanged.
+- 2026-12-30: CodeRabbit's second review of PR #5237 accepted as low risk without a code change (Q-136-08 B, spec N7): the S3 window of a whole file job, a failed repair copy, a stopped worker after the S3 save, a `false` local delete not logged.
 - I8 … I11: run with `MCP_ENABLED=false LARAVEL_STORAGE_PATH=<scratch>/storage LYCHEE_UPLOADS=<scratch>/uploads/ DB_CONNECTION=sqlite DB_DATABASE=<scratch>/db/test.sqlite php8.4 artisan test --filter=…`, one command at a time. `PhotoVersionChecksumsTest` fakes the SE status itself (`RequireSE`), so the scratch database needs no licence key.

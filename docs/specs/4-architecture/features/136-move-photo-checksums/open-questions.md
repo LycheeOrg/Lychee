@@ -13,8 +13,31 @@ Open questions for [Feature 136](spec.md). Log every high- and medium-impact que
 | ~~Q-136-05~~ | 136 | High | A rotation rewrites every photo with the same stored hash, whoever owns it, although two such photos need not share a file: only the photo asked for is rotated, and a file is deleted only when no other size variant names it (A); the rotation follows only the photos that name the same file (B); it follows the same stored hash among the owner's own photos only (C) | Resolved (A; owner 2026-12-29, spec FR-136-05, FR-136-09, R4, G4, N5, N6, NFR-136-02, S-136-05, S-136-14 … 16, ADR-136-01) | 2026-12-29 | 2026-12-29 |
 | ~~Q-136-06~~ | 136 | Medium | Three more places delete a file a row named, outside the two delete paths of FR-136-09: the old original after a resize, the image of a placeholder once encoded, the local copy after a move to S3. The same rule there (A); left as they are, a Non-Goal for photos that older Lychee versions made share files (B) | Resolved (A; owner 2026-12-29, spec FR-136-09, N6, S-136-17 … 19, ADR-136-01 decision 3) | 2026-12-29 | 2026-12-29 |
 | ~~Q-136-07~~ | 136 | Medium | Where the check of FR-136-09 runs for the two delete paths, after the review of PR #5237: where the file is deleted, after the commit, with the S3 move checking its copy after its save (A); the same plus a lock per disk and path shared by the file job on S3 and the S3 move (B); where it is, both cases documented (C) | Resolved (A; owner 2026-12-30, spec FR-136-09, NFR-136-02, S-136-16, S-136-20 … 22, ADR-136-01 decisions 2 and 3) | 2026-12-30 | 2026-12-30 |
+| ~~Q-136-08~~ | 136 | Medium | The S3 window left by Q-136-07 A is not a few statements: `FileDeleterJob` checks its whole list once, then deletes up to 500 keys one after another. On S3 only, check each path just before its delete (A); keep one check per job and document the longer window (B); the lock per path of Q-136-07 B (C) | Resolved (B, accepted as low risk; owner 2026-12-30, spec FR-136-09, N7, ADR-136-01) | 2026-12-30 | 2026-12-30 |
 
 ## Question Details
+
+### ~~Q-136-08~~ — The S3 window left by Q-136-07 A
+
+**Context.** CodeRabbit's second review of PR #5237 (on db67e759f), checked against the code on 2026-12-30 and holding. Q-136-07 A was chosen on the agent's description that a file job on S3 could still remove a copy only when "its check and its delete fall between the S3 move's save and its re-check, a few statements apart". That is wrong. `FileDeleterJob::handle()` asks `UnnamedPaths` once for its whole list, then deletes the keys one after another, one S3 call each, up to 500 per job. A key checked at the start of the job can be deleted seconds later. In between, the other photo's move to S3 can copy the file to that key, save its row, find the copy there, and delete the local file; the job then deletes the key, and that photo has no file left. As before, it needs two photos whose rows name one file (older Lychee versions), a move to S3 of one of them and a delete of the other at the same time.
+
+**Option A (recommended): on S3, each path is checked just before its delete.**
+- Idea: `FileDeleterJob` on a remote disk asks `UnnamedPaths` for one path at a time, right before deleting that key; a job on the local disk keeps one check for its list (no local race: nothing makes a local row name an existing file).
+- Spec impact: FR-136-09 (the window back to a few statements), NFR-136-02 (on S3, two indexed queries per key deleted, beside the S3 call per key that the job already makes).
+- Pros: the window is back to what Q-136-07 A was chosen on; no lock; local deletes keep their cost.
+- Cons: an album of 7000 photos on S3 costs about 112 000 small queries more, spread over the jobs, after the request; NFR-136-02's "never one per file" no longer holds on S3.
+
+**Option B: one check per job, the longer window documented.**
+- Idea: no code change; FR-136-09, ADR-136-01 and the plan say the window lasts up to the run of a file job.
+- Pros: no cost.
+- Cons: the case it leaves is the one Q-136-07 C was rejected for, only less likely.
+
+**Option C: the lock per disk and path of Q-136-07 B.**
+- Idea: the S3 file job takes `variant_file:s3:<path>` around its check and delete of each key, the S3 move around its copy, save and re-check.
+- Pros: closed.
+- Cons: as Q-136-07 B: one lock round trip per key deleted on S3, a busy lock makes the move wait or go back to the queue.
+
+Owner asked whether the case could be ignored, then whether it is low risk, then "yes, record as low risk" (2026-12-30): B. Normative outcome: spec FR-136-09 (the window as it is), N7 (accepted low risks); ADR-136-01 consequences; no code change. The three other findings of the same review are accepted with it, as low risk, without a code change: a failed repair copy after the S3 save leaves the row on S3 without its object, the local file kept, and a retry skips the row; a worker stopped after the save leaves the local copy without a log line, and with the window above possibly no S3 copy; a local delete that returns `false` (the `images` disk does not throw) is not logged. Why low: each needs photos whose rows name one file (older Lychee versions only), a move to S3 and, for the first and the window, a delete at the same time; none can be started by another user; before Feature 136 every such move lost the other photo's local file.
 
 ### ~~Q-136-07~~ — Where the check of FR-136-09 runs for the two delete paths
 

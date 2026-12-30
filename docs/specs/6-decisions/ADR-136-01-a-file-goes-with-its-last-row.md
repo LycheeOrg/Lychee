@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-29 (decision 3 settled the same day, Q-136-06 A; decisions 2 and 3 amended 2026-12-30, Q-136-07 A)
 - **Related features/specs:** Feature 136 (docs/specs/4-architecture/features/136-move-photo-checksums/spec.md), Feature 112 (docs/specs/4-architecture/features/112-fix-album-delete-timeout/spec.md), Feature 119 (docs/specs/4-architecture/features/119-background-photo-delete/spec.md), Feature 126 (docs/specs/4-architecture/features/126-auto-resize-originals/spec.md), Feature 140 (docs/specs/4-architecture/features/140-watermark-light-dark/spec.md)
-- **Related open questions:** Q-136-05, Q-136-06, Q-136-07
+- **Related open questions:** Q-136-05, Q-136-06, Q-136-07, Q-136-08
 
 ## Context
 
@@ -33,7 +33,7 @@ Feature 112 listed "files shared by same-checksum duplicates" as a Non-Goal; Fea
 - A local copy kept after a move to S3, because a local row still names it, takes space until that row moves or goes.
 - Every new place that deletes a variant's file must ask the helper; nothing enforces it but review.
 - The file job reads the database, album track files included (two queries per job).
-- On S3, a file job whose check and delete fall between an S3 move's save and its re-check of the copy can still remove a copy another row has just named. Closing it needs a lock per path (Q-136-07 B, not chosen).
+- On S3, a file job checks its list once, when it starts, then deletes up to 500 keys: a key another row's move writes and re-checks meanwhile can still be removed, for up to the run time of the job. Accepted as low risk (Q-136-08 B, spec N7), with a failed repair copy, a stopped worker and an unlogged local delete returning `false`. Closing the window needs a lock per path (Q-136-07 B, not chosen).
 - While S3 is the upload disk, a local copy left by a failed cleanup or a stopped worker after a move is not seen by `lychee:ghostbuster`; the job logs the paths of a failed cleanup.
 
 ## Alternatives Considered
