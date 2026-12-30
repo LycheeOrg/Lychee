@@ -78,6 +78,77 @@ describe("v8 WatermarkPreview", () => {
 	});
 });
 
+describe("v8 WatermarkPreview labels", () => {
+	beforeEach(() => {
+		setActivePinia(createPinia());
+		useLycheeStateStore().is_se_enabled = true;
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("labels the four sliders", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		const sliders = wrapper.findAll('input[type="range"]');
+		expect(sliders).toHaveLength(4);
+		for (const slider of sliders) {
+			expect(slider.attributes("id")).toBeTruthy();
+			expect(wrapper.find(`label[for="${slider.attributes("id")}"]`).exists()).toBe(true);
+		}
+	});
+
+	it("keeps the shift names while the label shows its reset hint", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		for (const axis of ["X", "Y"]) {
+			const hint = wrapper
+				.findAll(`label[for="watermarkShift${axis}"] span`)
+				.find((span) => span.text() === "watermark.preview.reset_to_zero")!;
+			expect(hint.attributes("aria-hidden")).toBe("true");
+		}
+	});
+
+	it("labels the shift amounts in the classic mode", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		await buttonLabelled(wrapper, "watermark.preview.shift_mode_use_classic").vm.$emit("click");
+
+		const amounts = wrapper.findAllComponents({ name: "InputNumber" });
+		expect(amounts).toHaveLength(2);
+		for (const amount of amounts) {
+			expect(amount.props("id")).toBeTruthy();
+			expect(wrapper.find(`label[for="${amount.props("id")}"]`).exists()).toBe(true);
+		}
+	});
+
+	it("names the option groups and marks the chosen option", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+		await buttonLabelled(wrapper, "watermark.preview.shift_mode_use_classic").vm.$emit("click");
+
+		const groups = wrapper.findAll('[role="group"]');
+		expect(groups).toHaveLength(4);
+		for (const group of groups) {
+			expect(wrapper.find(`#${group.attributes("aria-labelledby")}`).text()).toBeTruthy();
+		}
+
+		expect(buttonLabelled(wrapper, "watermark.preview.position_options.center").attributes("aria-pressed")).toBe("true");
+		expect(buttonLabelled(wrapper, "watermark.preview.position_options.top").attributes("aria-pressed")).toBe("false");
+		await buttonLabelled(wrapper, "watermark.preview.position_options.top").vm.$emit("click");
+		expect(buttonLabelled(wrapper, "watermark.preview.position_options.top").attributes("aria-pressed")).toBe("true");
+		expect(buttonLabelled(wrapper, "watermark.preview.position_options.center").attributes("aria-pressed")).toBe("false");
+
+		expect(buttonLabelled(wrapper, "watermark.preview.shift_type_options.relative").attributes("aria-pressed")).toBe("true");
+		expect(buttonLabelled(wrapper, "watermark.preview.shift_x_direction_options.right").attributes("aria-pressed")).toBe("true");
+		expect(buttonLabelled(wrapper, "watermark.preview.shift_y_direction_options.up").attributes("aria-pressed")).toBe("true");
+	});
+});
+
 /** Loads the given Watermarker settings on mount. */
 function withSettings(values: Record<string, string>) {
 	const configs = Object.entries(values).map(([key, value]) => ({ key, value }));
