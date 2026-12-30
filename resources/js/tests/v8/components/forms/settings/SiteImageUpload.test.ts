@@ -82,6 +82,17 @@ describe("v8 SiteImageUpload (Feature 146, FR-146-07 … FR-146-09, S-146-14)", 
 		expect(button().attributes("data-loading")).toBeUndefined();
 	});
 
+	it("shows the error when the request gets no response", async () => {
+		vi.mocked(SiteImageService.upload).mockRejectedValueOnce({ message: "Network Error" });
+		mountUpload();
+
+		pick();
+		await flushPromises();
+
+		expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", detail: "Network Error" }));
+		expect(button().attributes("data-loading")).toBeUndefined();
+	});
+
 	it("leaves any other failure to the global error handling", async () => {
 		vi.mocked(SiteImageService.upload).mockRejectedValueOnce({ response: { status: 500 } });
 		mountUpload();

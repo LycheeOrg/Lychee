@@ -41,6 +41,10 @@ function upload(file: unknown) {
 			emits("uploaded", response.data);
 		})
 		.catch((error) => {
+			// No response (network down) gets no global overlay, so it is toasted here with its own message.
+			if (!error.response) {
+				toast.add({ severity: "error", summary: trans("toasts.error"), detail: error.message, life: 3000 });
+			}
 			// A rejected or too large file; any other failure already shows the global error overlay.
 			if ([422, 413].includes(error.response?.status)) {
 				toast.add({ severity: "error", summary: trans("toasts.error"), detail: trans("settings.site_image.upload_failed"), life: 3000 });
