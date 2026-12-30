@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Reimposta a 0',
 
+        'load' => 'Carica',
         'save' => 'Salva impostazioni',
         'saved' => 'Impostazioni filigrana salvate.',
         'save_error' => 'Impossibile salvare le impostazioni filigrana.',

@@ -59,6 +59,23 @@ describe("v8 WatermarkPreview", () => {
 		expect(wrapper.find('img[alt="Watermark"]').exists()).toBe(false);
 		expect(wrapper.text()).toContain("watermark.preview.watermark_load_error");
 	});
+
+	it("names the three load buttons", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+
+		const names = [0, 1, 2].map((index) => refreshButton(wrapper, index).attributes("aria-label"));
+		expect(names).toEqual(["watermark.preview.load", "watermark.preview.load", "watermark.preview.load"]);
+	});
+
+	it("keeps the watermark off the placeholder text until a background photo is shown", async () => {
+		const wrapper = mountPreview();
+		await flushPromises();
+		expect(wrapper.find('img[alt="Watermark"]').classes()).toContain("invisible");
+
+		await showPhoto(wrapper, 1000);
+		expect(wrapper.find('img[alt="Watermark"]').classes()).not.toContain("invisible");
+	});
 });
 
 /** Loads the given Watermarker settings on mount. */

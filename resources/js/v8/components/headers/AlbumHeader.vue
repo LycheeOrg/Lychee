@@ -22,18 +22,12 @@
 		<span v-if="!showBreadcrumb">{{ albumStore.album.title }}</span>
 
 		<template #right>
-			<UTooltip
-				v-if="is_touch_select_mode && (selectedPhotosIds.length > 0 || selectedAlbumsIds.length > 0)"
-				:text="$t('gallery.album.photo_actions')"
-			>
-				<UButton
-					icon="lucide:ellipsis-vertical"
-					color="neutral"
-					variant="ghost"
-					:aria-label="$t('gallery.album.photo_actions')"
-					@click="(e: MouseEvent) => emits('openContextMenu', e)"
-				/>
-			</UTooltip>
+			<!-- The header sits outside the context menu wrapping the gallery, so the actions of the selection open in a menu of their own. -->
+			<UDropdownMenu v-if="is_touch_select_mode && (selectedPhotosIds.length > 0 || selectedAlbumsIds.length > 0)" :items="selectionMenu">
+				<UTooltip :text="$t('gallery.album.photo_actions')">
+					<UButton icon="lucide:ellipsis-vertical" color="neutral" variant="ghost" :aria-label="$t('gallery.album.photo_actions')" />
+				</UTooltip>
+			</UDropdownMenu>
 			<UTooltip v-if="isTouchDevice() && canInteractPhoto()" :text="$t('gallery.album.toggle_touch_select')">
 				<UButton
 					:icon="is_touch_select_mode ? 'lucide:check-square' : 'lucide:square'"
@@ -165,7 +159,11 @@ const emits = defineEmits<{
 	goBack: [];
 	openSearch: [];
 	showSelected: [];
-	openContextMenu: [event: MouseEvent];
+}>();
+
+defineProps<{
+	/** Actions of the current selection, as shown by the context menu of the gallery. */
+	selectionMenu?: DropdownMenuItem[][];
 }>();
 
 const showBreadcrumb = computed(() => albumStore.config?.is_breadcrumb_enabled ?? false);

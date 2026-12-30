@@ -76,6 +76,52 @@ class EditableConditionParityTest extends BaseApiWithDataTest
 		$this->assertParity($this->userNoUpload);
 	}
 
+	/**
+	 * The public edit grant of a password-protected album counts for whoever
+	 * can access the album, like its other public grants.
+	 */
+	public function testLockedPublicEditGrantCountsOnlyOnceUnlocked(): void
+	{
+		$locked = $this->lockedEditableAlbum($this->userLocked);
+
+		$this->assertParity($this->userMayUpload1);
+		self::assertFalse(Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $locked]));
+
+		resolve(AlbumPolicy::class)->unlock($locked);
+
+		$this->assertParity($this->userMayUpload1);
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $locked]));
+	}
+
+	public function testShareOpensLockedPublicEditGrant(): void
+	{
+		$locked = $this->lockedEditableAlbum($this->userLocked);
+		AccessPermission::factory()->for_user($this->userNoUpload)->for_album($locked)->visible()->create();
+		AccessPermission::factory()->for_user_group($this->group1)->for_album($locked)->visible()->create();
+
+		foreach ([$this->userNoUpload, $this->userWithGroup1] as $user) {
+			$this->assertParity($user);
+			self::assertTrue(Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $locked->fresh()]));
+		}
+	}
+
+	public function testLockedPublicEditGrantForOwnerWithoutEditRight(): void
+	{
+		$owner = User::factory()->create(['may_edit' => false]);
+		$locked = $this->lockedEditableAlbum($owner);
+
+		$this->assertParity($owner);
+		self::assertTrue(Gate::check(AlbumPolicy::CAN_EDIT, [AbstractAlbum::class, $locked]));
+	}
+
+	private function lockedEditableAlbum(User $owner): Album
+	{
+		$album = Album::factory()->as_root()->owned_by($owner)->create();
+		AccessPermission::factory()->public()->locked()->visible()->grants_edit()->for_album($album)->create();
+
+		return $album->refresh();
+	}
+
 	public function testEditOnlyUserOnOneAlbum(): void
 	{
 		$user = User::factory()->create();

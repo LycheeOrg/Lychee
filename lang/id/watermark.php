@@ -70,6 +70,7 @@ return [
 		],
 		'reset_to_zero' => 'Setel ulang ke 0',
 
+		'load' => 'Muat',
 		'save' => 'Simpan Pengaturan',
 		'saved' => 'Pengaturan watermark berhasil disimpan.',
 		'save_error' => 'Gagal menyimpan pengaturan watermark.',

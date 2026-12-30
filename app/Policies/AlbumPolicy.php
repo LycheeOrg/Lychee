@@ -302,6 +302,9 @@ class AlbumPolicy extends BasePolicy
 	 *
 	 *  - the user is an admin
 	 *  - the user has the edit right (`may_edit`, Feature 118) and is the owner of the album
+	 *  - a user or group permission on the album grants edit
+	 *  - the public permission grants edit and the user can access the album:
+	 *    a password-protected one must be unlocked or shared with the user
 	 *
 	 * Note about built-in smart albums:
 	 * The built-in smart albums (highlighted, public, recent, unsorted) do not
@@ -322,7 +325,7 @@ class AlbumPolicy extends BasePolicy
 		if ($album instanceof BaseAlbum) {
 			return ($this->isOwner($user, $album) && $user->may_edit) ||
 				$album->current_user_permissions()?->grants_edit === true ||
-				$album->public_permissions()?->grants_edit === true;
+				($album->public_permissions()?->grants_edit === true && $this->canAccess($user, $album));
 		}
 
 		return false;

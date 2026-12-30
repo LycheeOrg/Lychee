@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Resetuj do 0',
 
+        'load' => 'Wczytaj',
         'save' => 'Zapisz ustawienia',
         'saved' => 'Ustawienia znaku wodnego zostały zapisane.',
         'save_error' => 'Nie udało się zapisać ustawień znaku wodnego.',

@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Återställ till 0',
 
+        'load' => 'Läs in',
         'save' => 'Spara inställningar',
         'saved' => 'Vattenstämpelinställningarna har sparats.',
         'save_error' => 'Det gick inte att spara vattenstämpelinställningarna.',

@@ -62,6 +62,7 @@ return [
             'down' => 'Nach unten',
         ],
         'reset_to_zero' => 'Auf 0 zurücksetzen',
+        'load' => 'Laden',
         'save' => 'Einstellungen speichern',
         'saved' => 'Wasserzeichen-Einstellungen gespeichert.',
         'save_error' => 'Wasserzeichen-Einstellungen konnten nicht gespeichert werden.',

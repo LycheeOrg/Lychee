@@ -70,6 +70,7 @@ return [
         ],
         'reset_to_zero' => 'Repor a 0',
 
+        'load' => 'Carregar',
         'save' => 'Guardar definições',
         'saved' => 'Definições da marca de água guardadas.',
         'save_error' => 'Falha ao guardar as definições da marca de água.',
