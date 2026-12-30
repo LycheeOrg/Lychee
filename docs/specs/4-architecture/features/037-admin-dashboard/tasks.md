@@ -1,7 +1,7 @@
 # Feature 037 Tasks – Admin Dashboard & `/admin/` URL Reorganisation
 
 _Status: Complete_  
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-30_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -321,6 +321,13 @@ _Last updated: 2026-11-30_
   _Verification commands:_
   - `vendor/bin/php-cs-fixer fix`
   - `make phpstan`
+
+### V7 Logs link
+
+- [x] T-037-39 – Reproduce the missing subdirectory in the v7 Logs tile and check the root installation (S-037-08).
+  - `vp test run resources/js/tests/composables/useAdminTiles.test.ts`
+- [x] T-037-40 – Match the v7 left menu URL and check the dashboard (FR-037-01, FR-037-04).
+  - `vp test run`, `vp check`, `vp run typecheck`, `vp run build`
 
 ## Notes / TODOs
 

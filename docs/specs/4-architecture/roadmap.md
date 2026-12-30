@@ -119,7 +119,7 @@ High-level planning document for Lychee features and architectural initiatives.
 | 040 | Disable Request Caching | 2026-05-18 | [#4362](https://github.com/LycheeOrg/Lychee/pull/4362): `cache_enabled` forced off by migration; its settings shown only with `ENABLE_REQUEST_CACHING=true`. |
 | 039 | Lychee White Label | 2026-05-05 | [#4335](https://github.com/LycheeOrg/Lychee/pull/4335): `WHITE_LABEL_ENABLED` hides Lychee branding: menu section, login line, footer link and generator meta tag. |
 | 038 | PDF Thumbnail Generation Fix | 2026-05-05 | [#4334](https://github.com/LycheeOrg/Lychee/pull/4334): Imagick reads PDFs from a temporary `.pdf` file instead of a stream, so complex PDFs get thumbnails. |
-| 037 | Admin Dashboard & `/admin/` URL Reorg | 2026-04-22 | [#4312](https://github.com/LycheeOrg/Lychee/pull/4312): Admin dashboard with stats tiles; admin views moved under `/admin/`. |
+| 037 | Admin Dashboard & `/admin/` URL Reorg | 2026-04-22 | [#4312](https://github.com/LycheeOrg/Lychee/pull/4312) moved admin views under `/admin/` and added dashboard tiles. The [Logs tile](https://github.com/LycheeOrg/Lychee/discussions/5234) keeps the installation path in both v7 and v8. |
 | 036 | Photo Page URL | 2026-04-14 | [#4294](https://github.com/LycheeOrg/Lychee/pull/4294): Photo links carry `?page=N`, so direct links open photos past the first page of large albums. |
 | 035 | Chunked Archive Download | 2026-04-18 | [#4300](https://github.com/LycheeOrg/Lychee/pull/4300): `download_archive_chunked` splits album ZIPs into numbered parts of `download_archive_chunk_size` photos (`GET /Zip/chunks`). |
 | 034 | Bulk Album Edit | 2026-04-12 | [#4296](https://github.com/LycheeOrg/Lychee/pull/4296): Bulk album edit page. |

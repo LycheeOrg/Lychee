@@ -7,6 +7,7 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { useAdminTiles } from "@/composables/useAdminTiles";
+import Constants from "@/services/constants";
 import { useGlobalRightsStore } from "@/stores/GlobalRightsState";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 
@@ -39,6 +40,21 @@ describe("useAdminTiles (v7)", () => {
 
 		expect(tiles.map((tile) => tile.key)).not.toContain("nsfw-config");
 		expect(tiles.map((tile) => tile.to)).not.toContain("/admin/nsfw-config");
+	});
+
+	it.each([
+		["", "/Logs"],
+		["https://example.com", "https://example.com/Logs"],
+		["https://example.com/Lychee", "https://example.com/Lychee/Logs"],
+	])("opens the log viewer at %s/Logs", (baseUrl, expected) => {
+		const originalBaseUrl = Constants.BASE_URL;
+		try {
+			Constants.BASE_URL = baseUrl;
+			const tiles = useAdminTiles(useLycheeStateStore(), useGlobalRightsStore());
+			expect(tiles.find((tile) => tile.key === "logs")).toMatchObject({ to: expected, isExternal: true });
+		} finally {
+			Constants.BASE_URL = originalBaseUrl;
+		}
 	});
 
 	it("links to the log viewer only when it is enabled", () => {
