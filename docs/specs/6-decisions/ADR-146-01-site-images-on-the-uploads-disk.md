@@ -28,12 +28,13 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 
 ### Positive
 - Works on the local disk and on S3, and in the official Docker setup, with no new configuration.
-- Existing settings keep working; nothing to migrate or roll back.
+- Existing settings keep working; no data migration.
 - One place to review for path safety: no value outside the pattern reaches the disk.
 - Upload backups cover the files.
 
 ### Negative
 - A string convention instead of a type or a table; each reader must call the service.
+- Rolling back to a release without this feature needs care: an older Ghostbuster removes `site/` files as orphans, and clearing the settings deletes them. So the upgrade notes say to copy `site/` from the uploads disk first, then clear the site image settings, then roll back (plan, T-146-17).
 - The marker does not name the disk: switching `use-s3` on after uploading breaks the links until the images are uploaded again.
 - Ghostbuster must know one more folder.
 
