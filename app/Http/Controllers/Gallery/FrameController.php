@@ -120,15 +120,16 @@ class FrameController extends Controller
 				include_nsfw: !request()->configs()->getValueAsBool('hide_nsfw_in_frame')
 			);
 		} elseif ($sub_album_root !== null) {
-			// all_photos() orders by the album's photo sorting: reorder() leaves the order to inRandomOrder().
 			$include_nsfw = !request()->configs()->getValueAsBool('hide_nsfw_in_frame');
-			$query = $sub_album_root->all_photos($include_nsfw)->getQuery()->with(['albums.access_permissions', 'size_variants', 'palette', 'tags', 'rating'])->reorder();
+			$query = $sub_album_root->all_photos($include_nsfw)->getQuery()->with(['albums.access_permissions', 'size_variants', 'palette', 'tags', 'rating']);
 		} else {
 			$query = $album->photos()->with(['albums.access_permissions', 'size_variants', 'palette', 'tags', 'rating']);
 		}
 
+		// all_photos() and the photos() of tag, person and some smart albums order by the album's sorting:
+		// inRandomOrder() only adds to that order, so reorder() drops it first.
 		/** @var ?Photo $photo */
-		$photo = $query->inRandomOrder()->first();
+		$photo = $query->reorder()->inRandomOrder()->first();
 		if ($photo === null && $album === null) {
 			throw new PhotoCollectionEmptyException();
 		}
