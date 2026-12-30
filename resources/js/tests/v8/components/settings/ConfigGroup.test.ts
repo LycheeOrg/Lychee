@@ -10,6 +10,7 @@ import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useSettingsStore } from "@/stores/SettingsState";
+import { useSiteImagesStore } from "@/stores/SiteImagesState";
 import SiteImageService from "@/v8/services/site-image-service";
 import { config, stubs } from "./settingsStubs";
 
@@ -248,6 +249,21 @@ describe("ConfigGroup", () => {
 			mountLogo(logo(MARKER, { preview_url: "/uploads/site/saved.png" }));
 
 			expect(thumbnail().attributes("src")).toBe("/uploads/site/saved.png");
+		});
+
+		it("prefers the fresh preview_url of the saved value over the URL kept from its upload", () => {
+			useSiteImagesStore().urls[MARKER] = "/uploads/site/expired.png";
+			mountLogo(logo(MARKER, { preview_url: "/uploads/site/fresh.png" }));
+
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/fresh.png");
+		});
+
+		it("shows a root-relative or relative path as the thumbnail", () => {
+			for (const value of ["/img/logo.png", "dist/cat.webp"]) {
+				wrapper?.unmount();
+				mountLogo(logo(value));
+				expect(thumbnail().attributes("src")).toBe(value);
+			}
 		});
 
 		it("shows a URL as the thumbnail and a placeholder for a photo ID or an empty value", async () => {

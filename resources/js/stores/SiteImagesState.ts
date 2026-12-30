@@ -27,9 +27,14 @@ export const useSiteImagesStore = defineStore("site-images-store", () => {
 		}
 	}
 
-	/** The thumbnail of a site image key in All settings (FR-146-07): an upload, the saved image, or a URL; a photo ID has none. */
+	/**
+	 * The thumbnail of a site image key in All settings (FR-146-07): the saved image (its fresh URL first, a private S3 link
+	 * expires), an upload, or a URL or path such as `dist/cat.webp`, resolved by the page's `<base>`; a photo ID has no `/`.
+	 */
 	function preview(value: string, config: App.Http.Resources.Models.ConfigResource): string | null {
-		return urls.value[value] ?? (value === config.value ? config.preview_url : null) ?? (/^https?:\/\//.test(value) ? value : null);
+		return (
+			(value === config.value ? config.preview_url : null) ?? urls.value[value] ?? (!isSiteImage(value) && value.includes("/") ? value : null)
+		);
 	}
 
 	return { urls, rememberConfigs, preview };
