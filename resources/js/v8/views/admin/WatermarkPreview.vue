@@ -68,8 +68,11 @@
 
 					<!-- Size slider -->
 					<div class="flex flex-col gap-1">
-						<label class="text-sm font-medium">{{ $t("watermark.preview.size", { value: String(watermarkSize) }) }}</label>
+						<label for="watermarkSize" class="text-sm font-medium">{{
+							$t("watermark.preview.size", { value: String(watermarkSize) })
+						}}</label>
 						<input
+							id="watermarkSize"
 							type="range"
 							min="1"
 							max="100"
@@ -81,8 +84,11 @@
 
 					<!-- Opacity slider -->
 					<div class="flex flex-col gap-1">
-						<label class="text-sm font-medium">{{ $t("watermark.preview.opacity", { value: String(watermarkOpacity) }) }}</label>
+						<label for="watermarkOpacity" class="text-sm font-medium">{{
+							$t("watermark.preview.opacity", { value: String(watermarkOpacity) })
+						}}</label>
 						<input
+							id="watermarkOpacity"
 							type="range"
 							min="1"
 							max="100"
@@ -94,8 +100,8 @@
 
 					<!-- Position grid -->
 					<div class="flex flex-col gap-1">
-						<label class="text-sm font-medium">{{ $t("watermark.preview.position") }}</label>
-						<div class="grid grid-cols-3 gap-1" dir="ltr">
+						<span id="watermarkPosition" class="text-sm font-medium">{{ $t("watermark.preview.position") }}</span>
+						<div class="grid grid-cols-3 gap-1" dir="ltr" role="group" aria-labelledby="watermarkPosition">
 							<UButton
 								v-for="pos in positionOptions"
 								:key="pos.value"
@@ -103,6 +109,7 @@
 								size="xs"
 								:color="watermarkPosition === pos.value ? 'primary' : 'neutral'"
 								:variant="watermarkPosition === pos.value ? 'solid' : 'ghost'"
+								:aria-pressed="watermarkPosition === pos.value"
 								class="text-xs"
 								@click="setWatermarkPosition(pos.value)"
 							/>
@@ -116,13 +123,14 @@
 				<div class="flex flex-col gap-4">
 					<!-- Shift unit -->
 					<div class="flex flex-col gap-1">
-						<label class="text-sm font-medium">{{ $t("watermark.preview.shift_type") }}</label>
-						<div class="grid grid-cols-2 gap-1">
+						<span id="watermarkShiftType" class="text-sm font-medium">{{ $t("watermark.preview.shift_type") }}</span>
+						<div class="grid grid-cols-2 gap-1" role="group" aria-labelledby="watermarkShiftType">
 							<UButton
 								:label="$t('watermark.preview.shift_type_options.relative')"
 								size="xs"
 								:color="watermarkShiftType === 'relative' ? 'primary' : 'neutral'"
 								:variant="watermarkShiftType === 'relative' ? 'solid' : 'ghost'"
+								:aria-pressed="watermarkShiftType === 'relative'"
 								class="text-xs"
 								@click="setWatermarkShiftType('relative')"
 							/>
@@ -131,6 +139,7 @@
 								size="xs"
 								:color="watermarkShiftType === 'absolute' ? 'primary' : 'neutral'"
 								:variant="watermarkShiftType === 'absolute' ? 'solid' : 'ghost'"
+								:aria-pressed="watermarkShiftType === 'absolute'"
 								class="text-xs"
 								@click="setWatermarkShiftType('absolute')"
 							/>
@@ -157,9 +166,14 @@
 
 					<!-- Horizontal shift (locked to LTR: "left"/"right" refer to the physical photo, not text direction) -->
 					<div class="flex flex-col gap-1">
-						<label class="group text-sm font-medium cursor-pointer select-none w-full" @click="sliderX = 0">
-							<span class="group-hover:hidden">{{ $t("watermark.preview.shift_x", { value: String(sliderX) }) }}</span>
-							<span class="hidden group-hover:inline">{{ $t("watermark.preview.reset_to_zero") }}</span>
+						<label
+							id="watermarkShiftXLabel"
+							for="watermarkShiftX"
+							class="group text-sm font-medium cursor-pointer select-none w-full"
+							@click="sliderX = 0"
+						>
+							<span class="group-hover:sr-only">{{ $t("watermark.preview.shift_x", { value: String(sliderX) }) }}</span>
+							<span class="hidden group-hover:inline" aria-hidden="true">{{ $t("watermark.preview.reset_to_zero") }}</span>
 						</label>
 
 						<div v-if="shiftInputMode === 'slider'" class="flex items-center gap-2" dir="ltr">
@@ -169,6 +183,7 @@
 							<div class="relative flex-1">
 								<div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-full w-px bg-muted/50" />
 								<input
+									id="watermarkShiftX"
 									type="range"
 									min="-100"
 									max="100"
@@ -182,13 +197,14 @@
 						</div>
 
 						<div v-else class="flex gap-2 items-center">
-							<UInputNumber v-model="watermarkShiftX" :min="0" class="w-24" />
-							<div class="grid grid-cols-2 gap-1 flex-1">
+							<UInputNumber id="watermarkShiftX" v-model="watermarkShiftX" :min="0" class="w-24" />
+							<div class="grid grid-cols-2 gap-1 flex-1" role="group" aria-labelledby="watermarkShiftXLabel">
 								<UButton
 									:label="$t('watermark.preview.shift_x_direction_options.left')"
 									size="xs"
 									:color="watermarkShiftXDirection === 'left' ? 'primary' : 'neutral'"
 									:variant="watermarkShiftXDirection === 'left' ? 'solid' : 'ghost'"
+									:aria-pressed="watermarkShiftXDirection === 'left'"
 									class="text-xs"
 									@click="setWatermarkShiftXDirection('left')"
 								/>
@@ -197,6 +213,7 @@
 									size="xs"
 									:color="watermarkShiftXDirection === 'right' ? 'primary' : 'neutral'"
 									:variant="watermarkShiftXDirection === 'right' ? 'solid' : 'ghost'"
+									:aria-pressed="watermarkShiftXDirection === 'right'"
 									class="text-xs"
 									@click="setWatermarkShiftXDirection('right')"
 								/>
@@ -206,9 +223,14 @@
 
 					<!-- Vertical shift (locked to LTR: layout only, "up"/"down" text is unaffected by direction) -->
 					<div class="flex flex-col gap-1" dir="ltr">
-						<label class="group text-sm font-medium cursor-pointer select-none w-full" @click="sliderY = 0">
-							<span class="group-hover:hidden">{{ $t("watermark.preview.shift_y", { value: String(sliderY) }) }}</span>
-							<span class="hidden group-hover:inline">{{ $t("watermark.preview.reset_to_zero") }}</span>
+						<label
+							id="watermarkShiftYLabel"
+							for="watermarkShiftY"
+							class="group text-sm font-medium cursor-pointer select-none w-full"
+							@click="sliderY = 0"
+						>
+							<span class="group-hover:sr-only">{{ $t("watermark.preview.shift_y", { value: String(sliderY) }) }}</span>
+							<span class="hidden group-hover:inline" aria-hidden="true">{{ $t("watermark.preview.reset_to_zero") }}</span>
 						</label>
 
 						<div v-if="shiftInputMode === 'slider'" class="flex items-center gap-2" dir="ltr">
@@ -218,6 +240,7 @@
 							<div class="relative flex-1">
 								<div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-full w-px bg-muted/50" />
 								<input
+									id="watermarkShiftY"
 									type="range"
 									min="-100"
 									max="100"
@@ -231,13 +254,14 @@
 						</div>
 
 						<div v-else class="flex gap-2 items-center">
-							<UInputNumber v-model="watermarkShiftY" :min="0" class="w-24" />
-							<div class="grid grid-cols-2 gap-1 flex-1">
+							<UInputNumber id="watermarkShiftY" v-model="watermarkShiftY" :min="0" class="w-24" />
+							<div class="grid grid-cols-2 gap-1 flex-1" role="group" aria-labelledby="watermarkShiftYLabel">
 								<UButton
 									:label="$t('watermark.preview.shift_y_direction_options.up')"
 									size="xs"
 									:color="watermarkShiftYDirection === 'up' ? 'primary' : 'neutral'"
 									:variant="watermarkShiftYDirection === 'up' ? 'solid' : 'ghost'"
+									:aria-pressed="watermarkShiftYDirection === 'up'"
 									class="text-xs"
 									@click="setWatermarkShiftYDirection('up')"
 								/>
@@ -246,6 +270,7 @@
 									size="xs"
 									:color="watermarkShiftYDirection === 'down' ? 'primary' : 'neutral'"
 									:variant="watermarkShiftYDirection === 'down' ? 'solid' : 'ghost'"
+									:aria-pressed="watermarkShiftYDirection === 'down'"
 									class="text-xs"
 									@click="setWatermarkShiftYDirection('down')"
 								/>
