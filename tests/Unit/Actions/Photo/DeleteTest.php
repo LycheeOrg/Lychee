@@ -20,6 +20,8 @@ namespace Tests\Unit\Actions\Photo;
 
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\PurgeTrash;
+use App\Actions\SizeVariant\UnnamedPaths;
+use App\Enum\StorageDiskType;
 use App\Events\PhotoDeleted;
 use App\Jobs\FileDeleterJob;
 use App\Models\Album;
@@ -30,7 +32,9 @@ use App\Models\SizeVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
 
 class DeleteTest extends AbstractTestCase
@@ -373,6 +377,92 @@ class DeleteTest extends AbstractTestCase
 		$this->assertDatabaseHas('size_variants', ['id' => $kept_sold->id, 'photo_id' => $kept_photo->id]);
 		$this->assertDatabaseHas('size_variants', ['id' => $deleted_sold->id, 'photo_id' => null]);
 		self::assertNotContains($deleted_sold->short_path, $this->queuedPaths());
+	}
+
+	/**
+	 * Feature 136, S-136-15 (FR-136-09, Q-136-07 A): two photos whose rows
+	 * name the same files, as older Lychee versions made them. Purging one
+	 * leaves every file the other names; purging the other then deletes them.
+	 */
+	public function testPurgingOnePhotoOfAPairSharingFilesKeepsThemForTheOther(): void
+	{
+		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
+		[$album, $first, $second, $paths] = $this->pairSharingFiles();
+
+		resolve(Delete::class)->do([$first->id], $album->id);
+		new PurgeTrash()->run();
+		$this->runFileJobsFrom(0);
+
+		$this->assertDatabaseMissing('photos', ['id' => $first->id]);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($paths);
+
+		$done = count($this->fileJobs());
+		resolve(Delete::class)->do([$second->id], $album->id);
+		new PurgeTrash()->run();
+		$this->runFileJobsFrom($done);
+
+		$this->assertDatabaseMissing('photos', ['id' => $second->id]);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($paths);
+	}
+
+	/** Feature 136, S-136-15: both photos of the pair purged together: the files are deleted. */
+	public function testPurgingBothPhotosOfAPairSharingFilesDeletesThem(): void
+	{
+		Bus::fake();
+		Storage::fake(StorageDiskType::LOCAL->value);
+		[$album, $first, $second, $paths] = $this->pairSharingFiles();
+
+		resolve(Delete::class)->do([$first->id, $second->id], $album->id);
+		new PurgeTrash()->run();
+		$this->runFileJobsFrom(0);
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($paths);
+	}
+
+	/**
+	 * @return list<FileDeleterJob> every FileDeleterJob dispatched (inline or after the response), in order
+	 */
+	private function fileJobs(): array
+	{
+		return Bus::dispatched(FileDeleterJob::class)
+			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
+			->values()
+			->all();
+	}
+
+	/** Runs the file jobs dispatched since the first `$offset` ones, as the queue would. */
+	private function runFileJobsFrom(int $offset): void
+	{
+		foreach (array_slice($this->fileJobs(), $offset) as $job) {
+			$job->handle(new UnnamedPaths());
+		}
+	}
+
+	/**
+	 * Two photos in one album, the second's rows pointed at the first's files.
+	 *
+	 * @return array{0:Album,1:Photo,2:Photo,3:string[]} the album, the photos and the shared paths
+	 */
+	private function pairSharingFiles(): array
+	{
+		$user = User::factory()->create();
+		$album = Album::factory()->as_root()->owned_by($user)->create();
+		$first = Photo::factory()->owned_by($user)->create();
+		$second = Photo::factory()->owned_by($user)->create();
+		$first->albums()->attach($album->id);
+		$second->albums()->attach($album->id);
+		$paths = [];
+		foreach (SizeVariant::query()->where('photo_id', '=', $first->id)->get() as $variant) {
+			DB::table('size_variants')->where('photo_id', '=', $second->id)->where('type', '=', $variant->type)->update(['short_path' => $variant->short_path]);
+			$paths[] = $variant->short_path;
+		}
+		self::assertNotEmpty($paths);
+		foreach ($paths as $path) {
+			Storage::disk(StorageDiskType::LOCAL->value)->put($path, 'data');
+		}
+
+		return [$album, $first, $second, $paths];
 	}
 
 	/**

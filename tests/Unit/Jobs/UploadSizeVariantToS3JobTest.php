@@ -20,6 +20,7 @@ namespace Tests\Unit\Jobs;
 
 use App\Actions\Photo\LiveVideo;
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\JobStatus;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
@@ -32,6 +33,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Psr\Log\LoggerInterface;
 use Tests\AbstractTestCase;
 
 class UploadSizeVariantToS3JobTest extends AbstractTestCase
@@ -49,7 +51,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$live = resolve(LiveVideo::class)->attach($photo, 'live/foo.mov', StorageDiskType::LOCAL, 9, str_repeat('a', 40));
 		Storage::disk(StorageDiskType::LOCAL->value)->put('live/foo.mov', 'live-data');
 
-		new UploadSizeVariantToS3Job($live, $user->id)->handle();
+		new UploadSizeVariantToS3Job($live, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists('live/foo.mov');
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('live/foo.mov');
@@ -74,7 +76,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path);
@@ -95,7 +97,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		self::assertNull($variant->short_path_watermarked);
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 	}
@@ -114,7 +116,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path_watermarked, 'watermarked-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path_watermarked);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path_watermarked);
@@ -172,7 +174,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		try {
 			// No underlying queue `$job` is bound, so `release()` is a safe no-op.
-			new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+			new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 		} finally {
 			$lock->release();
 		}
@@ -197,7 +199,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		// Pruned by a resize after the dispatch.
 		SizeVariant::query()->where('id', '=', $variant->id)->delete();
 
-		$job->handle();
+		$job->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -224,10 +226,98 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		/** @var UploadSizeVariantToS3Job $job */
 		$job = unserialize($payload);
-		$job->handle();
+		$job->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
 		self::assertEquals(JobStatus::SKIPPED, $history->status);
+	}
+
+	/**
+	 * Feature 136, S-136-19 (FR-136-09): the local file stays while a local
+	 * row of another photo still names it, as older Lychee versions made
+	 * them; the move of that row then deletes it.
+	 */
+	public function testKeepsTheLocalFileWhileALocalRowOfAnotherPhotoNamesIt(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+
+		$user = User::factory()->create();
+		$first = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		$second = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		$second->short_path = $first->short_path;
+		$second->save();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($first->short_path, 'variant-data');
+
+		new UploadSizeVariantToS3Job($first, $user->id)->handle(new UnnamedPaths());
+
+		Storage::disk(StorageDiskType::S3->value)->assertExists($first->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($first->short_path);
+		self::assertEquals(StorageDiskType::S3, $first->refresh()->storage_disk);
+
+		new UploadSizeVariantToS3Job($second, $user->id)->handle(new UnnamedPaths());
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
+		self::assertEquals(StorageDiskType::S3, $second->refresh()->storage_disk);
+	}
+
+	/**
+	 * Feature 136, S-136-21 (FR-136-09, Q-136-07 A): the S3 copy disappears
+	 * after the copy and before the row is saved (a file job of another row
+	 * naming the key). After its save the job copies it again from the local
+	 * file, then deletes the local copy.
+	 */
+	public function testCopiesAgainAnS3CopyRemovedBeforeTheRowIsSaved(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+		$user = User::factory()->create();
+		$variant = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$removed = false;
+		SizeVariant::saving(function (SizeVariant $saved) use (&$removed, $variant): void {
+			if (!$removed && $saved->id === $variant->id) {
+				$removed = true;
+				Storage::disk(StorageDiskType::S3->value)->delete($variant->short_path);
+			}
+		});
+
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
+
+		self::assertTrue($removed);
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path);
+		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
+	}
+
+	/**
+	 * Feature 136, S-136-22 (FR-136-09): the local cleanup fails after the
+	 * row names S3. The move stays a success, the local files stay, and a
+	 * jobs warning names them.
+	 */
+	public function testAFailedLocalCleanupIsLoggedAndTheMoveSucceeds(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Storage::fake(StorageDiskType::S3->value);
+		$user = User::factory()->create();
+		$variant = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
+		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
+		$failing_lookup = new class() extends UnnamedPaths {
+			public function of(StorageDiskType $disk, array $paths): array
+			{
+				throw new \RuntimeException('lookup failed');
+			}
+		};
+		$channel = \Mockery::spy(LoggerInterface::class);
+		Log::shouldReceive('channel')->with('jobs')->andReturn($channel);
+
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle($failing_lookup);
+
+		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($variant->short_path);
+		$channel->shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => in_array($variant->short_path, $context['paths'] ?? [], true));
+		self::assertEquals(JobStatus::SUCCESS, JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first()->status);
 	}
 }

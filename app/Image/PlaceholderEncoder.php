@@ -8,6 +8,7 @@
 
 namespace App\Image;
 
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Contracts\Image\MediaFile;
 use App\Exceptions\MediaFileOperationException;
 use App\Image\Files\InMemoryBuffer;
@@ -69,8 +70,11 @@ class PlaceholderEncoder
 			$this->encodeBase64Placeholder($working_image);
 			$this->savePlaceholder($working_image, $size_variant);
 
-			// delete original file since we now have no reference to it
-			$original_file->delete();
+			// The row now holds the placeholder; the image goes unless a row of
+			// another photo still names it (Feature 136, FR-136-09).
+			if (resolve(UnnamedPaths::class)->of($size_variant->storage_disk, [$original_file->getRelativePath()]) !== []) {
+				$original_file->delete();
+			}
 		} catch (MediaFileOperationException $e) {
 			// Log the error, delete the size variant and continue with the next placeholder
 			Log::error($e->getMessage(), [$e]);

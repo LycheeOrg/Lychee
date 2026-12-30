@@ -18,10 +18,16 @@
 
 namespace Tests\Unit\Jobs;
 
+use App\Actions\SizeVariant\UnnamedPaths;
+use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\MediaFileOperationException;
 use App\Jobs\FileDeleterJob;
+use App\Models\Photo;
+use App\Models\SizeVariant;
+use App\Models\User;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use League\Flysystem\FilesystemAdapter as FlysystemAdapter;
@@ -31,11 +37,13 @@ use Tests\AbstractTestCase;
 
 class FileDeleterJobTest extends AbstractTestCase
 {
+	use DatabaseTransactions;
+
 	public function testDoesNothingForEmptyFileList(): void
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 
-		new FileDeleterJob(StorageDiskType::LOCAL, [])->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, [])->handle(new UnnamedPaths());
 		self::assertTrue(true);
 	}
 
@@ -44,7 +52,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		Storage::fake(StorageDiskType::LOCAL->value);
 		Storage::disk(StorageDiskType::LOCAL->value)->put('foo/bar.jpg', 'data');
 
-		new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('foo/bar.jpg');
 	}
@@ -53,7 +61,7 @@ class FileDeleterJobTest extends AbstractTestCase
 	{
 		Storage::fake(StorageDiskType::LOCAL->value);
 
-		new FileDeleterJob(StorageDiskType::LOCAL, ['does/not/exist.jpg'])->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['does/not/exist.jpg'])->handle(new UnnamedPaths());
 		self::assertTrue(true);
 	}
 
@@ -69,7 +77,7 @@ class FileDeleterJobTest extends AbstractTestCase
 
 		try {
 			$this->assertThrows(
-				fn () => new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle(),
+				fn () => new FileDeleterJob(StorageDiskType::LOCAL, ['foo/bar.jpg'])->handle(new UnnamedPaths()),
 				MediaFileOperationException::class
 			);
 		} finally {
@@ -90,7 +98,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$channel = \Mockery::spy(LoggerInterface::class);
 		Log::shouldReceive('channel')->with('jobs')->andReturn($channel);
 
-		new FileDeleterJob(StorageDiskType::LOCAL, ['a.jpg', 'b.jpg', 'c.jpg'])->handle();
+		new FileDeleterJob(StorageDiskType::LOCAL, ['a.jpg', 'b.jpg', 'c.jpg'])->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing(['a.jpg', 'b.jpg', 'c.jpg']);
 		$channel->shouldHaveReceived('debug')->once();
@@ -124,7 +132,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$disk->shouldReceive('delete')->with('a.jpg')->once()->andReturn(true);
 		$disk->shouldReceive('delete')->with('b.jpg')->once()->andReturn(true);
 
-		new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle();
+		new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle(new UnnamedPaths());
 
 		$disk->shouldNotHaveReceived('exists');
 	}
@@ -139,7 +147,7 @@ class FileDeleterJobTest extends AbstractTestCase
 		$disk->shouldReceive('delete')->with('b.jpg')->once()->andReturn(true);
 
 		$this->assertThrows(
-			fn () => new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle(),
+			fn () => new FileDeleterJob(StorageDiskType::S3, ['a.jpg', 'b.jpg'])->handle(new UnnamedPaths()),
 			MediaFileOperationException::class
 		);
 
@@ -158,5 +166,43 @@ class FileDeleterJobTest extends AbstractTestCase
 		Storage::set(StorageDiskType::S3->value, $disk);
 
 		return $disk;
+	}
+
+	/**
+	 * Feature 136, S-136-16 (FR-136-09, Q-136-07 A): when it runs, the job
+	 * keeps a path a size variant row still names on its disk.
+	 */
+	public function testKeepsALocalPathARowStillNames(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$named = $this->variantOfANewPhoto()->short_path;
+		Storage::disk(StorageDiskType::LOCAL->value)->put($named, 'data');
+		Storage::disk(StorageDiskType::LOCAL->value)->put('free.jpg', 'data');
+
+		new FileDeleterJob(StorageDiskType::LOCAL, [$named, 'free.jpg'])->handle(new UnnamedPaths());
+
+		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($named);
+		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('free.jpg');
+	}
+
+	/** Feature 136, S-136-21 (FR-136-09): an S3 key a row names on S3 when the job runs stays. */
+	public function testKeepsAnS3PathARowStillNamesOnS3(): void
+	{
+		Storage::fake(StorageDiskType::S3->value);
+		$variant = $this->variantOfANewPhoto();
+		$variant->storage_disk = StorageDiskType::S3;
+		$variant->save();
+		Storage::disk(StorageDiskType::S3->value)->put($variant->short_path, 'data');
+
+		new FileDeleterJob(StorageDiskType::S3, [$variant->short_path])->handle(new UnnamedPaths());
+
+		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
+	}
+
+	private function variantOfANewPhoto(): SizeVariant
+	{
+		$photo = Photo::factory()->owned_by(User::factory()->create())->create();
+
+		return SizeVariant::query()->where('photo_id', '=', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->firstOrFail();
 	}
 }

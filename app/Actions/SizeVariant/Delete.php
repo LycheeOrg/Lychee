@@ -97,7 +97,9 @@ class Delete
 	private function deleteChunk(array $sv_ids): array
 	{
 		// Variants and watermarked variants of one disk are merged, then
-		// split into bounded jobs (FR-112-03).
+		// split into bounded jobs (FR-112-03). Every path is queued: the job
+		// keeps a file another row still names when it runs, after the commit
+		// (Feature 136, FR-136-09, Q-136-07 A).
 		$jobs = [];
 		foreach (StorageDiskType::cases() as $disk) {
 			// By id, whatever the version (Feature 134, FR-134-07).

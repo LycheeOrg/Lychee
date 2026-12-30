@@ -103,8 +103,8 @@ final class PhotosToBeDeletedDTO
 	 *   for the buyer.
 	 * - The live video is a size variant like the others (Feature 137, FR-137-07).
 	 *
-	 * Files shared with a same-checksum duplicate that is not deleted are NOT
-	 * skipped.
+	 * A file that a row of a photo not deleted also names is kept by the
+	 * {@see FileDeleterJob} when it runs (Feature 136, FR-136-09).
 	 *
 	 * @param string[] $chunk photo ids
 	 *
@@ -196,6 +196,10 @@ final class PhotosToBeDeletedDTO
 	 * Jobs to dispatch after the commit: the file deletions of each disk in
 	 * bounded batches (FR-112-03), then the person stats (recounted after
 	 * their faces have been cascade-deleted) and the face embeddings.
+	 *
+	 * Every path is queued: the job keeps a file a remaining row still names,
+	 * as photos of older Lychee versions can share files, when it runs after
+	 * the commit (Feature 136, FR-136-09, Q-136-07 A).
 	 *
 	 * @param array<string,string[]> $paths      disk => paths
 	 * @param list<int|string>       $person_ids

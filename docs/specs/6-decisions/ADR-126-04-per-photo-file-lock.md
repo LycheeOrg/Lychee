@@ -16,7 +16,7 @@ Only resize jobs were serialized (`ShouldBeUnique` per photo). A resize that com
 
 Album creation already serializes with `Cache::lock(...)->block(...)` and answers 409 when the lock is busy.
 
-Two writers still bypass a photo's lock (third review of PR #5067, Q-126-16): `Rotate` also rewrites every photo that has the rotated photo's old checksum (legacy same-checksum duplicates) under the rotated photo's lock only, and any writer can take a lock that expired under a long write.
+Two writers still bypass a photo's lock (third review of PR #5067, Q-126-16): `Rotate` also rewrites every photo that has the rotated photo's old checksum (legacy same-checksum duplicates) under the rotated photo's lock only, and any writer can take a lock that expired under a long write. Since [ADR-136-01](ADR-136-01-a-file-goes-with-its-last-row.md) (2026-12-29) `Rotate` writes only the photo whose lock it holds; the expired lock remains, and decision 7 still guards against it.
 
 ## Decision
 

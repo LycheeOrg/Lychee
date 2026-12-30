@@ -32,6 +32,8 @@ use App\Models\OrderItem;
 use App\Models\Photo;
 use App\Models\PhotoC2pa;
 use App\Models\SizeVariant;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -147,6 +149,157 @@ class PhotoRotateTest extends BaseApiWithDataTest
 			Storage::disk($sold->storage_disk->value)->delete($sold->short_path);
 			Configs::set('editor_enabled', false);
 			$this->tearDownRequiresImageHandler();
+		}
+	}
+
+	/**
+	 * S-136-14, FR-136-05 (Q-136-05 A): an upright phone picture (EXIF
+	 * orientation not 1) is stored re-encoded, so the same file with one byte
+	 * added gets the same stored hash and files of its own. Rotating and then
+	 * deleting the second photo leaves the first one as it was.
+	 */
+	public function testRotatingAPhotoWithTheSameStoredHashLeavesTheOtherUsersPhoto(): void
+	{
+		$this->assertRotatingTheCopyLeavesTheFirstPhoto($this->userMayUpload2, $this->album2->id);
+	}
+
+	/** S-136-14: the same when both photos have one owner. */
+	public function testRotatingAPhotoWithTheSameStoredHashLeavesTheOwnersOtherPhoto(): void
+	{
+		$this->assertRotatingTheCopyLeavesTheFirstPhoto($this->userMayUpload1, $this->album1->id);
+	}
+
+	private function assertRotatingTheCopyLeavesTheFirstPhoto(User $copier, string $copier_album_id): void
+	{
+		$this->setUpRequiresGD();
+		Configs::set('editor_enabled', true);
+		$sample = TestConstants::SAMPLE_FILE_ORIENTATION_90;
+		$copy = \Safe\file_get_contents(base_path($sample)) . "\0";
+
+		try {
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', album_id: $this->album1->id, filename: $sample));
+			$this->assertCreated($this->actingAs($copier)->upload('Photo', data: [
+				'album_id' => $copier_album_id,
+				'file' => self::uploadedCopy($copy),
+				'file_last_modified_time' => 1678824303000,
+				'file_name' => 'copy.jpg',
+				'uuid_name' => '',
+				'extension' => '',
+				'chunk_number' => 1,
+				'total_chunks' => 1,
+			]));
+			$first = $this->photoReceivedAs(\Safe\sha1_file(base_path($sample)));
+			$second = $this->photoReceivedAs(sha1($copy));
+
+			// The premise: one stored hash, two sets of files.
+			self::assertSame($first->checksum, $second->checksum, 'both uploads are stored re-encoded to the same pixels');
+			self::assertNotSame($first->size_variants->getOriginal()->short_path, $second->size_variants->getOriginal()->short_path);
+			$before = $this->filesOf($first->id);
+			self::assertNotSame([], $before);
+			$this->assertFilesExist($before);
+
+			$response = $this->actingAs($copier)->postJson('Photo::rotate', [
+				'photo_id' => $second->id,
+				'direction' => 1,
+				'from_id' => $copier_album_id,
+			]);
+			$this->assertStatus($response, 201);
+
+			self::assertSame($before, $this->filesOf($first->id), 'the first photo keeps its rows');
+			self::assertSame($first->checksum, Photo::query()->findOrFail($first->id)->checksum);
+			$this->assertFilesExist($before);
+
+			$rotated = $this->filesOf($second->id);
+			$response = $this->actingAs($copier)->deleteJson('Photo', ['photo_ids' => [$second->id], 'from_id' => $copier_album_id]);
+			$this->assertNoContent($response);
+
+			// The purge and its file jobs ran after the response: the second photo's files are gone.
+			self::assertFalse(Photo::query()->whereKey($second->id)->exists());
+			foreach ($rotated as $path) {
+				self::assertFalse(Storage::disk('images')->exists($path), $path . ' of the deleted photo');
+			}
+			self::assertSame($before, $this->filesOf($first->id));
+			$this->assertFilesExist($before);
+		} finally {
+			Configs::set('editor_enabled', false);
+			$this->tearDownRequiresImageHandler();
+		}
+	}
+
+	/**
+	 * S-136-15, FR-136-09: a photo whose rows name another photo's files, as
+	 * older Lychee versions made them. Rotating the other photo gives it new
+	 * files; this one keeps its rows, and the files they name stay on disk.
+	 */
+	public function testRotatingOnePhotoOfAPairSharingFilesLeavesTheOtherItsFiles(): void
+	{
+		$this->setUpRequiresGD();
+		Configs::set('editor_enabled', true);
+
+		try {
+			$this->assertCreated($this->actingAs($this->userMayUpload1)->upload('Photo', album_id: $this->album1->id, filename: TestConstants::SAMPLE_FILE_NIGHT_IMAGE));
+			$rotated = $this->photoReceivedAs(\Safe\sha1_file(base_path(TestConstants::SAMPLE_FILE_NIGHT_IMAGE)));
+			$shared = $this->filesOf($rotated->id);
+			$twin = Photo::factory()->owned_by($this->userMayUpload2)->in($this->album2)->create();
+			DB::table('size_variants')->where('photo_id', '=', $twin->id)->delete();
+			foreach (DB::table('size_variants')->where('photo_id', '=', $rotated->id)->where('type', '!=', SizeVariantType::PLACEHOLDER)->get() as $row) {
+				$copy = (array) $row;
+				unset($copy['id']);
+				$copy['photo_id'] = $twin->id;
+				DB::table('size_variants')->insert($copy);
+			}
+			$twin_files = $this->filesOf($twin->id);
+			self::assertEqualsCanonicalizing(array_values($shared), array_values($twin_files));
+
+			$response = $this->actingAs($this->userMayUpload1)->postJson('Photo::rotate', [
+				'photo_id' => $rotated->id,
+				'direction' => 1,
+				'from_id' => $this->album1->id,
+			]);
+			$this->assertStatus($response, 201);
+
+			self::assertSame([], array_values(array_intersect($shared, $this->filesOf($rotated->id))), 'the rotated photo has new files');
+			self::assertSame($twin_files, $this->filesOf($twin->id));
+			$this->assertFilesExist($twin_files);
+		} finally {
+			Configs::set('editor_enabled', false);
+			$this->tearDownRequiresImageHandler();
+		}
+	}
+
+	private static function uploadedCopy(string $bytes): UploadedFile
+	{
+		$path = \Safe\tempnam(sys_get_temp_dir(), 'lychee');
+		\Safe\file_put_contents($path, $bytes);
+
+		return new UploadedFile($path, 'copy.jpg', TestConstants::MIME_TYPE_IMG_JPEG, UPLOAD_ERR_OK, true);
+	}
+
+	private function photoReceivedAs(string $received): Photo
+	{
+		return Photo::query()->whereIn('id', resolve(VersionChecksums::class)->photosWith($received))->sole();
+	}
+
+	/**
+	 * @return array<int,string> size variant id → short path of the photo's files (the placeholder is encoded into its row)
+	 */
+	private function filesOf(string $photo_id): array
+	{
+		return SizeVariant::query()
+			->where('photo_id', '=', $photo_id)
+			->where('type', '!=', SizeVariantType::PLACEHOLDER)
+			->orderBy('id')
+			->pluck('short_path', 'id')
+			->all();
+	}
+
+	/**
+	 * @param array<int,string> $paths
+	 */
+	private function assertFilesExist(array $paths): void
+	{
+		foreach ($paths as $path) {
+			self::assertTrue(Storage::disk('images')->exists($path), $path . ' is missing');
 		}
 	}
 

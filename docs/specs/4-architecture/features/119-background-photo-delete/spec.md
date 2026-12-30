@@ -35,7 +35,7 @@ Decisions: Q-119-01 A (trash table), Q-119-02 A (every album and photo delete pa
 - Changing tag, person or smart album deletion (no photo rows involved).
 - Blocking direct file URLs of trashed photos (public storage served by the web server): they stay reachable until the purge deletes the files, as they do today until the file jobs run.
 - Person stats and face counts (People page) are recomputed by the purge (FR-119-06), so they count the faces of trashed photos until then.
-- Files shared by same-checksum duplicates (pre-existing, Feature 112 Non-Goals): deleting one photo of such a pair still deletes the shared files.
+- Files shared by same-checksum duplicates (pre-existing, Feature 112 Non-Goals). Done since by [Feature 136](../136-move-photo-checksums/spec.md) (FR-136-09): the purge keeps a file another row still names.
 
 ## Functional Requirements
 

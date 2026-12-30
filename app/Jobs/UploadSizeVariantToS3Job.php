@@ -9,10 +9,10 @@
 namespace App\Jobs;
 
 use App\Actions\Photo\PhotoFileLock;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\JobStatus;
 use App\Enum\StorageDiskType;
 use App\Models\JobHistory;
-use App\Models\Photo;
 use App\Models\SizeVariant;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -62,13 +62,13 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 		$this->history->save();
 	}
 
-	public function handle(): void
+	public function handle(UnnamedPaths $unnamed_paths): void
 	{
 		$this->history->status = JobStatus::STARTED;
 		$this->history->save();
 
 		try {
-			$this->history->status = $this->withPhotoLock(fn (): JobStatus => $this->upload());
+			$this->history->status = $this->withPhotoLock(fn (): JobStatus => $this->upload($unnamed_paths));
 		} catch (LockTimeoutException) {
 			// Another writer holds the photo's files (Feature 126, FR-126-15): try again later.
 			Log::channel('jobs')->notice('Upload to S3 put back: the files of photo ' . $this->photo_id . ' are being changed.');
@@ -96,7 +96,7 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	 * Moves the files of the size variant as it is now: a resize or a
 	 * rotation may have changed or deleted it since the dispatch.
 	 */
-	private function upload(): JobStatus
+	private function upload(UnnamedPaths $unnamed_paths): JobStatus
 	{
 		// By id: a variant that became an older version since the dispatch still moves (Feature 134).
 		$variant = SizeVariant::allVersions()->find($this->variant_id);
@@ -104,11 +104,17 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 			return JobStatus::SKIPPED;
 		}
 
-		$this->handlePath($variant->short_path);
-		$this->handlePath($variant->short_path_watermarked);
+		$this->copyToS3($variant->short_path);
+		$this->copyToS3($variant->short_path_watermarked);
 
 		$variant->storage_disk = StorageDiskType::S3;
 		$variant->save();
+
+		// Feature 136, FR-136-09 (Q-136-07 A): a file job of another row
+		// naming the same key may have removed the copy before the save.
+		$this->copyAgainIfGone($variant->short_path);
+		$this->copyAgainIfGone($variant->short_path_watermarked);
+		$this->deleteLocalCopies($unnamed_paths, $variant->short_path, $variant->short_path_watermarked);
 
 		return JobStatus::SUCCESS;
 	}
@@ -127,9 +133,38 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 	}
 
 	/**
-	 * Move the file from local storage to S3.
+	 * The local copies go once the row names S3, unless a local row of
+	 * another photo still names them (Feature 136, FR-136-09). The move is
+	 * done: a failure that throws keeps them and names them in a warning, as
+	 * `lychee:ghostbuster` does not look at the local disk while S3 is the
+	 * upload disk. A delete returning `false` is not logged (spec N7).
 	 */
-	private function handlePath(?string $path): void
+	private function deleteLocalCopies(UnnamedPaths $unnamed_paths, string $short_path, ?string $short_path_watermarked): void
+	{
+		$paths = $short_path_watermarked === null ? [$short_path] : [$short_path, $short_path_watermarked];
+		try {
+			foreach ($unnamed_paths->of(StorageDiskType::LOCAL, $paths) as $path) {
+				Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
+			}
+		} catch (\Throwable $e) {
+			Log::channel('jobs')->warning('Upload to S3: the local copies could not be deleted.', ['paths' => $paths, 'exception' => $e]);
+		}
+	}
+
+	/**
+	 * The copy on S3 again, when it is no longer there.
+	 */
+	private function copyAgainIfGone(?string $path): void
+	{
+		if ($path !== null && $path !== '' && !Storage::disk(StorageDiskType::S3->value)->exists($path)) {
+			$this->copyToS3($path);
+		}
+	}
+
+	/**
+	 * Copy the file from local storage to S3, under the same path.
+	 */
+	private function copyToS3(?string $path): void
 	{
 		if ($path === null || $path === '') {
 			return;
@@ -137,6 +172,5 @@ class UploadSizeVariantToS3Job implements ShouldQueue
 
 		$read_stream = Storage::disk(StorageDiskType::LOCAL->value)->readStream($path);
 		Storage::disk(StorageDiskType::S3->value)->writeStream($path, $read_stream);
-		Storage::disk(StorageDiskType::LOCAL->value)->delete($path);
 	}
 }

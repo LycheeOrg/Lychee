@@ -14,7 +14,6 @@ use App\Contracts\Exceptions\LycheeException;
 use App\Contracts\Models\AbstractSizeVariantNamingStrategy;
 use App\Contracts\Models\SizeVariantFactory;
 use App\DTO\CreateSizeVariantFlags;
-use App\DTO\ImageDimension;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\Handler;
@@ -28,9 +27,7 @@ use App\Image\Files\FlysystemFile;
 use App\Image\Handlers\ImageHandler;
 use App\Image\StreamStat;
 use App\Models\Photo;
-use App\Models\SizeVariant;
 use Illuminate\Contracts\Container\BindingResolutionException;
-use Illuminate\Support\Collection;
 
 class Rotate
 {
@@ -85,7 +82,11 @@ class Rotate
 	}
 
 	/**
-	 * Rotates the photo and its duplicates and re-generates all size variants.
+	 * Rotates the photo and re-generates all size variants.
+	 *
+	 * Only this photo changes (Feature 136, FR-136-05, ADR-136-01): another
+	 * photo with the same stored hash has files of its own, or shares the old
+	 * ones, which the delete keeps for it (FR-136-09).
 	 *
 	 * @return Photo the updated (i.e. rotated) photo
 	 *
@@ -146,7 +147,7 @@ class Rotate
 		try {
 			$size_variant_factory = resolve(SizeVariantFactory::class);
 			$size_variant_factory->init($this->photo, $image, $this->naming_strategy);
-			$new_size_variants = $size_variant_factory->createSizeVariants();
+			$size_variant_factory->createSizeVariants();
 		} catch (\Throwable $t) {
 			// Don't re-throw the exception, because we do not want the
 			// rotation operation to fail completely only due to missing size
@@ -154,51 +155,6 @@ class Rotate
 			// There are just too many options why the creation of size
 			// variants may fail.
 			Handler::reportSafely($t);
-			$new_size_variants = new Collection();
-		}
-		// Add new original size variant to collection of newly created
-		// size variants; we need this to correctly update the duplicates
-		// below
-		$new_size_variants->add($new_original_size_variant);
-
-		// Deal with duplicates.  We simply update all of them to match.
-		$duplicates = $old_hashes === null ? new Collection() : Photo::query()
-			->whereIn('photos.id', $checksums->photosStoring($old_hashes->checksum))
-			->get();
-		/** @var Photo $duplicate */
-		foreach ($duplicates as $duplicate) {
-			$received = $duplicate->original_checksum ?? $stream_stat->checksum;
-			$duplicate_c2pa_verdict = $this->mark_c2pa->takeVerdict($duplicate);
-			// Note: It is not correct to simply update the existing size
-			// variants of the duplicates.
-			// Due to rotation the number and type of size variants may have
-			// changed, too.
-			// So we actually have to do a 3-way merge and update:
-			//  1. delete size variants of the duplicates which do not exist
-			//     anymore,
-			//  2. update size variants of the duplicates which still exist,
-			//     and
-			//  3. add new size variants to duplicates which
-			// haven't existed before.
-			// For simplicity, we simply delete all size variants of the
-			// duplicates and re-create them.
-			// Deleting the size variants of the duplicates has also the
-			// advantage that the actual files are erased from storage.
-			$duplicate->size_variants->deleteAll();
-			/** @var SizeVariant $new_size_variant */
-			foreach ($new_size_variants as $new_size_variant) {
-				$created = $duplicate->size_variants->create(
-					$new_size_variant->type,
-					$new_size_variant->short_path,
-					new ImageDimension($new_size_variant->width, $new_size_variant->height),
-					$new_size_variant->filesize
-				);
-				if ($created->type === SizeVariantType::ORIGINAL) {
-					$checksums->record($created, $stream_stat->checksum, $received);
-					$this->mark_c2pa->carryOver($duplicate_c2pa_verdict, $created);
-				}
-			}
-			$duplicate->touch();
 		}
 
 		return $this->photo;

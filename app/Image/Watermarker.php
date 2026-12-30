@@ -81,8 +81,8 @@ class Watermarker
 
 	/**
 	 * Feature 140 (FR-140-12, S-140-31, S-140-32): another size variant, of
-	 * any version, uses the same file (as `Rotate` leaves same-checksum
-	 * duplicates), so the copy derived from it would be shared too.
+	 * any version, uses the same file (as photos of older Lychee versions
+	 * can), so the copy derived from it would be shared too.
 	 */
 	public static function shares_short_path(SizeVariant $size_variant): bool
 	{

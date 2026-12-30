@@ -126,9 +126,10 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 	}
 
 	/**
-	 * S-112-25: one SELECT on size_variants and one on faces per chunk, and
-	 * every statement on the photo rows of the first chunk runs before any
-	 * on the second.
+	 * S-112-25: one SELECT on size_variants by photo and one on faces per
+	 * chunk, and every statement on the photo rows of the first chunk runs
+	 * before any on the second. Feature 136 (FR-136-09, Q-136-07 A): the
+	 * purge looks up no path; its file jobs do when they run.
 	 *
 	 * @return void
 	 */
@@ -146,8 +147,12 @@ class PhotosToBeDeletedDTOTest extends AbstractTestCase
 		$this->dto()->executeDelete();
 
 		$selects = array_filter($queries, fn (QueryExecuted $q): bool => str_starts_with(strtolower(ltrim($q->sql)), 'select'));
-		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'size_variants')), 'SELECTs reading size_variants');
+		$variant_selects = array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'size_variants'));
+		$by_photo = array_filter($variant_selects, fn (QueryExecuted $q): bool => array_intersect($q->bindings, $this->photo_ids) !== []);
+		$by_path = array_diff_key($variant_selects, $by_photo);
+		self::assertCount(2, $by_photo, 'SELECTs reading size_variants by photo');
 		self::assertCount(2, array_filter($selects, fn (QueryExecuted $q): bool => self::mentions($q->sql, 'faces')), 'SELECTs reading faces');
+		self::assertCount(0, $by_path, 'SELECTs looking up paths: the file jobs do it (Q-136-07 A)');
 
 		$last_of_first = -1;
 		$first_of_second = PHP_INT_MAX;
