@@ -51,7 +51,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$live = resolve(LiveVideo::class)->attach($photo, 'live/foo.mov', StorageDiskType::LOCAL, 9, str_repeat('a', 40));
 		Storage::disk(StorageDiskType::LOCAL->value)->put('live/foo.mov', 'live-data');
 
-		new UploadSizeVariantToS3Job($live, $user->id)->handle();
+		new UploadSizeVariantToS3Job($live, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists('live/foo.mov');
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing('live/foo.mov');
@@ -76,7 +76,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$variant = SizeVariant::where('photo_id', $photo->id)->where('type', '=', SizeVariantType::ORIGINAL)->first();
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path);
@@ -97,7 +97,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		self::assertNull($variant->short_path_watermarked);
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
 	}
@@ -116,7 +116,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path_watermarked, 'watermarked-data');
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path_watermarked);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($variant->short_path_watermarked);
@@ -174,7 +174,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		try {
 			// No underlying queue `$job` is bound, so `release()` is a safe no-op.
-			new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+			new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 		} finally {
 			$lock->release();
 		}
@@ -199,7 +199,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		// Pruned by a resize after the dispatch.
 		SizeVariant::query()->where('id', '=', $variant->id)->delete();
 
-		$job->handle();
+		$job->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -226,7 +226,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 
 		/** @var UploadSizeVariantToS3Job $job */
 		$job = unserialize($payload);
-		$job->handle();
+		$job->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertMissing($variant->short_path);
 		$history = JobHistory::query()->where('owner_id', '=', $user->id)->latest()->first();
@@ -250,13 +250,13 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$second->save();
 		Storage::disk(StorageDiskType::LOCAL->value)->put($first->short_path, 'variant-data');
 
-		new UploadSizeVariantToS3Job($first, $user->id)->handle();
+		new UploadSizeVariantToS3Job($first, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::S3->value)->assertExists($first->short_path);
 		Storage::disk(StorageDiskType::LOCAL->value)->assertExists($first->short_path);
 		self::assertEquals(StorageDiskType::S3, $first->refresh()->storage_disk);
 
-		new UploadSizeVariantToS3Job($second, $user->id)->handle();
+		new UploadSizeVariantToS3Job($second, $user->id)->handle(new UnnamedPaths());
 
 		Storage::disk(StorageDiskType::LOCAL->value)->assertMissing($first->short_path);
 		self::assertEquals(StorageDiskType::S3, $second->refresh()->storage_disk);
@@ -283,7 +283,7 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 			}
 		});
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle(new UnnamedPaths());
 
 		self::assertTrue($removed);
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);
@@ -303,16 +303,16 @@ class UploadSizeVariantToS3JobTest extends AbstractTestCase
 		$user = User::factory()->create();
 		$variant = SizeVariant::where('photo_id', Photo::factory()->owned_by($user)->create()->id)->where('type', '=', SizeVariantType::THUMB)->first();
 		Storage::disk(StorageDiskType::LOCAL->value)->put($variant->short_path, 'variant-data');
-		$this->app->instance(UnnamedPaths::class, new class() extends UnnamedPaths {
+		$failing_lookup = new class() extends UnnamedPaths {
 			public function of(StorageDiskType $disk, array $paths): array
 			{
 				throw new \RuntimeException('lookup failed');
 			}
-		});
+		};
 		$channel = \Mockery::spy(LoggerInterface::class);
 		Log::shouldReceive('channel')->with('jobs')->andReturn($channel);
 
-		new UploadSizeVariantToS3Job($variant, $user->id)->handle();
+		new UploadSizeVariantToS3Job($variant, $user->id)->handle($failing_lookup);
 
 		self::assertEquals(StorageDiskType::S3, $variant->refresh()->storage_disk);
 		Storage::disk(StorageDiskType::S3->value)->assertExists($variant->short_path);

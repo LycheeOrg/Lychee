@@ -20,6 +20,7 @@ namespace Tests\Unit\Actions\Photo;
 
 use App\Actions\Photo\Delete;
 use App\Actions\Photo\PurgeTrash;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\StorageDiskType;
 use App\Events\PhotoDeleted;
 use App\Jobs\FileDeleterJob;
@@ -434,7 +435,7 @@ class DeleteTest extends AbstractTestCase
 	private function runFileJobsFrom(int $offset): void
 	{
 		foreach (array_slice($this->fileJobs(), $offset) as $job) {
-			$job->handle();
+			$job->handle(new UnnamedPaths());
 		}
 	}
 

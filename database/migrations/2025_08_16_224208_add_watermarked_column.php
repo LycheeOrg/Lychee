@@ -6,6 +6,7 @@
  * Copyright (c) 2018-2026 LycheeOrg.
  */
 
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\StorageDiskType;
 use App\Jobs\FileDeleterJob;
 use Illuminate\Database\Migrations\Migration;
@@ -57,14 +58,18 @@ return new class() extends Migration {
 			->pluck('short_path_watermarked');
 
 		try {
+			// The file job deletes only the files no row names (Feature 136, FR-136-09):
+			// the rows stop naming their watermarked copies first.
+			DB::table('size_variants')->whereNotNull(self::SHORT_PATH_WATERMARKED)->update([self::SHORT_PATH_WATERMARKED => null]);
+
 			if (!$files_to_delete_local->isEmpty()) {
 				$job = new FileDeleterJob(StorageDiskType::LOCAL, $files_to_delete_local->all());
-				$job->handle();
+				$job->handle(new UnnamedPaths());
 			}
 
 			if (!$files_to_delete_s3->isEmpty()) {
 				$job = new FileDeleterJob(StorageDiskType::S3, $files_to_delete_s3->all());
-				$job->handle();
+				$job->handle(new UnnamedPaths());
 			}
 		} catch (Throwable $e) {
 			$this->msg_section->writeln('<error>error:</error> Some watermarked files could not be deleted: ' . $e->getMessage());

@@ -19,6 +19,7 @@
 namespace Tests\Unit\Actions\SizeVariant;
 
 use App\Actions\SizeVariant\Delete;
+use App\Actions\SizeVariant\UnnamedPaths;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Jobs\FileDeleterJob;
@@ -404,7 +405,7 @@ class DeleteTest extends AbstractTestCase
 	{
 		Bus::dispatched(FileDeleterJob::class)
 			->concat(Bus::dispatchedAfterResponse(FileDeleterJob::class))
-			->each(fn (FileDeleterJob $job) => $job->handle());
+			->each(fn (FileDeleterJob $job) => $job->handle(new UnnamedPaths()));
 	}
 
 	private function variantOf(Photo $photo, SizeVariantType $type): SizeVariant

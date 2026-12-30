@@ -37,13 +37,18 @@ class UnnamedPaths
 		$paths = array_values(array_unique(array_filter($paths, fn (string $path): bool => $path !== '')));
 		$named = [];
 		foreach (array_chunk($paths, QueryLimits::ID_CHUNK_SIZE) as $chunk) {
-			foreach (['short_path', 'short_path_watermarked'] as $column) {
-				array_push($named, ...DB::table('size_variants')
-					->where('storage_disk', '=', $disk->value)
-					->whereIn($column, $chunk)
-					->pluck($column)
-					->all());
-			}
+			// Named as the file of a row.
+			array_push($named, ...DB::table('size_variants')
+				->where('storage_disk', '=', $disk->value)
+				->whereIn('short_path', $chunk)
+				->pluck('short_path')
+				->all());
+			// Named as the watermarked copy of a row.
+			array_push($named, ...DB::table('size_variants')
+				->where('storage_disk', '=', $disk->value)
+				->whereIn('short_path_watermarked', $chunk)
+				->pluck('short_path_watermarked')
+				->all());
 		}
 
 		return array_values(array_diff($paths, $named));

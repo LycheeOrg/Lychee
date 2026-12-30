@@ -79,7 +79,7 @@ class FileDeleterJob implements ShouldQueue
 	 * first one is rethrown after the loop, so one failing file does not stop
 	 * the others.
 	 */
-	public function handle(): void
+	public function handle(UnnamedPaths $unnamed_paths): void
 	{
 		if ($this->file_list === []) {
 			Log::channel('jobs')->debug('No files to delete.');
@@ -88,7 +88,7 @@ class FileDeleterJob implements ShouldQueue
 		}
 
 		$disk = Storage::disk($this->storage_type->value);
-		$files = resolve(UnnamedPaths::class)->of($this->storage_type, $this->file_list);
+		$files = $unnamed_paths->of($this->storage_type, $this->file_list);
 
 		// If the disk uses the local driver, we use low-level routines as
 		// these are also able to handle symbolic links in case of doubt
