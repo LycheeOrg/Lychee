@@ -109,6 +109,7 @@ class EventServiceProvider extends ServiceProvider
 			// Mastodon is provided directly.
 			MicrosoftExtendSocialite::class . '@handle',
 			NextcloudExtendSocialite::class . '@handle',
+			// OpenID Connect is registered by its own auto-discovered service provider.
 			PocketIDExtendSocialite::class . '@handle',
 			KeycloakExtendSocialite::class . '@handle',
 		],
