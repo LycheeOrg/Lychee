@@ -17,14 +17,23 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * Handles plain-text search tokens (modifier = null).
  *
- * Matches the value against title, description, location, model
- * and tags.name using LIKE '%value%'.
+ * Matches the value against the given photo columns and tags.name using
+ * LIKE '%value%': title, description, location and model, less the ones the
+ * viewer is not shown ({@see \App\DTO\Search\SearchableFields::plainTextColumns()}).
  * All fields are OR-ed within the group so that a single plain-text term
  * can match any of these columns.
  */
 class PlainTextStrategy implements PhotoSearchTokenStrategy
 {
 	use EscapesLikeWildcards;
+
+	/**
+	 * @param list<string> $columns the photo columns to compare the term with
+	 */
+	public function __construct(
+		private readonly array $columns,
+	) {
+	}
 
 	/**
 	 * @param Builder<Photo> $query
@@ -35,11 +44,10 @@ class PlainTextStrategy implements PhotoSearchTokenStrategy
 		$pattern = '%' . $value . '%';
 
 		$query->where(function (Builder $q) use ($pattern): void {
-			$q->whereRaw($this->likeSql('title'), [$pattern])
-				->orWhereRaw($this->likeSql('description'), [$pattern])
-				->orWhereRaw($this->likeSql('location'), [$pattern])
-				->orWhereRaw($this->likeSql('model'), [$pattern])
-				->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw($this->likeSql('name'), [$pattern]));
+			foreach ($this->columns as $column) {
+				$q->orWhereRaw($this->likeSql($column), [$pattern]);
+			}
+			$q->orWhereHas('tags', fn (Builder $tq) => $tq->whereRaw($this->likeSql('name'), [$pattern]));
 		});
 	}
 }
