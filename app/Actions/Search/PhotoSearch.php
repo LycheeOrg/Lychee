@@ -12,7 +12,6 @@ use App\Actions\Search\Strategies\ColourStrategy;
 use App\Actions\Search\Strategies\CullingValueStrategy;
 use App\Actions\Search\Strategies\DateStrategy;
 use App\Actions\Search\Strategies\FieldLikeStrategy;
-use App\Actions\Search\Strategies\HiddenFieldStrategy;
 use App\Actions\Search\Strategies\PlainTextStrategy;
 use App\Actions\Search\Strategies\RatingStrategy;
 use App\Actions\Search\Strategies\RatioStrategy;
@@ -94,8 +93,8 @@ class PhotoSearch
 		$strategies = $this->buildStrategyRegistry(SearchableFields::for($this->config_manager, $user));
 
 		foreach ($tokens as $token) {
-			$strategy = $strategies[$token->modifier->value ?? ''] ?? $strategies[''];
-			$strategy->apply($query, $token);
+			// No strategy: the viewer is not shown the token's field, so the token is ignored.
+			($strategies[$token->modifier->value ?? ''] ?? null)?->apply($query, $token);
 		}
 
 		return $query;
@@ -103,13 +102,14 @@ class PhotoSearch
 
 	/**
 	 * Build the map from modifier value (or empty string for plain text) to a strategy instance.
-	 * A field the viewer is not shown is not compared with the search terms.
+	 * The modifiers of the fields the viewer is not shown are left out, so their tokens are
+	 * ignored; the plain-text strategy leaves those fields out too.
 	 *
 	 * @return array<string, PhotoSearchTokenStrategy>
 	 */
 	private function buildStrategyRegistry(SearchableFields $fields): array
 	{
-		return [
+		$strategies = [
 			'' => new PlainTextStrategy($fields->plainTextColumns()),
 			SearchModifier::TAG->value => new TagStrategy(),
 			SearchModifier::DATE->value => new DateStrategy(),
@@ -117,25 +117,26 @@ class PhotoSearch
 			SearchModifier::RATIO->value => new RatioStrategy(),
 			SearchModifier::COLOR->value => new ColourStrategy($this->config_manager),
 			SearchModifier::COLOUR->value => new ColourStrategy($this->config_manager),
-			SearchModifier::MAKE->value => $this->fieldLike('make', $fields->exif),
-			SearchModifier::LENS->value => $this->fieldLike('lens', $fields->exif),
-			SearchModifier::APERTURE->value => $this->fieldLike('aperture', $fields->exif),
-			SearchModifier::ISO->value => $this->fieldLike('iso', $fields->exif),
-			SearchModifier::SHUTTER->value => $this->fieldLike('shutter', $fields->exif),
-			SearchModifier::FOCAL->value => $this->fieldLike('focal', $fields->exif),
-			SearchModifier::TITLE->value => $this->fieldLike('title', $fields->title),
+			SearchModifier::MAKE->value => new FieldLikeStrategy('make'),
+			SearchModifier::LENS->value => new FieldLikeStrategy('lens'),
+			SearchModifier::APERTURE->value => new FieldLikeStrategy('aperture'),
+			SearchModifier::ISO->value => new FieldLikeStrategy('iso'),
+			SearchModifier::SHUTTER->value => new FieldLikeStrategy('shutter'),
+			SearchModifier::FOCAL->value => new FieldLikeStrategy('focal'),
+			SearchModifier::TITLE->value => new FieldLikeStrategy('title'),
 			SearchModifier::DESCRIPTION->value => new FieldLikeStrategy('description'),
-			SearchModifier::LOCATION->value => $this->fieldLike('location', $fields->location),
-			SearchModifier::MODEL->value => $this->fieldLike('model', $fields->exif),
+			SearchModifier::LOCATION->value => new FieldLikeStrategy('location'),
+			SearchModifier::MODEL->value => new FieldLikeStrategy('model'),
 			SearchModifier::RATING->value => new RatingStrategy(),
 			// Feature 129, FR-129-17: on every edition (Q-129-28).
 			SearchModifier::LABEL->value => new CullingValueStrategy('colour_label', ColourLabel::tryFrom(...)),
 			SearchModifier::CULL->value => new CullingValueStrategy('cull_status', CullStatus::fromToken(...)),
 		];
-	}
 
-	private function fieldLike(string $column, bool $is_shown): PhotoSearchTokenStrategy
-	{
-		return $is_shown ? new FieldLikeStrategy($column) : new HiddenFieldStrategy();
+		return array_filter(
+			$strategies,
+			fn (string $modifier): bool => $modifier === '' || $fields->isShown(SearchModifier::from($modifier)),
+			ARRAY_FILTER_USE_KEY,
+		);
 	}
 }

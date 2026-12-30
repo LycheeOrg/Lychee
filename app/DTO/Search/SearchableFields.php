@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\DTO\Search;
 
+use App\Enum\SearchModifier;
 use App\Models\User;
 use App\Repositories\ConfigManager;
 
@@ -42,6 +43,20 @@ readonly class SearchableFields
 			location: $config_manager->getValueAsBool('location_show') && (!$is_guest || $config_manager->getValueAsBool('location_show_public')),
 			exif: $config_manager->getValueAsBool('display_exif_data'),
 		);
+	}
+
+	/**
+	 * Whether the field of this modifier is shown to the viewer.
+	 */
+	public function isShown(SearchModifier $modifier): bool
+	{
+		return match ($modifier) {
+			SearchModifier::TITLE => $this->title,
+			SearchModifier::LOCATION => $this->location,
+			SearchModifier::MAKE, SearchModifier::MODEL, SearchModifier::LENS, SearchModifier::APERTURE,
+			SearchModifier::ISO, SearchModifier::SHUTTER, SearchModifier::FOCAL => $this->exif,
+			default => true,
+		};
 	}
 
 	/**

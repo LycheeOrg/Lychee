@@ -20,14 +20,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * The search matches a field only when the viewer is shown it: the decoded
- * location (`location_show`, `location_show_public` for guests), the camera
- * data (`display_exif_data`) and, for guests, the title (`file_name_hidden`).
+ * The search compares a term only with the fields the viewer is shown: the
+ * decoded location (`location_show`, `location_show_public` for guests), the
+ * camera data (`display_exif_data`) and, for guests, the title
+ * (`file_name_hidden`). Plain text leaves a hidden field out, and the
+ * modifier of a hidden field is ignored: the result is the same whatever
+ * value it asks for.
  *
  * photo4 lies in the public album4, so a guest can find it.
  */
 class SearchHiddenFieldsTest extends BaseApiWithDataTest
 {
+	private const NO_MATCH = 'Nomatch';
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -62,12 +67,24 @@ class SearchHiddenFieldsTest extends BaseApiWithDataTest
 		$this->assertSearchFinds($terms, null);
 	}
 
-	#[DataProvider('locationTerms')]
-	public function testGuestDoesNotFindTheLocationHiddenFromGuests(string $terms): void
+	public function testTheLocationModifierFiltersWhileTheLocationIsShown(): void
+	{
+		$this->assertSearchMisses('location:' . self::NO_MATCH, null);
+	}
+
+	#[DataProvider('locationValues')]
+	public function testGuestLocationModifierIsIgnoredWhileTheLocationIsHiddenFromGuests(string $value): void
 	{
 		Configs::set('location_show_public', '0');
 
-		$this->assertSearchMisses($terms, null);
+		$this->assertModifierIgnored('location', $value, null);
+	}
+
+	public function testGuestPlainTextDoesNotFindTheLocationHiddenFromGuests(): void
+	{
+		Configs::set('location_show_public', '0');
+
+		$this->assertSearchMisses('Lindenweg', null);
 	}
 
 	#[DataProvider('locationTerms')]
@@ -78,12 +95,18 @@ class SearchHiddenFieldsTest extends BaseApiWithDataTest
 		$this->assertSearchFinds($terms, $this->userMayUpload1);
 	}
 
-	#[DataProvider('locationTerms')]
-	public function testUserDoesNotFindTheLocationHiddenFromEverybody(string $terms): void
+	public function testUserLocationModifierIsIgnoredWhileTheLocationIsHiddenFromEverybody(): void
 	{
 		Configs::set('location_show', '0');
 
-		$this->assertSearchMisses($terms, $this->userMayUpload1);
+		$this->assertModifierIgnored('location', 'Lindenweg', $this->userMayUpload1);
+	}
+
+	public function testUserPlainTextDoesNotFindTheLocationHiddenFromEverybody(): void
+	{
+		Configs::set('location_show', '0');
+
+		$this->assertSearchMisses('Lindenweg', $this->userMayUpload1);
 	}
 
 	/**
@@ -98,46 +121,70 @@ class SearchHiddenFieldsTest extends BaseApiWithDataTest
 		];
 	}
 
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function locationValues(): array
+	{
+		return [
+			'contains' => ['Lindenweg'],
+			'prefix' => ['17*'],
+		];
+	}
+
 	// ---------------------------------------------------------------------------
 	// Camera data
 	// ---------------------------------------------------------------------------
 
-	#[DataProvider('cameraTerms')]
-	public function testCameraDataIsFoundWhileItIsShown(string $terms): void
+	#[DataProvider('cameraModifiers')]
+	public function testCameraModifierFiltersWhileTheCameraDataIsShown(string $modifier, string $value): void
 	{
-		$this->assertSearchFinds($terms, null);
+		$this->assertSearchFinds($modifier . ':' . $value, null);
+		$this->assertSearchMisses($modifier . ':' . self::NO_MATCH, null);
 	}
 
-	#[DataProvider('cameraTerms')]
-	public function testGuestDoesNotFindHiddenCameraData(string $terms): void
+	#[DataProvider('cameraModifiers')]
+	public function testGuestCameraModifierIsIgnoredWhileTheCameraDataIsHidden(string $modifier, string $value): void
 	{
 		Configs::set('display_exif_data', '0');
 
-		$this->assertSearchMisses($terms, null);
+		$this->assertModifierIgnored($modifier, $value, null);
 	}
 
-	#[DataProvider('cameraTerms')]
-	public function testUserDoesNotFindHiddenCameraData(string $terms): void
+	#[DataProvider('cameraModifiers')]
+	public function testUserCameraModifierIsIgnoredWhileTheCameraDataIsHidden(string $modifier, string $value): void
 	{
 		Configs::set('display_exif_data', '0');
 
-		$this->assertSearchMisses($terms, $this->userMayUpload1);
+		$this->assertModifierIgnored($modifier, $value, $this->userMayUpload1);
+	}
+
+	public function testPlainTextFindsTheModelWhileItIsShown(): void
+	{
+		$this->assertSearchFinds('Labmodel', null);
+	}
+
+	public function testPlainTextDoesNotFindTheHiddenModel(): void
+	{
+		Configs::set('display_exif_data', '0');
+
+		$this->assertSearchMisses('Labmodel', null);
+		$this->assertSearchMisses('Labmodel', $this->userMayUpload1);
 	}
 
 	/**
-	 * @return array<string,array{string}>
+	 * @return array<string,array{string,string}>
 	 */
-	public static function cameraTerms(): array
+	public static function cameraModifiers(): array
 	{
 		return [
-			'make' => ['make:Labmake'],
-			'model' => ['model:Labmodel'],
-			'lens' => ['lens:Labolens*'],
-			'aperture' => ['aperture:7.1'],
-			'iso' => ['iso:6400'],
-			'shutter' => ['shutter:1/321'],
-			'focal' => ['focal:123'],
-			'plain, model' => ['Labmodel'],
+			'make' => ['make', 'Labmake'],
+			'model' => ['model', 'Labmodel'],
+			'lens' => ['lens', 'Labolens*'],
+			'aperture' => ['aperture', '7.1'],
+			'iso' => ['iso', '6400'],
+			'shutter' => ['shutter', '1/321'],
+			'focal' => ['focal', '123'],
 		];
 	}
 
@@ -151,12 +198,23 @@ class SearchHiddenFieldsTest extends BaseApiWithDataTest
 		$this->assertSearchFinds($terms, null);
 	}
 
-	#[DataProvider('titleTerms')]
-	public function testGuestDoesNotFindTheHiddenTitle(string $terms): void
+	public function testTheTitleModifierFiltersWhileTheTitleIsShown(): void
+	{
+		$this->assertSearchMisses('title:' . self::NO_MATCH, null);
+	}
+
+	public function testGuestTitleModifierIsIgnoredWhileTheTitleIsHidden(): void
 	{
 		Configs::set('file_name_hidden', '1');
 
-		$this->assertSearchMisses($terms, null);
+		$this->assertModifierIgnored('title', 'Quiet*', null);
+	}
+
+	public function testGuestPlainTextDoesNotFindTheHiddenTitle(): void
+	{
+		Configs::set('file_name_hidden', '1');
+
+		$this->assertSearchMisses('"quiet garden"', null);
 	}
 
 	#[DataProvider('titleTerms')]
@@ -200,6 +258,18 @@ class SearchHiddenFieldsTest extends BaseApiWithDataTest
 	private function assertSearchMisses(string $terms, ?User $user): void
 	{
 		self::assertNotContains($this->photo4->id, $this->search($terms, $user), $terms);
+	}
+
+	/**
+	 * The modifier adds no condition: the matching and a non-matching value
+	 * return the same photos, photo4 among them.
+	 */
+	private function assertModifierIgnored(string $modifier, string $value, ?User $user): void
+	{
+		$found = $this->search($modifier . ':' . $value, $user);
+
+		self::assertContains($this->photo4->id, $found, $modifier);
+		self::assertEqualsCanonicalizing($found, $this->search($modifier . ':' . self::NO_MATCH, $user), $modifier);
 	}
 
 	/**

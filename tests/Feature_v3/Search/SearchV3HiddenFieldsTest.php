@@ -23,9 +23,9 @@ use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * `GET /api/v3/Search/Photos` matches a field only when the viewer is shown
- * it, and changing one of the settings that decide this evicts the cached
- * search results. The full matrix runs on the v2 route in
+ * `GET /api/v3/Search/Photos` compares a term only with the fields the viewer
+ * is shown, and changing one of the settings that decide this evicts the
+ * cached search results. The full matrix runs on the v2 route in
  * {@see \Tests\Feature_v2\Search\SearchHiddenFieldsTest}: both routes build
  * their query in `PhotoSearch::sqlQuery()`.
  */
@@ -39,7 +39,9 @@ class SearchV3HiddenFieldsTest extends BaseApiWithDataTest
 
 		DB::table('photos')->where('id', $this->photo4->id)->update([
 			'title' => 'Quiet garden',
+			'description' => null,
 			'location' => '17, Lindenweg, Musterdorf',
+			'model' => 'Labmodel',
 			'lens' => 'Labolens 35mm',
 		]);
 
@@ -54,7 +56,7 @@ class SearchV3HiddenFieldsTest extends BaseApiWithDataTest
 	 * @param array<string,string> $hidden the settings that hide the field from a guest
 	 */
 	#[DataProvider('hiddenFields')]
-	public function testGuestFindsAFieldOnlyWhileItIsShown(string $terms, array $hidden): void
+	public function testPlainTextFindsAFieldOnlyWhileItIsShown(string $terms, array $hidden): void
 	{
 		self::assertContains($this->photo4->id, $this->search($terms), $terms);
 
@@ -71,11 +73,21 @@ class SearchV3HiddenFieldsTest extends BaseApiWithDataTest
 	public static function hiddenFields(): array
 	{
 		return [
-			'location' => ['location:Lindenweg', ['location_show_public' => '0']],
-			'plain, location' => ['Lindenweg', ['location_show_public' => '0']],
-			'lens' => ['lens:Labolens', ['display_exif_data' => '0']],
-			'title' => ['title:Quiet*', ['file_name_hidden' => '1']],
+			'location' => ['Lindenweg', ['location_show_public' => '0']],
+			'model' => ['Labmodel', ['display_exif_data' => '0']],
+			'title' => ['"quiet garden"', ['file_name_hidden' => '1']],
 		];
+	}
+
+	public function testTheModifierOfAHiddenFieldIsIgnored(): void
+	{
+		self::assertNotContains($this->photo4->id, $this->search('lens:Nomatch'));
+
+		Configs::set('display_exif_data', '0');
+
+		$found = $this->search('lens:Labolens');
+		self::assertContains($this->photo4->id, $found);
+		self::assertEqualsCanonicalizing($found, $this->search('lens:Nomatch'));
 	}
 
 	public function testHidingTheLocationFromGuestsEvictsTheirCachedSearch(): void
@@ -84,14 +96,14 @@ class SearchV3HiddenFieldsTest extends BaseApiWithDataTest
 		Configs::set('managed_cache_enabled', '1');
 		Configs::set('managed_cache_albums_enabled', '1');
 
-		self::assertContains($this->photo4->id, $this->search('location:Lindenweg'));
+		self::assertContains($this->photo4->id, $this->search('Lindenweg'));
 
 		$this->actingAs($this->admin)->postJson('Settings::setConfigs', [
 			'configs' => [['key' => 'location_show_public', 'value' => '0']],
 		])->assertOk();
 		Auth::logout();
 
-		self::assertNotContains($this->photo4->id, $this->search('location:Lindenweg'));
+		self::assertNotContains($this->photo4->id, $this->search('Lindenweg'));
 	}
 
 	#[DataProvider('visibilitySettings')]
