@@ -47,7 +47,38 @@ class ImagickInputGuardTest extends AbstractTestCase
 			'JPEG' => ["\xFF\xD8\xFF\xE0\0\x10JFIF\0"],
 			'PNG' => ["\x89PNG\r\n\x1A\n"],
 			'TIFF' => ["II*\0\x08\0\0\0"],
+			'GIF' => ['GIF89a'],
+			'WebP' => ["RIFF\x24\0\0\0WEBPVP8 "],
+			'PSD' => ["8BPS\0\x01"],
+			'zip container (ORA, XPS)' => ["PK\x03\x04\x14\0\0\0"],
 		];
+	}
+
+	/**
+	 * Heads as written by the compression tools.
+	 *
+	 * @return array<string,array{0:string}>
+	 */
+	public static function compressedHeadProvider(): array
+	{
+		return [
+			'gzip' => ["\x1F\x8B\x08\x08\xF5\x62\x35\x6B"],
+			'gzip, any method byte' => ["\x1F\x8B"],
+			'bzip2' => ['BZh91AY&SY'],
+			'Unix compress' => ["\x1F\x9D\x90"],
+			'xz' => ["\xFD7zXZ\0\0\x04"],
+			'lzma' => ["\x5D\0\0\x80\0\xFF\xFF\xFF"],
+			'Zstandard' => ["\x28\xB5\x2F\xFD\x24\x6E"],
+			'LZ4' => ["\x04\x22\x4D\x18\x64\x40"],
+			'lzip' => ["LZIP\x01\x0C"],
+			'lzop' => ["\x89LZO\0\r\n\x1A\n"],
+		];
+	}
+
+	#[DataProvider('compressedHeadProvider')]
+	public function testCompressedHeadIsRejected(string $head): void
+	{
+		self::assertRejected(fn () => ImagickInputGuard::assertHead($head), 'File content is compressed');
 	}
 
 	#[DataProvider('binaryHeadProvider')]

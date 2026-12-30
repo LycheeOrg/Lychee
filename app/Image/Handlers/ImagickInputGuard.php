@@ -22,8 +22,10 @@ use App\Exceptions\MediaFileUnsupportedException;
  * depending on policy.xml).
  *
  * None of the formats Lychee hands to Imagick (raster images, RAW, HEIC, PSD)
- * is text based, so any such signature is rejected. This is defence in depth
- * and does not replace a restrictive policy.xml.
+ * is text based, so any such signature is rejected. ImageMagick also decompresses
+ * gzip and bzip2 files by itself before it sniffs the content, which would hide
+ * these signatures: compressed files are rejected as well. This is defence in
+ * depth and does not replace a restrictive policy.xml.
  */
 final class ImagickInputGuard
 {
@@ -42,6 +44,25 @@ final class ImagickInputGuard
 	];
 
 	/**
+	 * Case-sensitive prefixes (at offset 0) of compressed streams.
+	 *
+	 * ImageMagick decompresses gzip and bzip2 by itself; the other formats are rejected
+	 * as well so that a build or delegate which decompresses them is covered too.
+	 * Archives (zip, 7z) are not listed: ORA and XPS are zip containers.
+	 */
+	private const array COMPRESSED_SIGNATURES = [
+		"\x1F\x8B",                 // gzip (also SVGZ)
+		'BZh',                      // bzip2
+		"\x1F\x9D",                 // Unix compress (.Z)
+		"\xFD7zXZ\x00",             // xz
+		"\x5D\x00\x00",             // lzma
+		"\x28\xB5\x2F\xFD",         // Zstandard
+		"\x04\x22\x4D\x18",         // LZ4
+		'LZIP',                     // lzip
+		"\x89LZO\x00\x0D\x0A\x1A\x0A", // lzop
+	];
+
+	/**
 	 * Rejects heads of files which are not binary raster/RAW images.
 	 *
 	 * @param string $head   the first bytes of the file
@@ -57,6 +78,10 @@ final class ImagickInputGuard
 			}
 
 			return;
+		}
+
+		if (self::isCompressed($head)) {
+			throw new MediaFileUnsupportedException('File content is compressed');
 		}
 
 		// Recognised binary headers are not text: their leading size fields must not be
@@ -82,6 +107,16 @@ final class ImagickInputGuard
 	private static function normalize(string $head): string
 	{
 		return strtolower(ltrim($head, "\xEF\xBB\xBF \t\n\r\0\x0B\f"));
+	}
+
+	/**
+	 * Whether the head starts with the signature of a compressed stream.
+	 *
+	 * The raw head is used: decompressors read the signature at offset 0.
+	 */
+	private static function isCompressed(string $head): bool
+	{
+		return array_any(self::COMPRESSED_SIGNATURES, fn (string $signature): bool => str_starts_with($head, $signature));
 	}
 
 	/**
