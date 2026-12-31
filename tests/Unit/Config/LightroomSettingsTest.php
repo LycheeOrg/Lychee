@@ -18,41 +18,36 @@
 
 namespace Tests\Unit\Config;
 
-use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Middleware\ConfigIntegrity;
 use Tests\AbstractTestCase;
 
 /**
- * Feature 132, FR-132-06: which settings are v8 only and which need the
- * Supporter Edition.
+ * Feature 132, FR-132-06: which settings need the Supporter Edition.
  */
 class LightroomSettingsTest extends AbstractTestCase
 {
-	/** Shown and exported in v8 only, Supporter Edition. */
+	/** Supporter Edition. */
 	private const LIGHTROOM = ['lightroom_enabled', 'lightroom_visibility', 'lightroom_preset_export'];
 
-	public function testLightroomSettingsAreV8OnlyAndSupporterEdition(): void
+	public function testLightroomSettingsAreSupporterEdition(): void
 	{
-		self::assertEqualsCanonicalizing(self::LIGHTROOM, array_values(array_intersect(SettingsController::V8_CONFIGS, self::LIGHTROOM)));
 		self::assertEqualsCanonicalizing(self::LIGHTROOM, array_values(array_intersect(ConfigIntegrity::SE_FIELDS, self::LIGHTROOM)));
 	}
 
 	/**
-	 * Only the v8 maintenance card runs the backfill; every edition.
+	 * The backfill runs on every edition.
 	 */
-	public function testBackfillRatingIsV8OnlyOnEveryEdition(): void
+	public function testBackfillRatingIsOnEveryEdition(): void
 	{
-		self::assertContains('xmp_backfill_rating', SettingsController::V8_CONFIGS);
 		self::assertNotContains('xmp_backfill_rating', ConfigIntegrity::SE_FIELDS);
 	}
 
 	/**
-	 * The import maps the rating and label whatever the frontend and edition.
+	 * The import maps the rating and label whatever the edition.
 	 */
-	public function testImportSettingsShowEverywhere(): void
+	public function testImportSettingsAreOnEveryEdition(): void
 	{
 		foreach (['xmp_import_rating', 'xmp_import_colour_label'] as $key) {
-			self::assertNotContains($key, SettingsController::V8_CONFIGS, $key);
 			self::assertNotContains($key, ConfigIntegrity::SE_FIELDS, $key);
 		}
 	}

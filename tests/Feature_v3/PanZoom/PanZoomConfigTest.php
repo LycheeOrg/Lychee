@@ -83,12 +83,15 @@ class PanZoomConfigTest extends BaseApiWithDataTest
 		return $keys;
 	}
 
-	public function testSettingsHiddenWithoutV8(): void
+	/**
+	 * The settings page lists the v8 settings whichever front end is served.
+	 */
+	public function testSettingsListedWithoutV8(): void
 	{
 		Config::set('features.v8', false);
 		$keys = $this->settingsKeys();
 		foreach (self::KEYS as $key) {
-			self::assertNotContains($key, $keys);
+			self::assertContains($key, $keys);
 		}
 	}
 

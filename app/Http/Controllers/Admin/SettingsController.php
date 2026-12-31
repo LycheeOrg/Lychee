@@ -174,6 +174,28 @@ class SettingsController extends Controller
 	];
 
 	/**
+	 * Config keys only the v7 front end, or an endpoint only it calls, reads:
+	 * they change nothing once v8 is served, so the settings page leaves
+	 * them out.
+	 */
+	public const V7_CONFIGS = [
+		// v8 never pages sub-albums: the v3 listing sends them all at once.
+		'albums_pagination_ui_mode',
+		'albums_infinite_scroll_threshold',
+		// The v8 gallery header bar is transparent or plain.
+		'gallery_header_bar_gradient',
+		// Page size of `GET /Flow`; the v3 flow listing has no pages.
+		'flow_max_items',
+		// Page size of `GET /Timeline`; the v3 timeline loads by bucket.
+		'timeline_photos_pagination_limit',
+		// Labels of `GET /Timeline::dates`; v8 has the date scrubber formats.
+		'timeline_quick_access_date_format_year',
+		'timeline_quick_access_date_format_month',
+		'timeline_quick_access_date_format_day',
+		'timeline_quick_access_date_format_hour',
+	];
+
+	/**
 	 * Fetch all the settings available in Lychee.
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
@@ -193,6 +215,7 @@ class SettingsController extends Controller
 				->when(!$request->verify()->is_pro(), fn ($q) => $q->where('level', '<', 2))
 				->when(config('features.webshop') === false, fn ($q) => $q->where('key', 'NOT LIKE', 'webshop_%'))
 				->when(config('features.ai-vision') === false, fn ($q) => $q->where('key', 'NOT LIKE', 'ai_vision_%'))
+				->when(config('features.v8') === true, fn ($q) => $q->whereNotIn('key', self::V7_CONFIGS)),
 		])->orderBy('order', 'asc')->get();
 
 		return ConfigCategoryResource::collect($editable_configs->filter(fn ($cat) => $cat->configs->isNotEmpty())->values());

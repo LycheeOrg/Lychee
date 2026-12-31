@@ -13,7 +13,6 @@
 
 namespace Tests\Feature_v3\Frame;
 
-use App\Http\Controllers\Admin\SettingsController;
 use App\Models\Configs;
 use App\Repositories\ConfigManager;
 use Illuminate\Support\Facades\Config;
@@ -131,31 +130,30 @@ class FrameOverlaySettingsTest extends BaseApiWithDataTest
 		return collect($response->json())->flatMap(fn ($category): array => array_column($category['configs'], 'key'))->all();
 	}
 
-	public function testOverlaySettingsHiddenWithoutV8(): void
+	/**
+	 * The settings page lists the v8 settings whichever front end is served.
+	 */
+	public function testOverlaySettingsListedWithoutV8(): void
 	{
 		Config::set('features.v8', false);
+		$overlay_keys = $this->overlayKeys();
+		self::assertNotEmpty($overlay_keys);
 		$keys = $this->settingsKeys();
-		foreach ($this->overlayKeys() as $key) {
-			self::assertNotContains($key, $keys);
+		foreach ($overlay_keys as $key) {
+			self::assertContains($key, $keys);
 		}
-		// Sub-album selection is server-side and applies to the v7 Frame too.
 		self::assertContains('mod_frame_include_subalbums', $keys);
 	}
 
 	public function testOverlaySettingsVisibleWithV8(): void
 	{
 		Config::set('features.v8', true);
+		$overlay_keys = $this->overlayKeys();
+		self::assertNotEmpty($overlay_keys);
 		$keys = $this->settingsKeys();
-		foreach ($this->overlayKeys() as $key) {
+		foreach ($overlay_keys as $key) {
 			self::assertContains($key, $keys);
 		}
-	}
-
-	public function testOverlayKeysAreAllV8Only(): void
-	{
-		$keys = $this->overlayKeys();
-		self::assertNotEmpty($keys);
-		self::assertEqualsCanonicalizing($keys, array_values(array_intersect(SettingsController::V8_CONFIGS, $keys)));
 	}
 
 	public function testFrameSettingsRequireModFrame(): void

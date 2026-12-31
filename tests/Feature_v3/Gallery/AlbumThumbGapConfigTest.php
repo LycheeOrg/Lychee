@@ -98,10 +98,13 @@ class AlbumThumbGapConfigTest extends BaseApiWithDataTest
 		$this->assertUnprocessable($this->setValue('abc'));
 	}
 
-	public function testSettingHiddenWithoutV8(): void
+	/**
+	 * The settings page lists the v8 settings whichever front end is served.
+	 */
+	public function testSettingListedWithoutV8(): void
 	{
 		Config::set('features.v8', false);
-		self::assertNotContains(self::KEY, $this->settingsKeys());
+		self::assertContains(self::KEY, $this->settingsKeys());
 	}
 
 	public function testSettingVisibleWithV8(): void
