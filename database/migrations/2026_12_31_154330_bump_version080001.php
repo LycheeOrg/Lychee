@@ -15,8 +15,8 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Output\ConsoleSectionOutput;
 
 return new class() extends Migration {
-	private ConsoleOutput $output;
-	private ConsoleSectionOutput $msg_section;
+	private readonly ConsoleOutput $output;
+	private readonly ConsoleSectionOutput $msg_section;
 
 	public function __construct()
 	{
@@ -26,8 +26,6 @@ return new class() extends Migration {
 
 	/**
 	 * Run the migrations.
-	 *
-	 * @return void
 	 */
 	public function up(): void
 	{
@@ -45,8 +43,6 @@ return new class() extends Migration {
 
 	/**
 	 * Reverse the migrations.
-	 *
-	 * @return void
 	 */
 	public function down(): void
 	{
