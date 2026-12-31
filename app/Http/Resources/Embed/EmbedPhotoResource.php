@@ -39,24 +39,30 @@ class EmbedPhotoResource extends Data
 		$this->description = $photo->description;
 		$this->is_video = $photo->isVideo();
 
-		$this->duration = $photo->duration !== null
-			? app(Helpers::class)->secondsToHMS(intval($photo->duration))
-			: null;
-
 		// Reuse existing SizeVariantsResouce instead of duplicating logic
 		// Pass null for album since embeds are always public
 		$this->size_variants = new SizeVariantsResouce($photo, $should_downgrade);
 
+		// The embed widget is an anonymous front-end: it follows the gallery's EXIF settings.
+		// `exif_disabled_for_all` hides the whole details panel, `display_exif_data` only the
+		// camera data, not the capture date. No location or GPS data is ever exposed here.
+		$is_details_shown = !request()->configs()->getValueAsBool('exif_disabled_for_all');
+		$is_exif_shown = $is_details_shown && request()->configs()->getValueAsBool('display_exif_data');
+
+		$this->duration = $is_exif_shown && $photo->duration !== null
+			? app(Helpers::class)->secondsToHMS(intval($photo->duration))
+			: null;
+
 		// Simplified EXIF data for embeds
 		$this->exif = [
-			'make' => $photo->make,
-			'model' => $photo->model,
-			'lens' => $photo->lens,
-			'iso' => $photo->iso,
-			'aperture' => $photo->aperture,
-			'shutter' => $photo->shutter,
-			'focal' => $photo->focal,
-			'taken_at' => $photo->taken_at?->toIso8601String(),
+			'make' => $is_exif_shown ? $photo->make : null,
+			'model' => $is_exif_shown ? $photo->model : null,
+			'lens' => $is_exif_shown ? $photo->lens : null,
+			'iso' => $is_exif_shown ? $photo->iso : null,
+			'aperture' => $is_exif_shown ? $photo->aperture : null,
+			'shutter' => $is_exif_shown ? $photo->shutter : null,
+			'focal' => $is_exif_shown ? $photo->focal : null,
+			'taken_at' => $is_details_shown ? $photo->taken_at?->toIso8601String() : null,
 		];
 	}
 
