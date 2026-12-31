@@ -157,6 +157,8 @@ return [
 		'instance_uri' => env('NEXTCLOUD_BASE_URI'),
 	],
 
+	// OpenID Connect issuers are the connections of config/oidc.php.
+
 	'pocketid' => [
 		'client_id' => env('POCKETID_CLIENT_ID'),
 		'client_secret' => env('POCKETID_CLIENT_SECRET'),

@@ -98,6 +98,7 @@
         "socialiteproviders/keycloak": "^5.3",
         "socialiteproviders/microsoft": "^5.0",
         "socialiteproviders/nextcloud": "^4.0",
+        "socialiteproviders/openidconnect": "^1.3",
         "socialiteproviders/pocketid": "^5.1",
         "spatie/enum": "^3.13",
         "spatie/guzzle-rate-limiter-middleware": "^2.0",

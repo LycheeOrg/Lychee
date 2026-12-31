@@ -398,6 +398,14 @@ x-common-env:
   # NEXTCLOUD_REDIRECT_URI=/auth/nextcloud/redirect
   # NEXTCLOUD_BASE_URI=
 
+  # Any OpenID Connect provider. OIDC_BASE_URL is its issuer URL (https),
+  # without /.well-known/openid-configuration.
+  # OIDC_BASE_URL=
+  # OIDC_CLIENT_ID=
+  # OIDC_CLIENT_SECRET=
+  # OIDC_CLIENT_SECRET_FILE=/run/secrets/oidc_client_secret
+  # OIDC_REDIRECT_URI=/auth/oidc/redirect
+
   # POCKETID_BASE_URL=
   # POCKETID_CLIENT_ID=
   # POCKETID_CLIENT_SECRET=
