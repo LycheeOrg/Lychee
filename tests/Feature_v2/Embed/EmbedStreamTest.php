@@ -424,4 +424,38 @@ class EmbedStreamTest extends BaseApiWithDataTest
 		// Cache control should be set (15 minutes as per route definition)
 		$response->assertHeader('Cache-Control');
 	}
+
+	public function testExifHiddenWhenDisplayExifDataIsDisabled(): void
+	{
+		Configs::set('display_exif_data', '0');
+		$this->photo4->duration = '42';
+		$this->photo4->save();
+
+		$response = $this->getJson('Embed/stream');
+		$this->assertOk($response);
+
+		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo4->id);
+		$this->assertNotNull($photo);
+		foreach (['make', 'model', 'lens', 'iso', 'aperture', 'shutter', 'focal'] as $key) {
+			$this->assertNull($photo['exif'][$key], $key . ' should be hidden');
+		}
+		$this->assertNull($photo['duration']);
+		// Same as the gallery: the capture date is not governed by this setting.
+		$this->assertNotNull($photo['exif']['taken_at']);
+	}
+
+	public function testExifHiddenWhenExifDisabledForAll(): void
+	{
+		Configs::set('exif_disabled_for_all', '1');
+
+		$response = $this->getJson('Embed/stream');
+		$this->assertOk($response);
+
+		$photo = collect($response->json('photos'))->firstWhere('id', $this->photo4->id);
+		$this->assertNotNull($photo);
+		foreach (['make', 'model', 'lens', 'iso', 'aperture', 'shutter', 'focal', 'taken_at'] as $key) {
+			$this->assertNull($photo['exif'][$key], $key . ' should be hidden');
+		}
+		$this->assertNull($photo['duration']);
+	}
 }
