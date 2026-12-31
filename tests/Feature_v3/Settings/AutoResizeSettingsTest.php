@@ -13,15 +13,15 @@
 
 namespace Tests\Feature_v3\Settings;
 
-use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Middleware\ConfigIntegrity;
 use Illuminate\Support\Facades\Config;
 use Tests\Feature_v3\Base\BaseApiWithDataTest;
 use Tests\Traits\RequireSE;
 
 /**
- * Feature 126: the auto-resize settings are Supporter Edition and v8 only,
- * and the four dependent settings require the main switch (FR-126-12 … 14).
+ * Feature 126: the auto-resize settings are Supporter Edition (FR-126-12),
+ * listed whichever front end is served, and the four dependent settings
+ * require the main switch (FR-126-13).
  */
 class AutoResizeSettingsTest extends BaseApiWithDataTest
 {
@@ -64,14 +64,17 @@ class AutoResizeSettingsTest extends BaseApiWithDataTest
 			->all();
 	}
 
-	public function testHiddenWithoutV8(): void
+	/**
+	 * The settings page lists the v8 settings whichever front end is served.
+	 */
+	public function testListedWithoutV8(): void
 	{
 		Config::set('features.v8', false);
 		$this->requireSe();
 
 		$configs = $this->listedConfigs();
 		foreach (self::allKeys() as $key) {
-			self::assertArrayNotHasKey($key, $configs);
+			self::assertArrayHasKey($key, $configs);
 		}
 	}
 
@@ -89,10 +92,9 @@ class AutoResizeSettingsTest extends BaseApiWithDataTest
 		}
 	}
 
-	public function testKeysAreV8OnlyAndSupporterEdition(): void
+	public function testKeysAreSupporterEdition(): void
 	{
 		$keys = self::allKeys();
-		self::assertEqualsCanonicalizing($keys, array_values(array_intersect(SettingsController::V8_CONFIGS, $keys)));
 		self::assertEqualsCanonicalizing($keys, array_values(array_intersect(ConfigIntegrity::SE_FIELDS, $keys)));
 	}
 }
