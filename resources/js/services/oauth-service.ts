@@ -34,7 +34,7 @@ const OauthService = {
 				return "fa-brands fa-microsoft";
 			case "nextcloud":
 				return "fa-solid fa-cloud";
-			case "openidconnect":
+			case "oidc":
 				return "fa-brands fa-openid";
 			case "pocketid":
 				return "fa-solid fa-fingerprint";

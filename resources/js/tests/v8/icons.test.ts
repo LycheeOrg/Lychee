@@ -20,7 +20,7 @@ const providers = Object.keys({
 	mastodon: true,
 	microsoft: true,
 	nextcloud: true,
-	openidconnect: true,
+	oidc: true,
 	pocketid: true,
 	keycloak: true,
 } satisfies Record<App.Enum.OauthProvidersType, true>) as App.Enum.OauthProvidersType[];

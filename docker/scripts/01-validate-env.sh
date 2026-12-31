@@ -145,9 +145,9 @@ fi
 # Generic helper: if <VAR> is empty and <VAR>_FILE is set, load the value from
 # the file it points to into <VAR> (Docker/Kubernetes secrets convention).
 # Unlike APP_KEY/DB_PASSWORD/REDIS_PASSWORD above, these are all optional
-# credentials (config/services.php third-party integrations, plus
-# KEYGEN_API_KEY), so an unset value is not an error - it just means the
-# corresponding integration stays disabled.
+# credentials (config/services.php third-party integrations, the
+# config/oidc.php connections, plus KEYGEN_API_KEY), so an unset value is not
+# an error - it just means the corresponding integration stays disabled.
 load_secret_from_file() {
   local var_name="$1"
   local file_var_name="${var_name}_FILE"
@@ -172,9 +172,9 @@ load_secret_from_file() {
   echo "✅ Loaded ${var_name} from file: ${file_path}"
 }
 
-# All confidential keys backing config/services.php, plus KEYGEN_API_KEY - each
-# supports the matching "<VAR>_FILE" env var so secrets can be mounted as files
-# instead of passed as plaintext environment variables.
+# All confidential keys backing config/services.php and config/oidc.php, plus
+# KEYGEN_API_KEY - each supports the matching "<VAR>_FILE" env var so secrets
+# can be mounted as files instead of passed as plaintext environment variables.
 SERVICES_SECRET_VARS=(
   AI_VISION_FACE_API_KEY
   AI_VISION_NSFW_API_KEY

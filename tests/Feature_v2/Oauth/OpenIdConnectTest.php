@@ -37,9 +37,9 @@ use function Safe\parse_url;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 
 /**
- * Drives the generic OpenID Connect driver against a fake identity provider:
- * the Guzzle handler answers discovery, the token endpoint and the JWKS, so no
- * request leaves the test.
+ * Drives the `oidc` connection of config/oidc.php against a fake identity
+ * provider: the Guzzle handler answers discovery, the token endpoint and the
+ * JWKS, so no request leaves the test.
  */
 class OpenIdConnectTest extends BaseApiWithDataTest
 {
@@ -56,20 +56,38 @@ class OpenIdConnectTest extends BaseApiWithDataTest
 	/** @var array<int,array{request:RequestInterface}> */
 	private array $idp_requests = [];
 
+	public function testDriverIsTheConnectionOfTheOidcConfigFile(): void
+	{
+		$connection = config('oidc.connections.' . OauthProvidersType::OIDC->value);
+
+		self::assertSame(['base_url', 'client_id', 'client_secret', 'redirect'], array_keys($connection));
+		// The package copies each connection to services.{driver}, where Socialite reads it.
+		self::assertSame($connection, config('services.' . OauthProvidersType::OIDC->value));
+		// The single-issuer block of services.php would register a second driver next to the connection.
+		self::assertNull(config('services.openidconnect'));
+	}
+
 	public function testProvidersListOpenIdConnectOnceConfigured(): void
 	{
+		// As without OIDC_CLIENT_ID, whatever the local .env holds.
+		Config::set('services.' . OauthProvidersType::OIDC->value . '.client_id', null);
+
+		$response = $this->getJson('Oauth::providers');
+		$this->assertOk($response);
+		self::assertNotContains(OauthProvidersType::OIDC->value, $response->json());
+
 		$this->fakeIdentityProvider();
 
 		$response = $this->getJson('Oauth::providers');
 		$this->assertOk($response);
-		self::assertContains(OauthProvidersType::OPENIDCONNECT->value, $response->json());
+		self::assertContains(OauthProvidersType::OIDC->value, $response->json());
 	}
 
 	public function testAuthenticateRedirectsToTheDiscoveredAuthorizationEndpoint(): void
 	{
 		$this->fakeIdentityProvider();
 
-		$response = $this->get('/auth/openidconnect/authenticate');
+		$response = $this->get('/auth/oidc/authenticate');
 
 		$response->assertRedirect();
 		$location = $response->headers->get('Location');
@@ -79,7 +97,7 @@ class OpenIdConnectTest extends BaseApiWithDataTest
 		self::assertSame(self::CLIENT_ID, $query['client_id']);
 		self::assertSame('code', $query['response_type']);
 		self::assertSame('openid email profile', $query['scope']);
-		self::assertSame(url('/auth/openidconnect/redirect'), $query['redirect_uri']);
+		self::assertSame(url('/auth/oidc/redirect'), $query['redirect_uri']);
 		self::assertSame('S256', $query['code_challenge_method']);
 		$response->assertSessionHas('state', $query['state']);
 		$response->assertSessionHas('openidconnect_nonce', $query['nonce']);
@@ -126,20 +144,20 @@ class OpenIdConnectTest extends BaseApiWithDataTest
 			'state' => self::STATE,
 			'openidconnect_nonce' => self::NONCE,
 			'code_verifier' => self::CODE_VERIFIER,
-		])->get('/auth/openidconnect/redirect?code=the-code&state=' . self::STATE);
+		])->get('/auth/oidc/redirect?code=the-code&state=' . self::STATE);
 	}
 
 	private function linkSubjectToUser(): void
 	{
 		OauthCredential::create([
-			'provider' => OauthProvidersType::OPENIDCONNECT,
+			'provider' => OauthProvidersType::OIDC,
 			'user_id' => $this->userMayUpload1->id,
 			'token_id' => self::SUBJECT,
 		]);
 	}
 
 	/**
-	 * Point the openidconnect driver at a fake identity provider whose token endpoint returns $id_token.
+	 * Point the oidc connection at a fake identity provider whose token endpoint returns $id_token.
 	 */
 	private function fakeIdentityProvider(string $id_token = ''): void
 	{
@@ -170,11 +188,12 @@ class OpenIdConnectTest extends BaseApiWithDataTest
 		$handler = HandlerStack::create($identity_provider);
 		$handler->push(Middleware::history($this->idp_requests));
 
-		Config::set('services.openidconnect', [
+		// What OIDC_BASE_URL, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET fill in, on top of the connection as shipped.
+		Config::set('services.' . OauthProvidersType::OIDC->value, [
+			...config('oidc.connections.' . OauthProvidersType::OIDC->value),
+			'base_url' => self::ISSUER,
 			'client_id' => self::CLIENT_ID,
 			'client_secret' => 'the-client-secret',
-			'redirect' => '/auth/openidconnect/redirect',
-			'base_url' => self::ISSUER,
 			'guzzle' => ['handler' => $handler],
 		]);
 	}

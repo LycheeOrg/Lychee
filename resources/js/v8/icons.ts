@@ -114,7 +114,7 @@ const OAUTH_PROVIDER_ICONS: Record<App.Enum.OauthProvidersType, string> = {
 	mastodon: "social:mastodon",
 	microsoft: "social:microsoft",
 	nextcloud: "social:nextcloud",
-	openidconnect: "social:openid",
+	oidc: "social:openid",
 	pocketid: "lucide:fingerprint",
 };
 

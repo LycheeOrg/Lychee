@@ -69,6 +69,8 @@ Add the configuration for your new provider in `config/services.php`:
 ],
 ```
 
+An issuer served by `socialiteproviders/openidconnect` is not configured here but as a connection of `config/oidc.php`: see [OpenID Connect (any provider)](#openid-connect-any-provider).
+
 ## Step 5: Update Environment Variables
 
 Add the necessary environment variables to your `.env` file and equally important, the `.env.example`:
@@ -164,15 +166,17 @@ To disable it, set env var `POCKETID_USE_PKCE` to `false`.
 
 ### OpenID Connect (any provider)
 
-The `openidconnect` provider ([socialiteproviders/openidconnect](https://socialiteproviders.com/OpenIDConnect/)) works with any identity provider that publishes an OpenID Connect discovery document, for example one with no dedicated package above.
+The `oidc` provider ([socialiteproviders/openidconnect](https://socialiteproviders.com/OpenIDConnect/)) works with any identity provider that publishes an OpenID Connect discovery document, for example one with no dedicated package above.
 
 - `OIDC_BASE_URL` is the issuer URL, e.g. `https://id.example.com/application/o/lychee`. Lychee appends `/.well-known/openid-configuration` to it. It must use `https`, except for `localhost` and other loopback hosts.
-- Register the callback URL `https://<your-lychee>/auth/openidconnect/redirect` at the identity provider.
+- Register the callback URL `https://<your-lychee>/auth/oidc/redirect` at the identity provider.
 - Set `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`. In Docker, `OIDC_CLIENT_SECRET_FILE` can point to a secret file instead.
 
 Lychee asks for the `openid email profile` scopes and sends PKCE, a nonce and a state. The `id_token` signature is checked against the provider's published keys (JWKS), and its issuer, audience, nonce and expiry are checked too. The user is identified by the `sub` claim. When Lychee creates the account on first login, the username is the `nickname` claim, else `name`, else `email`.
 
-The driver is registered by the package's own auto-discovered service provider, so it has no entry in `EventServiceProvider.php`.
+The package is configured as its documentation describes, in its own published file `config/oidc.php`, not in `config/services.php`. Each entry of `connections` there is one issuer and becomes a Socialite driver named `{driver_prefix}{connection}`. Lychee sets `driver_prefix` to an empty string, so the `oidc` connection is the `oidc` driver and the `OIDC` case of `OauthProvidersType`. The package's auto-discovered service provider registers the drivers and copies each connection to `services.{driver}`, so there is no entry in `EventServiceProvider.php`.
+
+To offer a second issuer, add a connection to `config/oidc.php` (with its own env vars, and a `provider` key for the issuers the package knows: `entra`, `keycloak`, `auth0`, `okta`, `google`, `telegram`), then follow steps 2, 5 and 6 for it. Its name must differ from every provider of `config/services.php`.
 
 ## Internal Implementation Details
 

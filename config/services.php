@@ -157,13 +157,7 @@ return [
 		'instance_uri' => env('NEXTCLOUD_BASE_URI'),
 	],
 
-	// Any OpenID Connect provider: base_url is the issuer, /.well-known/openid-configuration is appended to it.
-	'openidconnect' => [
-		'client_id' => env('OIDC_CLIENT_ID'),
-		'client_secret' => env('OIDC_CLIENT_SECRET'),
-		'redirect' => env('OIDC_REDIRECT_URI', '/auth/openidconnect/redirect'),
-		'base_url' => env('OIDC_BASE_URL'),
-	],
+	// OpenID Connect issuers are the connections of config/oidc.php.
 
 	'pocketid' => [
 		'client_id' => env('POCKETID_CLIENT_ID'),

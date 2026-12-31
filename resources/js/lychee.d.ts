@@ -197,7 +197,7 @@ declare namespace App {
 			| "mastodon"
 			| "microsoft"
 			| "nextcloud"
-			| "openidconnect"
+			| "oidc"
 			| "pocketid"
 			| "keycloak";
 		export type OgImageAlbumSourceType = "header" | "cover";
