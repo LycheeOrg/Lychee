@@ -86,7 +86,8 @@ declare namespace App {
 			| "license"
 			| "map_provider"
 			| "currency"
-			| "password";
+			| "password"
+			| "site_image";
 		export type CountType = "taken_at" | "created_at";
 		export type CoverFitType = "cover" | "fit";
 		export type CullStatus = -1 | 0 | 1;
@@ -1385,6 +1386,7 @@ declare namespace App {
 					require_se: boolean;
 					order: number | null;
 					required_keys: string[];
+					preview_url: string | null;
 				};
 				export type ContactMessageResource = {
 					id: number;
@@ -1704,6 +1706,10 @@ declare namespace App {
 					readonly summary: string;
 					readonly cvss_score: number | null;
 					readonly cvss_vector: string | null;
+				};
+				export type SiteImageResource = {
+					value: string;
+					url: string;
 				};
 				export type SizeVariantResource = {
 					type: App.Enum.SizeVariantType;

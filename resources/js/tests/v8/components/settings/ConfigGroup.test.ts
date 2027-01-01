@@ -5,14 +5,18 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { mount, type VueWrapper } from "@vue/test-utils";
+import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import ConfigGroup from "@/v8/components/settings/ConfigGroup.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { useSettingsStore } from "@/stores/SettingsState";
+import { useSiteImagesStore } from "@/stores/SiteImagesState";
+import SiteImageService from "@/v8/services/site-image-service";
 import { config, stubs } from "./settingsStubs";
 
 vi.mock("laravel-vue-i18n", () => ({ trans: (key: string) => key }));
+vi.mock("@/v8/services/site-image-service", () => ({ default: { upload: vi.fn() } }));
+vi.mock("@/v8/composables/useAppToast", () => ({ useAppToast: () => ({ add: vi.fn() }) }));
 // The colour picker's Vue package imports its stylesheet, which Node cannot load.
 vi.mock("@dayflow/blossom-color-picker-vue", () => ({ BlossomColorPicker: { template: "<div />" } }));
 vi.mock("@/services/settings-service", () => ({ default: { getLanguages: vi.fn(() => Promise.resolve({ data: ["en", "de"] })) } }));
@@ -135,6 +139,144 @@ describe("ConfigGroup", () => {
 			expect(wrapper!.findAllComponents({ name: "PasswordField" })).toHaveLength(1);
 			expect(wrapper!.findAllComponents({ name: "OldField" })).toHaveLength(1);
 			expect((document.getElementById("gallery_password") as HTMLInputElement).type).toBe("password");
+		});
+	});
+
+	describe("site images (Feature 146, FR-146-07, S-146-14)", () => {
+		const MARKER = "site:abcdefghijklmnopqrstuvwx.png";
+
+		function logo(value: string, extra: Partial<Config> = {}) {
+			return config("site_logo", "site_image", value, extra);
+		}
+
+		function mountLogo(siteLogo = logo("")) {
+			return mountGroup({ configs: [siteLogo], allConfigs: [siteLogo] });
+		}
+
+		function thumbnail() {
+			return wrapper!.find(`img[alt="settings.site_image.preview"]`);
+		}
+
+		it("renders a site_image config as SiteImageField with the upload inside it, and OldField in Old settings style", () => {
+			const logoConfig = logo("");
+			mountGroup({ configs: [logoConfig, configs[2]], allConfigs: [logoConfig, configs[2]] });
+			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(1);
+			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(1);
+			expect(wrapper!.findAllComponents({ name: "SiteImageUpload" })).toHaveLength(1);
+			wrapper!.unmount();
+
+			useLycheeStateStore().is_old_style = true;
+			mountGroup({ configs: [logoConfig], allConfigs: [logoConfig] });
+			expect(wrapper!.findAllComponents({ name: "SiteImageUpload" })).toHaveLength(0);
+			expect(wrapper!.findAllComponents({ name: "OldField" })).toHaveLength(1);
+		});
+
+		it("puts the uploaded image into the field and shows it", async () => {
+			vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+			mountLogo();
+
+			wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "logo.png", { type: "image/png" }));
+			await flushPromises();
+
+			expect(wrapper!.emitted("filled")).toEqual([["site_logo", MARKER]]);
+			expect((document.getElementById("site_logo") as HTMLInputElement).value).toBe(MARKER);
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/new.png");
+			// The changed-field icon reverts the upload.
+			expect(wrapper!.find('[data-icon="lucide:circle-alert"]').exists()).toBe(true);
+		});
+
+		describe("a background whose source is a photo or an album (Q-146-10)", () => {
+			const MODES = "static|photo_id|random|latest_album_cover|random_from_album";
+			const pressed = (key: string) => row(key).querySelector("button[data-color='primary']")?.textContent?.trim();
+
+			function mountBackground(mode: string) {
+				const background = config("landing_background_landscape", "site_image", "");
+				const modeConfig = config("landing_background_landscape_mode", MODES, mode);
+				const settings = useSettingsStore();
+				const group = [modeConfig, background];
+				// As the Settings page does: every edit goes to the store.
+				return mountGroup({ configs: group, allConfigs: group, modified: settings.modified, onFilled: settings.update });
+			}
+
+			async function upload() {
+				vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+				wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "bg.png", { type: "image/png" }));
+				await flushPromises();
+			}
+
+			it("switches the source to URL with the upload, and the source field shows it as changed", async () => {
+				mountBackground("random_from_album");
+
+				await upload();
+
+				expect(wrapper!.emitted("filled")).toEqual([
+					["landing_background_landscape", MARKER],
+					["landing_background_landscape_mode", "static"],
+				]);
+				expect(pressed("landing_background_landscape_mode")).toBe("static");
+				expect(row("landing_background_landscape_mode").querySelector("[data-icon='lucide:circle-alert']")).not.toBeNull();
+			});
+
+			it("sends the URL source with the upload when it is URL already, so a source changed elsewhere meanwhile is overwritten", async () => {
+				mountBackground("static");
+
+				await upload();
+
+				expect(wrapper!.emitted("filled")).toEqual([
+					["landing_background_landscape", MARKER],
+					["landing_background_landscape_mode", "static"],
+				]);
+				expect(pressed("landing_background_landscape_mode")).toBe("static");
+				// Same as saved: not marked changed.
+				expect(row("landing_background_landscape_mode").querySelector("[data-icon='lucide:circle-alert']")).toBeNull();
+			});
+
+			it("leaves the source alone when typing, and for a key without a source", async () => {
+				mountBackground("photo_id");
+				await wrapper!.find("#landing_background_landscape").setValue("https://example.com/bg.jpg");
+				expect(wrapper!.emitted("filled")).toEqual([["landing_background_landscape", "https://example.com/bg.jpg"]]);
+				expect(pressed("landing_background_landscape_mode")).toBe("photo_id");
+				wrapper!.unmount();
+
+				vi.mocked(SiteImageService.upload).mockResolvedValueOnce({ data: { value: MARKER, url: "/uploads/site/new.png" } } as never);
+				mountLogo();
+				wrapper!.findComponent({ name: "FileUpload" }).vm.$emit("update:modelValue", new File(["png"], "logo.png", { type: "image/png" }));
+				await flushPromises();
+				expect(wrapper!.emitted("filled")).toEqual([["site_logo", MARKER]]);
+			});
+		});
+
+		it("shows the saved image from its preview_url", () => {
+			mountLogo(logo(MARKER, { preview_url: "/uploads/site/saved.png" }));
+
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/saved.png");
+		});
+
+		it("prefers the fresh preview_url of the saved value over the URL kept from its upload", () => {
+			useSiteImagesStore().urls[MARKER] = "/uploads/site/expired.png";
+			mountLogo(logo(MARKER, { preview_url: "/uploads/site/fresh.png" }));
+
+			expect(thumbnail().attributes("src")).toBe("/uploads/site/fresh.png");
+		});
+
+		it("shows a root-relative or relative path as the thumbnail", () => {
+			for (const value of ["/img/logo.png", "dist/cat.webp"]) {
+				wrapper?.unmount();
+				mountLogo(logo(value));
+				expect(thumbnail().attributes("src")).toBe(value);
+			}
+		});
+
+		it("shows a URL as the thumbnail and a placeholder for a photo ID or an empty value", async () => {
+			mountLogo(logo("https://example.com/logo.png"));
+			expect(thumbnail().attributes("src")).toBe("https://example.com/logo.png");
+
+			for (const value of ["abcdefghijklmnopqrstuvwx", ""]) {
+				wrapper!.unmount();
+				mountLogo(logo(value));
+				expect(thumbnail().exists()).toBe(false);
+				expect(wrapper!.find('[data-icon="lucide:image"]').exists()).toBe(true);
+			}
 		});
 	});
 
@@ -267,6 +409,7 @@ describe("ConfigGroup", () => {
 			{ name: "select options", config: config("default_license", "license", "none"), pending: "CC0", shown: selected },
 			{ name: "language", config: config("lang", "string", "en"), pending: "de", shown: selected },
 			{ name: "colour", config: config("c_color", "color", "#00A6F4"), pending: "#FF2056", shown: input },
+			{ name: "site image", config: config("site_logo", "site_image", "saved"), pending: "typed", shown: input },
 			{ name: "Old settings style", config: config("o_text", "string", "saved"), pending: "typed", oldStyle: true, shown: input },
 		];
 

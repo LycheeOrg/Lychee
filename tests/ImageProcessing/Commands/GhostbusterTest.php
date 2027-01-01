@@ -22,7 +22,9 @@ use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Models\Face;
 use App\Models\Track;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Constants\TestConstants;
@@ -217,6 +219,47 @@ class GhostbusterTest extends BaseApiWithDataTest
 
 		$this->assertKeptNextToAnOrphan('faces/ab/cd/abcdefghijklmnopqrstuvwx.jpg');
 		self::assertFalse(Storage::disk(StorageDiskType::LOCAL->value)->exists($without_face));
+	}
+
+	/**
+	 * Feature 146 (FR-146-12, S-146-12): a site image held by a setting is not an orphan.
+	 */
+	public function testKeepsSiteImages(): void
+	{
+		$name = 'abcdefghijklmnopqrstuvwx.png';
+		self::assertSame(1, DB::table('configs')->where('key', '=', 'site_logo')->update(['value' => 'site:' . $name]));
+
+		$this->assertKeptNextToAnOrphan('site/' . $name);
+	}
+
+	/**
+	 * Feature 146 (FR-146-12): a site image saved between the first check and the locked
+	 * second check stays, and the summary does not count it as deleted.
+	 */
+	public function testSiteImageSavedDuringTheRunIsNotCounted(): void
+	{
+		$name = 'abcdefghijklmnopqrstuvwx.png';
+		$disk = Storage::disk(StorageDiskType::LOCAL->value);
+		$disk->put('site/' . $name, 'saved meanwhile');
+		$disk->put('orphan-' . $name, 'orphan'); // outside site/: no transaction of its own
+		$saved = false;
+		Event::listen(TransactionBeginning::class, function () use ($name, &$saved): void {
+			if (!$saved) {
+				$saved = true;
+				DB::table('configs')->where('key', '=', 'site_logo')->update(['value' => 'site:' . $name]);
+			}
+		});
+
+		$this->artisan(self::COMMAND, [
+			'--dryrun' => 0,
+		])
+			->expectsOutput('1 files have been deleted.')
+			->assertSuccessful();
+
+		$kept = $disk->exists('site/' . $name);
+		$disk->delete('site/' . $name);
+		self::assertTrue($kept, 'the saved site image was removed');
+		self::assertFalse($disk->exists('orphan-' . $name), 'the orphan was kept');
 	}
 
 	/**

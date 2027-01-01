@@ -175,6 +175,13 @@
 						<StringField v-else-if="config.key === 'local_takestamp_video_formats'" :config="config" @filled="filled" @reset="reset" />
 						<SelectField v-else-if="config.key === 'watermark_position'" :config="config" @filled="filled" @reset="reset" />
 						<!-- Generic -->
+						<SiteImageField
+							v-else-if="config.type === 'site_image'"
+							:config="config"
+							@filled="filled"
+							@reset="reset"
+							@uploaded="uploaded"
+						/>
 						<PasswordField v-else-if="config.type === 'password'" :config="config" @filled="filled" @reset="reset" />
 						<StringField v-else-if="config.type.startsWith('string')" :config="config" @filled="filled" @reset="reset" />
 						<BoolField v-else-if="config.type === '0|1'" :config="config" @filled="filled" @reset="reset" />
@@ -225,6 +232,7 @@ import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
 import SelectOptionsField from "@/v8/components/forms/settings/SelectOptionsField.vue";
 import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 import OldField from "@/v8/components/forms/settings/OldField.vue";
+import SiteImageField from "@/v8/components/forms/settings/SiteImageField.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
 import { storeToRefs } from "pinia";
 import ColorField from "../forms/settings/ColorField.vue";
@@ -279,6 +287,14 @@ function reset(configKey: string) {
 
 function filled(key: string, value: string) {
 	emits("filled", key, value);
+}
+
+// An upload is a URL: a background's source goes to URL with it, also when it shows URL already, as another editor
+// may have changed the source since; else the landing page reads the upload as a photo or album ID (FR-146-07).
+function uploaded(key: string) {
+	if (props.allConfigs.some((c) => c.key === `${key}_mode`)) {
+		emits("filled", `${key}_mode`, "static");
+	}
 }
 
 // Prefers the not-yet-saved edit for a key (if any) over its last-saved value, so toggling a

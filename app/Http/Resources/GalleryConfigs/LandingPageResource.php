@@ -26,6 +26,7 @@ use App\Models\LandingLink;
 use App\Models\Photo;
 use App\Policies\AlbumQueryPolicy;
 use App\Policies\PhotoQueryPolicy;
+use App\Services\SiteImages;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use LycheeVerify\Verify;
@@ -74,6 +75,8 @@ class LandingPageResource extends Data
 	public int $meridian_contact_line_position;
 	public LandingLoginPosition $login_position;
 
+	private readonly SiteImages $site_images;
+
 	private const string FALLBACK_IMAGE = 'dist/cat.webp';
 
 	/** SE-only landing layouts. Non-SE requesters silently fall back to `classic`. */
@@ -86,6 +89,7 @@ class LandingPageResource extends Data
 	{
 		$this->footer = new FooterConfig();
 		$this->landing_page_enable = request()->configs()->getValueAsBool('landing_page_enable');
+		$this->site_images = resolve(SiteImages::class);
 
 		// Resolve dynamic backgrounds based on mode configs
 		$landscape_mode = request()->configs()->getValueAsEnum('landing_background_landscape_mode', LandingBackgroundModeType::class);
@@ -100,8 +104,8 @@ class LandingPageResource extends Data
 		$this->landing_title = request()->configs()->getValueAsString('landing_title');
 		$this->site_owner = request()->configs()->getValueAsString('site_owner');
 		$this->site_title = request()->configs()->getValueAsString('site_title');
-		$this->landing_logo = request()->configs()->getValueAsString('landing_logo');
-		$this->landing_header_logo = request()->configs()->getValueAsString('landing_header_logo');
+		$this->landing_logo = $this->site_images->url(request()->configs()->getValueAsString('landing_logo'));
+		$this->landing_header_logo = $this->site_images->url(request()->configs()->getValueAsString('landing_header_logo'));
 
 		$is_se_enabled = $this->isSeEnabled();
 
@@ -269,7 +273,7 @@ class LandingPageResource extends Data
 	 * Always returns a valid URL string - never throws exceptions.
 	 *
 	 * @param LandingBackgroundModeType|null $mode  The resolution mode enum
-	 * @param string                         $value The value to use (URL, photo ID, or album ID depending on mode)
+	 * @param string                         $value The value to use (URL, site image marker, photo ID, or album ID depending on mode)
 	 *
 	 * @return string The resolved URL or fallback image
 	 */
@@ -281,7 +285,7 @@ class LandingPageResource extends Data
 			}
 
 			return match ($mode) {
-				LandingBackgroundModeType::STATIC => $this->resolveStatic($value),
+				LandingBackgroundModeType::STATIC => $this->resolveStatic($this->site_images->url($value)),
 				LandingBackgroundModeType::PHOTO_ID => $this->resolvePhotoById($value),
 				LandingBackgroundModeType::RANDOM => $this->resolveRandomPhoto(),
 				LandingBackgroundModeType::LATEST_ALBUM_COVER => $this->resolveLatestAlbumCover(),

@@ -337,6 +337,9 @@ Route::post('/Settings::setConfigs', [Admin\SettingsController::class, 'setConfi
 Route::get('/Settings::getLanguages', [Admin\SettingsController::class, 'getLanguages']);
 Route::post('/Settings::setCSS', [Admin\SettingsController::class, 'setCSS']);
 Route::post('/Settings::setJS', [Admin\SettingsController::class, 'setJS']);
+Route::post('/Settings::uploadSiteImage', [Admin\SiteImageController::class, 'upload'])
+	->withoutMiddleware(['content_type:json'])
+	->middleware(['content_type:multipart']);
 
 /**
  * MAINTENANCE.

@@ -225,7 +225,8 @@ describe("v8 WatermarkPreview light/dark (Feature 140, FR-140-10, S-140-13)", ()
 		await flushPromises();
 
 		expect(sentConfigs(0).map((config) => config.key)).not.toContain("watermark_photo_id_dark");
-		expect(sentConfigs(0)).toContainEqual({ key: "watermark_photo_id", value: "light" });
+		// Nor the light id (Feature 146, FR-146-09).
+		expect(sentConfigs(0).map((config) => config.key)).not.toContain("watermark_photo_id");
 	});
 
 	it("sends the dark id once it changed, and only then", async () => {

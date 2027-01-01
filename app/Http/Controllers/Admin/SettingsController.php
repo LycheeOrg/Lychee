@@ -22,15 +22,18 @@ use App\Http\Requests\Settings\GetAllConfigsRequest;
 use App\Http\Requests\Settings\SetConfigsRequest;
 use App\Http\Requests\Settings\SetCSSSettingRequest;
 use App\Http\Requests\Settings\SetJSSettingRequest;
+use App\Http\Resources\Editable\EditableConfigResource;
 use App\Http\Resources\GalleryConfigs\SettingsConfig;
 use App\Http\Resources\Models\ConfigCategoryResource;
 use App\Jobs\RecomputeAllAlbumBucketsJob;
 use App\Jobs\RecomputeAllPhotoBucketsJob;
 use App\Models\ConfigCategory;
 use App\Models\Configs;
+use App\Services\SiteImages;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -200,7 +203,7 @@ class SettingsController extends Controller
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
-	public function getAll(GetAllConfigsRequest $request, DockerVersionInfo $docker_info): Collection
+	public function getAll(GetAllConfigsRequest $request, DockerVersionInfo $docker_info, SiteImages $site_images): Collection
 	{
 		$editable_configs = ConfigCategory::with([
 			'configs' => fn ($query) => $query
@@ -218,7 +221,7 @@ class SettingsController extends Controller
 				->when(config('features.v8') === true, fn ($q) => $q->whereNotIn('key', self::V7_CONFIGS)),
 		])->orderBy('order', 'asc')->get();
 
-		return ConfigCategoryResource::collect($editable_configs->filter(fn ($cat) => $cat->configs->isNotEmpty())->values());
+		return $editable_configs->filter(fn ($cat) => $cat->configs->isNotEmpty())->values()->map(fn (ConfigCategory $cat): ConfigCategoryResource => new ConfigCategoryResource($cat, $site_images));
 	}
 
 	/**
@@ -226,21 +229,18 @@ class SettingsController extends Controller
 	 *
 	 * @return Collection<int,ConfigCategoryResource>
 	 */
-	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info): Collection
+	public function setConfigs(SetConfigsRequest $request, DockerVersionInfo $docker_info, SiteImages $site_images): Collection
 	{
 		$configs = $request->editable_configs;
-		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
 
-		// First we take care of all the non-write-only configurations.
-		[$write_only_configs, $regular_configs] = $configs->partition(fn ($config): bool => in_array($config->key, $write_only_keys, true));
-		$regular_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => $config->value ?? '']));
+		// Feature 146 (FR-146-11): the update runs under the lock of the site image key rows.
+		$old_site_images = DB::transaction(function () use ($configs, $site_images): array {
+			$old_values = $site_images->lock();
+			$site_images->rejectMissingFiles($configs->pluck('value', 'key')->all(), $old_values);
+			$this->updateConfigs($configs);
 
-		// Then we handle the write-only configurations
-		// We clear the ones that needs clearing and hash the non-empty ones.
-		// An empty value reaches us as null (ConvertEmptyStringsToNull).
-		[$empty_write_only_configs, $non_empty_write_only_configs] = $write_only_configs->partition(fn ($config): bool => ($config->value ?? '') === '');
-		$empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => '']));
-		$non_empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => Hash::make($config->value)]));
+			return $old_values;
+		});
 
 		// Before any dispatch: a job running on the sync queue must read the
 		// new values.
@@ -255,7 +255,28 @@ class SettingsController extends Controller
 
 		TaggedRouteCacheUpdated::dispatch(CacheTag::SETTINGS);
 
-		return $this->getAll($request, $docker_info);
+		$site_images->release($old_site_images);
+
+		return $this->getAll($request, $docker_info, $site_images);
+	}
+
+	/**
+	 * @param Collection<int,EditableConfigResource> $configs
+	 */
+	private function updateConfigs(Collection $configs): void
+	{
+		$write_only_keys = Configs::query()->where('type_range', '=', ConfigType::PASSWORD->value)->pluck('key')->all();
+
+		// First we take care of all the non-write-only configurations.
+		[$write_only_configs, $regular_configs] = $configs->partition(fn ($config): bool => in_array($config->key, $write_only_keys, true));
+		$regular_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => $config->value ?? '']));
+
+		// Then we handle the write-only configurations
+		// We clear the ones that needs clearing and hash the non-empty ones.
+		// An empty value reaches us as null (ConvertEmptyStringsToNull).
+		[$empty_write_only_configs, $non_empty_write_only_configs] = $write_only_configs->partition(fn ($config): bool => ($config->value ?? '') === '');
+		$empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => '']));
+		$non_empty_write_only_configs->each(fn ($config) => Configs::query()->where('key', $config->key)->update(['value' => Hash::make($config->value)]));
 	}
 
 	/**

@@ -565,6 +565,7 @@ import SearchService from "@/services/search-service";
 import { useAppToast } from "@/v8/composables/useAppToast";
 import { useConfirmDialog } from "@/v8/composables/useConfirmDialog";
 import { useLycheeStateStore } from "@/stores/LycheeState";
+import { useSiteImagesStore } from "@/stores/SiteImagesState";
 import { useLtRorRtL } from "@/utils/Helpers";
 import type { TabsItem } from "@nuxt/ui";
 
@@ -573,6 +574,7 @@ const toast = useAppToast();
 const { confirm } = useConfirmDialog();
 const lycheeStore = useLycheeStateStore();
 lycheeStore.load();
+const siteImages = useSiteImagesStore();
 const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
 const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enabled.value);
 
@@ -671,8 +673,37 @@ watch(
 
 const baseline = ref<App.Http.Resources.GalleryConfigs.LandingPageResource | undefined>(undefined);
 
+function currentBackgrounds() {
+	return {
+		landscape: [draft.background_landscape_mode, draft.background_landscape],
+		portrait: [draft.background_portrait_mode, draft.background_portrait],
+	};
+}
+
+// As loaded or last saved.
+let savedBackgrounds = currentBackgrounds();
+
+/**
+ * A background goes with its mode, and only when one of the two changed: a value alone could land under a mode changed
+ * elsewhere, and an unchanged one could write back a site image replaced elsewhere since (Feature 146, FR-146-08).
+ */
+function backgroundConfigs(backgrounds: ReturnType<typeof currentBackgrounds>): App.Http.Resources.Editable.EditableConfigResource[] {
+	return (["landscape", "portrait"] as const).flatMap((orientation) => {
+		const [mode, value] = backgrounds[orientation];
+		const [savedMode, savedValue] = savedBackgrounds[orientation];
+		if (mode === savedMode && value === savedValue) {
+			return [];
+		}
+		return [
+			{ key: `landing_background_${orientation}_mode`, value: mode },
+			{ key: `landing_background_${orientation}`, value: value },
+		];
+	});
+}
+
 function loadSettings(): Promise<void> {
 	return SettingsService.getAll().then((response) => {
+		siteImages.rememberConfigs(response.data);
 		const category = response.data.find((c) => c.cat === "Mod Welcome");
 		if (!category) {
 			return;
@@ -765,11 +796,13 @@ function loadSettings(): Promise<void> {
 					break;
 			}
 		}
+		savedBackgrounds = currentBackgrounds();
 	});
 }
 
 function save(): void {
 	isSaving.value = true;
+	const backgrounds = currentBackgrounds();
 	SettingsService.setConfigs({
 		configs: [
 			{ key: "landing_layout", value: draft.landing_layout },
@@ -793,13 +826,11 @@ function save(): void {
 			{ key: "landing_meridian_explore_line_position", value: String(draft.meridian_explore_line_position) },
 			{ key: "landing_meridian_contact_line_position", value: String(draft.meridian_contact_line_position) },
 			{ key: "landing_login_position", value: draft.login_position },
-			{ key: "landing_background_landscape_mode", value: draft.background_landscape_mode },
-			{ key: "landing_background_landscape", value: draft.background_landscape },
-			{ key: "landing_background_portrait_mode", value: draft.background_portrait_mode },
-			{ key: "landing_background_portrait", value: draft.background_portrait },
+			...backgroundConfigs(backgrounds),
 		],
 	})
 		.then(() => {
+			savedBackgrounds = backgrounds;
 			toast.add({ severity: "success", summary: trans("toasts.success"), detail: trans("landing_config.saved"), life: 3000 });
 			loadBaseline();
 		})
@@ -919,6 +950,7 @@ const heroColorConfig = computed<App.Http.Resources.Models.ConfigResource>(() =>
 	require_se: false,
 	order: null,
 	required_keys: [],
+	preview_url: null,
 }));
 
 // Live preview

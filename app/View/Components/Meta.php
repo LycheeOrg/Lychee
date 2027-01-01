@@ -22,6 +22,7 @@ use App\Models\Extensions\BaseAlbum;
 use App\Models\Photo;
 use App\Models\SizeVariant;
 use App\Services\GalleryLockState;
+use App\Services\SiteImages;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -87,7 +88,7 @@ class Meta extends Component
 
 		$sm_card_image_url = request()->configs()->getValueAsString('sm_card_image_url');
 		$sm_card_image_url = $sm_card_image_url !== '' ? $sm_card_image_url : $this->landingBackgroundImage();
-		$this->image_url = $this->resolveSmCardImageUrl($sm_card_image_url);
+		$this->image_url = $this->resolveSmCardImageUrl(resolve(SiteImages::class)->url($sm_card_image_url));
 
 		// processing photo and album data
 		if (session()->has('access')) {

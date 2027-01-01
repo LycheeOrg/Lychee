@@ -20,9 +20,11 @@ namespace Tests\Unit\Actions\Diagnostics;
 
 use App\Actions\Diagnostics\Pipes\Checks\WatermarkerEnabledCheck;
 use App\Enum\MessageType;
+use App\Enum\StorageDiskType;
 use App\Models\Configs;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\AbstractTestCase;
 use Tests\Traits\RequireSE;
 
@@ -99,6 +101,36 @@ class WatermarkerDiagnosticTest extends AbstractTestCase
 
 		$this->assertCount(1, $result);
 		$this->assertEquals('Watermarker: the photo_id provided does not match any photo. Watermarking step will be skipped.', $result[0]->message);
+		$this->assertEquals(MessageType::ERROR, $result[0]->type);
+	}
+
+	/** Feature 146 (FR-146-06): a marker whose file exists is a valid watermark. */
+	public function testValidatePhotoIdAcceptsASiteImage(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		$name = str_repeat('a', 24) . '.png';
+		Storage::disk(StorageDiskType::LOCAL->value)->put('site/' . $name, 'png');
+		Configs::set('watermark_enabled', true);
+		Configs::set('imagick', true);
+		Configs::set('watermark_photo_id', 'site:' . $name);
+
+		$result = $this->watermarkerCheck->handle($this->data, $this->next);
+
+		$this->assertCount(0, $result);
+	}
+
+	/** Feature 146 (FR-146-06, S-146-10): a marker whose file is gone is an error. */
+	public function testValidatePhotoIdReportsAMissingSiteImage(): void
+	{
+		Storage::fake(StorageDiskType::LOCAL->value);
+		Configs::set('watermark_enabled', true);
+		Configs::set('imagick', true);
+		Configs::set('watermark_photo_id', 'site:' . str_repeat('a', 24) . '.png');
+
+		$result = $this->watermarkerCheck->handle($this->data, $this->next);
+
+		$this->assertCount(1, $result);
+		$this->assertEquals('Watermarker: the site image provided does not exist. Watermarking step will be skipped.', $result[0]->message);
 		$this->assertEquals(MessageType::ERROR, $result[0]->type);
 	}
 }

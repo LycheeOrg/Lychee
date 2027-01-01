@@ -16,6 +16,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 | ~~Q-146-08~~ | 146 | Medium | Site images page, a background whose source is a photo or an album: row shown without upload (A); an upload switches the source to URL (B); row left out (C) | Resolved (B; contributor 2026-12-28, spec FR-146-16, UI-146-05, S-146-20) | 2026-12-28 | 2026-12-28 |
 | ~~Q-146-09~~ | 146 | Medium | Site images page without SE: watermark rows hidden (A); shown but locked (B) | Resolved (B; contributor 2026-12-28, spec FR-146-17, UI-146-06, S-146-21) | 2026-12-28 | 2026-12-28 |
 | ~~Q-146-10~~ | 146 | Medium | All settings, an upload on a background whose source is a photo or an album: source left as it is, limit stated (A); source switched to URL as on the Site images page (B) | Resolved (B; contributor 2026-12-29, spec FR-146-07, S-146-14) | 2026-12-29 | 2026-12-29 |
+| ~~Q-146-11~~ | 146 | Medium | Maintainer suggestion (review 2026-12-31): the loading indicator, today `LOADING_INDICATOR_URL` in `.env`, as a site image setting: in this PR (A); in a follow-up PR after this one (B); not now (C) | Resolved (B; owner 2026-12-31, follow-up PR) | 2026-12-31 | 2026-12-31 |
 
 ## Question Details
 
@@ -46,6 +47,8 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 ### ~~Q-146-02~~ — How a setting points to a file
 
 **Outcome (contributor 2026-12-27): A.** A marker `site:<name>` in the existing string value, resolved by one service `App\Services\SiteImages`; photo IDs and URLs unchanged, no migration (FR-146-03, FR-146-05, FR-146-06, FR-146-10, DO-146-01 … DO-146-03; ADR-146-01).
+
+**Changed 2026-12-31 after maintainer review:** the eight keys now have a dedicated config type `site_image`, as in option C, instead of the key list of option A; the marker in the string value stays.
 
 **Context.** The keys are plain `string` configs (`configs.value`, 200 characters). `Meta::resolveSmCardImageUrl()` already tells photo IDs (24 characters) from URLs (`://` or a leading `/`); the other readers pass the value through or, for the backgrounds, use the mode config. `ConfigValueRule` checks values by `type_range` only. The landing backgrounds have their own mode config (`landing_background_*_mode`, `LandingBackgroundModeType`).
 
@@ -146,7 +149,7 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 **Context.** The logos and the card are edited in Settings › All settings (`ConfigGroup.vue`, `StringField.vue`); the backgrounds in the landing page editor (`LandingBackgroundField.vue`); the watermarks on the watermark page (`WatermarkPreview.vue`) and in All settings. No v8 view uses `UFileUpload` yet; the existing uploads use a hidden native input (`AlbumTracks.vue`).
 
 **Option A (recommended): an upload button next to each field.**
-- Idea: `SiteImageField.vue` in All settings (chosen by `is_site_image`), plus the same button in `LandingBackgroundField.vue` (static mode) and `WatermarkPreview.vue`. Nuxt UI `UFileUpload` whose default slot renders a `UButton` calling the slot's `open()`.
+- Idea: `SiteImageField.vue` in All settings (chosen by the config type `site_image`), plus the same button in `LandingBackgroundField.vue` (static mode) and `WatermarkPreview.vue`. Nuxt UI `UFileUpload` whose default slot renders a `UButton` calling the slot's `open()`.
 - Spec impact: FR-146-07 … FR-146-09, FR-146-13, UI-146-01 … 03.
 - Pros: ✅ the image is set where the admin already looks; ✅ the existing save flow, preview and changed-field revert keep working.
 - Cons: ❌ three places to wire (one service, one shared button markup).
@@ -240,3 +243,25 @@ Open questions for [Feature 146](spec.md). Log every high- and medium-impact que
 - Spec impact: FR-146-07, S-146-14, T-146-11, T-146-12.
 - Pros: ✅ the landing page shows what was uploaded; ✅ same as the Site images page.
 - Cons: ❌ the landing page no longer shows the photo or album it showed before (visible in the mode field before Save); ❌ the mode field has to follow an edit made by another field.
+
+### ~~Q-146-11~~ — The loading indicator as a site image setting
+
+**Outcome (owner 2026-12-31): B.** A follow-up PR after this one, on top of the `site_image` config type.
+
+**Context.** The maintainer's review of the implementation PR (2026-12-31) suggests a setting for the loading indicator, which `config/features.php` reads from `LOADING_INDICATOR_URL` in `.env` today (used in `Meta.php` with SE only). As a site image setting it could be uploaded on the Site images page like the logos.
+
+**Option A: in this PR.**
+- Idea: a new SE key `loading_indicator_url` of the site image type; `Meta.php` uses it and falls back to `LOADING_INDICATOR_URL` when empty.
+- Spec impact: FR-146-14 (nine rows), a new FR for the key, S-146 scenarios, migration, T-146 tasks.
+- Pros: ✅ one PR, as the maintainer wrote "while we are at it".
+- Cons: ❌ the PR grows while it is under review; ❌ two places for one value until `.env` is dropped.
+
+**Option B (recommended): in a follow-up PR after this one.**
+- Idea: same change, on top of the merged site image type.
+- Spec impact: a small follow-up spec change.
+- Pros: ✅ this PR stays on the review points; ✅ reuses the new type and field as they are merged.
+- Cons: ❌ a second review round.
+
+**Option C: not now.**
+- Pros: ✅ nothing to build.
+- Cons: ❌ the maintainer's suggestion waits.

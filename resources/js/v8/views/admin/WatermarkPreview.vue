@@ -26,15 +26,20 @@
 								v-model="watermarkPhotoId"
 								:placeholder="$t('watermark.preview.watermark_photo_id_placeholder')"
 								class="flex-1 text-sm"
+								:ui="{ trailing: 'pe-1' }"
 								@keydown.enter="loadWatermarkImage"
-							/>
+							>
+								<template #trailing>
+									<SiteImageUpload @uploaded="(image) => uploaded(image, 'light')" />
+								</template>
+							</UInput>
 							<UTooltip :text="$t('watermark.preview.load')">
 								<UButton
 									icon="lucide:refresh-cw"
 									color="neutral"
 									variant="ghost"
 									:aria-label="$t('watermark.preview.load')"
-									@click="loadWatermarkImage"
+									@click="refresh(watermarkPhotoId, loadWatermarkImage)"
 								/>
 							</UTooltip>
 						</div>
@@ -50,15 +55,20 @@
 								v-model="watermarkPhotoIdDark"
 								:placeholder="$t('watermark.preview.watermark_photo_id_placeholder')"
 								class="flex-1 text-sm"
+								:ui="{ trailing: 'pe-1' }"
 								@keydown.enter="loadDarkWatermarkImage"
-							/>
+							>
+								<template #trailing>
+									<SiteImageUpload @uploaded="(image) => uploaded(image, 'dark')" />
+								</template>
+							</UInput>
 							<UTooltip :text="$t('watermark.preview.load')">
 								<UButton
 									icon="lucide:refresh-cw"
 									color="neutral"
 									variant="ghost"
 									:aria-label="$t('watermark.preview.load')"
-									@click="loadDarkWatermarkImage"
+									@click="refresh(watermarkPhotoIdDark, loadDarkWatermarkImage)"
 								/>
 							</UTooltip>
 						</div>
@@ -417,9 +427,12 @@ import { useAppToast } from "@/v8/composables/useAppToast";
 import SettingsService from "@/services/settings-service";
 import ModerationService from "@/services/moderation-service";
 import { chooseTone, meanLuma } from "@/v8/utils/watermarkTone";
+import SiteImageUpload from "@/v8/components/forms/settings/SiteImageUpload.vue";
+import { isSiteImage, useSiteImagesStore } from "@/stores/SiteImagesState";
 
 const lycheeStore = useLycheeStateStore();
 const toast = useAppToast();
+const siteImages = useSiteImagesStore();
 const { is_se_enabled, is_se_preview_enabled } = storeToRefs(lycheeStore);
 
 const isSeAvailable = computed(() => is_se_enabled.value || is_se_preview_enabled.value);
@@ -431,6 +444,8 @@ const watermarkPhotoId = ref("");
 const watermarkPhotoIdDark = ref("");
 // Sent on Save only when changed: changing it flushes every cached photo listing (FR-140-09).
 const loadedPhotoIdDark = ref("");
+// Sent on Save only when changed: the page left open must not write back a site image replaced elsewhere since (FR-146-09).
+const loadedPhotoId = ref("");
 const watermarkAutoColor = ref(false);
 const watermarkDarkThreshold = ref(55);
 const watermarkSize = ref(50);
@@ -630,6 +645,13 @@ function loadOriginal(photoId: string, imageUrl: Ref<string | null>, loadError: 
 		return;
 	}
 
+	// A site image is no photo: it shows the URL the page knows for it (FR-146-09).
+	if (isSiteImage(id)) {
+		imageUrl.value = siteImages.urls[id] ?? null;
+		loadError.value = imageUrl.value === null;
+		return;
+	}
+
 	loadError.value = false;
 	ModerationService.getPhoto(id)
 		.then((resp) => {
@@ -658,6 +680,27 @@ function loadWatermarkImage() {
 
 function loadDarkWatermarkImage() {
 	loadOriginal(watermarkPhotoIdDark.value, darkWatermarkImageUrl, darkWatermarkLoadError);
+}
+
+/** A saved site image's URL may be a temporary S3 link: refresh takes a fresh one first; an unsaved upload keeps its URL (FR-146-09). */
+function refresh(photoId: string, load: () => void) {
+	if (!isSiteImage(photoId.trim())) {
+		load();
+		return;
+	}
+	SettingsService.getAll()
+		.then((resp) => siteImages.rememberConfigs(resp.data))
+		.finally(load);
+}
+
+function uploaded(image: App.Http.Resources.Models.SiteImageResource, tone: "light" | "dark") {
+	if (tone === "dark") {
+		watermarkPhotoIdDark.value = image.value;
+		loadDarkWatermarkImage();
+		return;
+	}
+	watermarkPhotoId.value = image.value;
+	loadWatermarkImage();
 }
 
 /** A format the browser cannot decode (e.g. JPEG XL) fails like a missing image instead of showing a broken one. */
@@ -708,10 +751,12 @@ function save() {
 	saving.value = true;
 	const darkId = watermarkPhotoIdDark.value.trim();
 	const dark = darkId !== loadedPhotoIdDark.value ? [{ key: "watermark_photo_id_dark", value: darkId }] : [];
+	const lightId = watermarkPhotoId.value.trim();
+	const light = lightId !== loadedPhotoId.value ? [{ key: "watermark_photo_id", value: lightId }] : [];
 	SettingsService.setConfigs({
 		configs: [
 			...dark,
-			{ key: "watermark_photo_id", value: watermarkPhotoId.value.trim() },
+			...light,
 			{ key: "watermark_size", value: String(watermarkSize.value) },
 			{ key: "watermark_opacity", value: String(watermarkOpacity.value) },
 			{ key: "watermark_position", value: watermarkPosition.value },
@@ -724,6 +769,7 @@ function save() {
 	})
 		.then(() => {
 			loadedPhotoIdDark.value = darkId;
+			loadedPhotoId.value = lightId;
 			toast.add({ severity: "success", summary: trans("watermark.preview.saved"), life: 3000 });
 		})
 		.catch((e) => {
@@ -737,6 +783,7 @@ function save() {
 function loadSettings() {
 	SettingsService.getAll().then((resp) => {
 		const allCategories = resp.data as App.Http.Resources.Models.ConfigCategoryResource[];
+		siteImages.rememberConfigs(allCategories);
 		const watermarkerCat = allCategories.find((c) => c.cat === "Mod Watermarker");
 		if (!watermarkerCat) {
 			return;
@@ -744,6 +791,7 @@ function loadSettings() {
 		watermarkerCat.configs.forEach((config) => {
 			if (config.key === "watermark_photo_id") {
 				watermarkPhotoId.value = config.value ?? "";
+				loadedPhotoId.value = watermarkPhotoId.value;
 				if (watermarkPhotoId.value) {
 					loadWatermarkImage();
 				}

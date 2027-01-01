@@ -16,8 +16,11 @@
 
 namespace Tests\Feature_v2\LandingPageResource;
 
+use App\Enum\LandingBackgroundModeType;
+use App\Enum\StorageDiskType;
 use App\Models\Configs;
 use App\Models\LandingLink;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature_v2\Base\BaseApiWithDataTest;
 use Tests\Traits\RequiresEmptyLandingLinks;
 
@@ -30,6 +33,7 @@ class LandingPageContentTest extends BaseApiWithDataTest
 	private const KEYS = [
 		'landing_intro_screen_enabled', 'landing_hero_text_position', 'landing_hero_text_color',
 		'landing_hero_text_opacity', 'landing_about_enabled', 'landing_about_text', 'landing_cta_text',
+		'landing_logo', 'landing_header_logo', 'landing_background_landscape', 'landing_background_landscape_mode',
 	];
 
 	protected function setUp(): void
@@ -98,5 +102,22 @@ class LandingPageContentTest extends BaseApiWithDataTest
 		$response->assertJsonCount(2, 'links');
 		$response->assertJsonPath('links.0.label', 'First');
 		$response->assertJsonPath('links.1.label', 'Second');
+	}
+
+	/** Feature 146 (FR-146-05, S-146-08): a site image marker gives the URL of its file. */
+	public function testSiteImageMarkersGiveTheFileUrl(): void
+	{
+		$name = str_repeat('a', 24) . '.png';
+		Configs::set('landing_logo', 'site:' . $name);
+		Configs::set('landing_header_logo', 'site:' . $name);
+		Configs::set('landing_background_landscape_mode', LandingBackgroundModeType::STATIC->value);
+		Configs::set('landing_background_landscape', 'site:' . $name);
+
+		$response = $this->getJson('LandingPage');
+		$this->assertOk($response);
+		$url = Storage::disk(StorageDiskType::LOCAL->value)->url('site/' . $name);
+		$response->assertJsonPath('landing_logo', $url);
+		$response->assertJsonPath('landing_header_logo', $url);
+		$response->assertJsonPath('landing_background_landscape', $url);
 	}
 }

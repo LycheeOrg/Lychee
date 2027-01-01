@@ -18,6 +18,7 @@ use App\Exceptions\ModelDBException;
 use App\Models\Builders\ConfigsBuilder;
 use App\Models\Extensions\ThrowsConsistentExceptions;
 use App\Repositories\ConfigManager;
+use App\Services\SiteImages;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Safe\Exceptions\PcreException;
@@ -112,6 +113,9 @@ class Configs extends Model
 		switch ($this->type_range) {
 			case ConfigType::STRING->value:
 			case ConfigType::DISABLED->value:
+				break;
+			case ConfigType::SITE_IMAGE->value:
+				$message = $this->siteImageMarkerMessage($candidate_value ?? '', $message_template);
 				break;
 			case ConfigType::COLOR->value:
 				$candidate = $candidate_value ?? '';
@@ -209,6 +213,18 @@ class Configs extends Model
 		}
 
 		return $message;
+	}
+
+	/**
+	 * A site image config holds a photo ID, a URL or a valid marker, never another `site:` value (Feature 146, FR-146-03).
+	 */
+	private function siteImageMarkerMessage(string $candidate_value, string $message_template): string
+	{
+		if (!SiteImages::isMarker($candidate_value)) {
+			return '';
+		}
+
+		return preg_match(SiteImages::MARKER_PATTERN, $candidate_value) === 1 ? '' : sprintf($message_template, 'a photo ID, a URL or a site image');
 	}
 
 	/**

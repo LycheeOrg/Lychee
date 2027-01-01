@@ -7,6 +7,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import SettingsService from "@/services/settings-service";
+import { isSiteImage } from "@/stores/SiteImagesState";
 
 type ConfigCategory = App.Http.Resources.Models.ConfigCategoryResource;
 
@@ -55,11 +56,14 @@ export const useSettingsStore = defineStore("settings-store", () => {
 	function applyConfigs(stored: ConfigCategory[]) {
 		configs.value = stored;
 		hash.value = Math.random().toString(16).substring(2, 12);
-		// A stored value is no longer pending; a password's stored value never reaches the page, so its edits stay.
+		// A stored value is no longer pending; a password's stored value never reaches the page, so its edits stay, and so does
+		// the source beside a pending site image marker, which an upload set and Save sends with it (FR-146-07).
 		const values = new Map(
 			stored.flatMap((c) => c.configs.filter((config) => config.type !== "password").map((config) => [config.key, config.value])),
 		);
-		modified.value = modified.value.filter((e) => values.get(e.key) !== e.value);
+		const unsaved = modified.value.filter((e) => values.get(e.key) !== e.value);
+		const sources = new Set(unsaved.filter((e) => isSiteImage(e.value ?? "")).map((e) => `${e.key}_mode`));
+		modified.value = modified.value.filter((e) => unsaved.includes(e) || sources.has(e.key));
 	}
 
 	function load(): Promise<void> {

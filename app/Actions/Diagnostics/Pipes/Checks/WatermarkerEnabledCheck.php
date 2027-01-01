@@ -13,6 +13,7 @@ use App\DTO\DiagnosticData;
 use App\Enum\SizeVariantType;
 use App\Models\SizeVariant;
 use App\Repositories\ConfigManager;
+use App\Services\SiteImages;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -22,6 +23,7 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 {
 	public function __construct(
 		private ConfigManager $config_manager,
+		private SiteImages $site_images,
 	) {
 	}
 
@@ -89,6 +91,19 @@ readonly class WatermarkerEnabledCheck implements DiagnosticPipe
 				self::class,
 				[]
 			);
+
+			return;
+		}
+
+		// Feature 146 (FR-146-06): a site image marker names a file, not a photo.
+		if (SiteImages::isMarker($watermark_photo_id)) {
+			if ($this->site_images->file($watermark_photo_id)?->exists() !== true) {
+				$data[] = DiagnosticData::error(
+					'Watermarker: the site image provided does not exist. Watermarking step will be skipped.',
+					self::class,
+					[]
+				);
+			}
 
 			return;
 		}

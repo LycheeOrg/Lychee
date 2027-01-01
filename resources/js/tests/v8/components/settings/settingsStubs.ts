@@ -22,6 +22,7 @@ export function config(key: string, type: string, value: string, extra: Partial<
 		require_se: false,
 		order: null,
 		required_keys: [],
+		preview_url: null,
 		...extra,
 	};
 }
@@ -40,7 +41,7 @@ const inputStub = {
 	props: ["modelValue"],
 	emits: ["update:modelValue"],
 	template:
-		'<span><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
+		'<span><slot name="leading" /><input v-bind="$attrs" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" /><slot name="trailing" /></span>',
 };
 const inputNumberStub = { props: ["modelValue"], template: '<input type="number" :value="modelValue" />' };
 // Shows the selected value: a string, or the `value` of a selected option object.
@@ -63,6 +64,12 @@ const inputPasswordStub = {
 const slotStub = { template: "<span><slot /></span>" };
 // Iconify hides its icons from assistive technology.
 const iconStub = { props: ["name"], template: '<i aria-hidden="true" :data-icon="name" />' };
+// Renders the trigger in its default slot; a test picks a file by emitting `update:modelValue` (Feature 146).
+const fileUploadStub = {
+	name: "FileUpload",
+	props: ["modelValue", "accept"],
+	template: '<div :data-accept="accept"><slot :open="() => {}" /></div>',
+};
 const emptyStub = { props: ["icon", "title"], template: '<div data-empty :data-icon="icon">{{ title }}</div>' };
 
 export const stubs = {
@@ -91,5 +98,7 @@ export const stubs = {
 	UEmpty: emptyStub,
 	Empty: emptyStub,
 	InputPassword: inputPasswordStub,
+	UFileUpload: fileUploadStub,
+	FileUpload: fileUploadStub,
 	SETag: true,
 };

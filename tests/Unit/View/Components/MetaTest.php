@@ -234,6 +234,32 @@ class MetaTest extends AbstractTestCase
 		self::assertSame('https://cdn.example.com/img.jpg', $meta->image_url);
 	}
 
+	/** Feature 146 (FR-146-05, S-146-08): a site image marker gives the URL of its file, without a photo lookup. */
+	public function testSmCardImageUrlWithSiteImageMarker(): void
+	{
+		$name = str_repeat('b', 24) . '.jpg';
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('site:' . $name);
+
+		$meta = $this->buildMeta();
+
+		self::assertSame(Storage::disk(StorageDiskType::LOCAL->value)->url('site/' . $name), $meta->image_url);
+	}
+
+	/** Feature 146 (FR-146-05): the fallback to the landing background resolves a marker too. */
+	public function testSmCardImageUrlFallsBackToALandingBackgroundMarker(): void
+	{
+		$name = str_repeat('c', 24) . '.png';
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('sm_card_image_url')->andReturn('');
+		$this->config_manager->shouldReceive('getValueAsString')
+			->with('landing_background_landscape')->andReturn('site:' . $name);
+
+		$meta = $this->buildMeta();
+
+		self::assertSame(Storage::disk(StorageDiskType::LOCAL->value)->url('site/' . $name), $meta->image_url);
+	}
+
 	public function testBaseUrlWithMatchingDirUrl(): void
 	{
 		$base = url('/');

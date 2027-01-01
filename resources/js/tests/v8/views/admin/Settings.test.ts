@@ -687,6 +687,114 @@ describe("v8 Settings", () => {
 		});
 	});
 
+	describe("the source an upload sets beside a background (FR-146-07, S-146-14)", () => {
+		const MARKER = "site:0123456789abcdef.jpg";
+		const MODE_RANGE = "static|photo_id|random|latest_album_cover|random_from_album";
+		const pressed = (key: string) => rowOf(key).querySelector("button[data-color='primary']")?.textContent?.trim();
+
+		function withBackgrounds(mode: string, landscape = "", portrait = "") {
+			return [
+				...freshConfigs(),
+				category(
+					"Landing",
+					[
+						config("landing_background_landscape", "string", landscape),
+						config("landing_background_landscape_mode", MODE_RANGE, mode),
+						config("landing_background_portrait", "string", portrait),
+						config("landing_background_portrait_mode", MODE_RANGE, mode),
+					],
+					30,
+				),
+			];
+		}
+
+		/** A write from General, as it sends it; its reload brings the stored source `reloaded`, another editor's. */
+		async function generalWrite(reloaded: string, landscape = "") {
+			vi.mocked(SettingsService.setConfigs).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds(reloaded, landscape) } as never);
+			await useSettingsStore().write([{ key: "nsfw_visible", value: "1" }], () =>
+				SettingsService.setConfigs({ configs: [{ key: "nsfw_visible", value: "1" }] }).then((r) => r.data),
+			);
+			await flushPromises();
+		}
+
+		it("keeps the upload's URL source pending through a reload, shows it as changed and sends it with the marker", async () => {
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			await mountSettings("Landing");
+			// What an upload in All settings fills (ConfigGroup.test.ts): the marker and `static`, the saved source here.
+			useSettingsStore().update("landing_background_landscape", MARKER);
+			useSettingsStore().update("landing_background_landscape_mode", "static");
+
+			await generalWrite("random_from_album");
+
+			expect(pressed("landing_background_landscape_mode")).toBe("static");
+			expect(hasResetIcon("landing_background_landscape_mode")).toBe(true);
+			await clickSave();
+			expect(SettingsService.setConfigs).toHaveBeenLastCalledWith({
+				configs: [
+					{ key: "landing_background_landscape", value: MARKER },
+					{ key: "landing_background_landscape_mode", value: "static" },
+				],
+			});
+		});
+
+		it("keeps no source once it is reverted, and none for a typed marker", async () => {
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			await mountSettings("Landing");
+			useSettingsStore().update("landing_background_landscape", MARKER);
+			useSettingsStore().update("landing_background_landscape_mode", "static");
+			useSettingsStore().revert("landing_background_landscape_mode");
+			useSettingsStore().update("landing_background_portrait", MARKER);
+
+			await generalWrite("random_from_album");
+
+			expect(pressed("landing_background_landscape_mode")).toBe("random_from_album");
+			expect(hasResetIcon("landing_background_landscape_mode")).toBe(false);
+			await clickSave();
+			expect(SettingsService.setConfigs).toHaveBeenLastCalledWith({
+				configs: [
+					{ key: "landing_background_landscape", value: MARKER },
+					{ key: "landing_background_portrait", value: MARKER },
+				],
+			});
+		});
+		it("drops a marker the reload returns as stored, and the source beside it with it (FR-139-17)", async () => {
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			await mountSettings("Landing");
+			useSettingsStore().update("landing_background_landscape", MARKER);
+			useSettingsStore().update("landing_background_landscape_mode", "static");
+
+			await generalWrite("static", MARKER);
+
+			expect(useSettingsStore().modified).toEqual([]);
+			expect(saveButton()).toBeUndefined();
+		});
+
+		it("keeps a source that differs from the reload once the marker is stored: the upload's and one picked after it", async () => {
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("photo_id") } as never);
+			await mountSettings("Landing");
+			useSettingsStore().update("landing_background_landscape", MARKER);
+			useSettingsStore().update("landing_background_landscape_mode", "static");
+			useSettingsStore().update("landing_background_portrait", MARKER);
+			useSettingsStore().update("landing_background_portrait_mode", "random");
+
+			// Another editor saved both markers, under `random_from_album`.
+			vi.mocked(SettingsService.setConfigs).mockResolvedValueOnce({ data: withBackgrounds("static") } as never);
+			vi.mocked(SettingsService.getAll).mockResolvedValueOnce({ data: withBackgrounds("random_from_album", MARKER, MARKER) } as never);
+			await useSettingsStore().write([{ key: "nsfw_visible", value: "1" }], () =>
+				SettingsService.setConfigs({ configs: [{ key: "nsfw_visible", value: "1" }] }).then((r) => r.data),
+			);
+			await flushPromises();
+
+			expect(useSettingsStore().modified).toEqual([
+				{ key: "landing_background_landscape_mode", value: "static" },
+				{ key: "landing_background_portrait_mode", value: "random" },
+			]);
+			expect(pressed("landing_background_landscape_mode")).toBe("static");
+			expect(hasResetIcon("landing_background_landscape_mode")).toBe(true);
+		});
+	});
+
 	describe("one write at a time (FR-139-18, DO-139-05, S-139-30)", () => {
 		type Answer = { data: App.Http.Resources.Models.ConfigCategoryResource[] };
 
