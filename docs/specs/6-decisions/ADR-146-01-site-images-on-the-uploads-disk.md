@@ -1,7 +1,7 @@
 # ADR-146-01: Site images in `site/` on the uploads disk, referenced by a `site:` marker in the setting
 
 - **Status:** Accepted
-- **Date:** 2026-12-27
+- **Date:** 2026-12-27 (Decision 3 and 4 changed 2026-12-31)
 - **Related features/specs:** Feature 146 (docs/specs/4-architecture/features/146-site-images/spec.md)
 - **Related open questions:** Q-146-01, Q-146-02
 
@@ -15,14 +15,16 @@ Constraints found in the code:
 - `public/dist/` (the `dist` disk of `user.css`) is not a volume in the official `docker-compose.yaml`.
 - The settings are plain `string` configs; `Meta` already tells photo IDs from URLs, the other readers pass the value through or use the background mode config.
 
-Affected modules: a new service and enum, the settings API (one upload route, `setConfigs`, `ConfigResource`), five readers (`InitConfig`, `LandingPageResource`, `Meta`, `Watermarker`, `WatermarkerEnabledCheck`), `Ghostbuster`, three v8 editors.
+Affected modules: a new service and config type, the settings API (one upload route, `setConfigs`, `ConfigResource`), five readers (`InitConfig`, `LandingPageResource`, `Meta`, `Watermarker`, `WatermarkerEnabledCheck`), `Ghostbuster`, three v8 editors.
 
 ## Decision
 
 1. Uploaded files are stored as `site/<name>` on the active upload disk (`s3` with `use-s3`, else `images`). `<name>` is 24 random URL-safe characters plus `png`, `jpg` or `webp` from the detected type.
 2. A setting points to an uploaded file with the value `site:<name>`. A value is a marker only if it matches `/\Asite:[A-Za-z0-9_-]{24}\.(png|jpg|webp)\z/`. Photo IDs and URLs stay valid as they are; no data migration.
-3. One service, `App\Services\SiteImages`, is the only code that turns a marker into a URL (disk URL, or `UrlGenerator::getAwsUrl()` on S3) or a file, and the only code that deletes one. Every reader passes the value through it. `App\Enum\SiteImageKey` lists the keys that may hold a marker.
-4. `Ghostbuster::isInUse()` treats a file under `site/` as in use when a site image key holds its marker (one lookup on the `configs.key` index).
+3. One service, `App\Services\SiteImages`, is the only code that turns a marker into a URL (disk URL, or `UrlGenerator::getAwsUrl()` on S3) or a file, and the only code that deletes one. Every reader passes the value through it. The settings that take an image have their own config type, `site_image` (`App\Enum\ConfigType::SITE_IMAGE`, set on the eight keys by a migration); only they may hold a marker. Their values stay strings: a photo ID, a URL or a marker.
+4. `Ghostbuster::isInUse()` treats a file under `site/` as in use when a `site_image` config holds its marker (one query on `configs`).
+
+_Changed 2026-12-31 after maintainer review:_ the keys were first listed in an enum (`App\Enum\SiteImageKey`) on plain `string` configs; the config type replaces that list (Q-146-02 C, for the type only, the marker stays).
 
 ## Consequences
 
@@ -33,7 +35,8 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 - Upload backups cover the files.
 
 ### Negative
-- A string convention instead of a type or a table; each reader must call the service.
+- The marker is a string convention instead of a table; each reader must call the service.
+- A migration changes `type_range` of eight keys. The landing backgrounds have the type although they hold a photo or album ID in some modes.
 - Rolling back to a release without this feature needs care: an older Ghostbuster removes `site/` files as orphans, and clearing the settings deletes them. So the upgrade notes say to copy `site/` from the uploads disk first, then clear the site image settings, then roll back (plan, T-146-17). Without SE (for example after the licence ran out) the watermark keys cannot be changed, in the UI or through the API (`ConfigKeyRequireSupportRule`); their markers can stay, since the older Watermarker skips an unknown photo ID and the copy of `site/` keeps the files.
 - The marker does not name the disk: switching `use-s3` on after uploading breaks the links until the images are uploaded again.
 - Ghostbuster must know one more folder.
@@ -43,7 +46,7 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 - Q-146-01 B, `public/dist/`: no Ghostbuster change, but lost on container updates in Docker, local only, not in upload backups.
 - Q-146-01 C, a new disk `site-images`: apart from photos, but one more disk to configure, mount, back up and set up for S3.
 - Q-146-02 B, a `site_images` table: stores the disk per file, but a table and a query per read for at most eight files.
-- Q-146-02 C, a new config type `site_image`: field and validation follow the type, but a migration of eight keys, and the landing backgrounds also hold album IDs in some modes.
+- A key list in code on plain `string` configs (first decision, replaced 2026-12-31): no migration, but a second list beside the settings table.
 
 ## Security / Privacy Impact
 
@@ -54,7 +57,7 @@ Affected modules: a new service and enum, the settings API (one upload route, `s
 ## Operational Impact
 
 - Files sit in `uploads/site/` (or the bucket's `site/` prefix) next to the photos and are backed up with them.
-- Ghostbuster gains one indexed lookup per file under `site/`.
+- Ghostbuster gains one `configs` query per file under `site/`.
 - A replaced image is deleted on save; a failed delete is logged as a warning and left for Ghostbuster.
 
 ## Links

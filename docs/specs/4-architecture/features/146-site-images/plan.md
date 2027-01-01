@@ -1,7 +1,7 @@
 # Feature Plan 146 – Site Images
 
 _Linked specification:_ [spec.md](spec.md)  
-_Status:_ Testing – I1 … I6 done, browser check passed (T-146-16); the rollback note for the upgrade docs (T-146-17) is LycheeOrg/LycheeOrg.github.io#392  
+_Status:_ Testing – I1 … I6 done, browser check passed (T-146-16); the rollback note for the upgrade docs (T-146-17) is LycheeOrg/LycheeOrg.github.io#392; maintainer review of 2026-12-31 applied (T-146-18)  
 _Last updated:_ 2026-12-31
 
 > Guardrail: Keep this plan traceable back to the governing spec. Reference FR/NFR/Scenario IDs from `spec.md` where relevant, log any new high- or medium-impact questions in the feature's [open-questions.md](open-questions.md), and assume clarifications are resolved only when the spec’s normative sections (requirements/NFR/behaviour/telemetry) and, where applicable, ADRs under `docs/specs/6-decisions/` have been updated.
@@ -14,8 +14,8 @@ An admin uploads the watermarks, logos, landing backgrounds and social media car
 - **Out of scope:** N1 … N5 (v7, SVG/GIF/AVIF and image editing, a media library, other image settings, moving existing settings).
 
 ## Dependencies & Interfaces
-- Backend: `app/Enum/` (new `SiteImageKey`), `app/Services/` (new `SiteImages`), `app/Http/Requests/Settings/` (new `UploadSiteImageRequest`), `app/Http/Controllers/Admin/` (new `SiteImageController`), `app/Http/Resources/Models/` (new `SiteImageResource`, `ConfigResource`), `routes/api_v2.php`, `app/Http/Controllers/Admin/SettingsController.php` (`setConfigs`), `app/Http/Resources/GalleryConfigs/InitConfig.php`, `app/Http/Resources/GalleryConfigs/LandingPageResource.php`, `app/View/Components/Meta.php`, `app/Image/Watermarker.php`, `app/Actions/Diagnostics/Pipes/Checks/WatermarkerEnabledCheck.php`, `app/Console/Commands/Ghostbuster.php`.
-- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageUpload.vue`, `StringField.vue` slots), `resources/js/stores/` (new `SiteImagesState.ts`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/LandingConfig.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/v8/views/admin/` (new `SiteImages.vue`), `resources/js/router/paths.ts`, `resources/js/v8/router/routes.ts`, `resources/js/v8/composables/useAdminTiles.ts`, `resources/js/lychee.d.ts` (regenerated).
+- Backend: `app/Enum/ConfigType.php` (new case `SITE_IMAGE`), `database/migrations/` (new `2026_12_31_000001_site_image_config_type.php`), `app/Models/Configs.php`, `app/Services/` (new `SiteImages`), `app/Http/Requests/Settings/` (new `UploadSiteImageRequest`), `app/Http/Controllers/Admin/` (new `SiteImageController`), `app/Http/Resources/Models/` (new `SiteImageResource`, `ConfigResource`), `routes/api_v2.php`, `app/Http/Controllers/Admin/SettingsController.php` (`setConfigs`), `app/Http/Resources/GalleryConfigs/InitConfig.php`, `app/Http/Resources/GalleryConfigs/LandingPageResource.php`, `app/View/Components/Meta.php`, `app/Image/Watermarker.php`, `app/Actions/Diagnostics/Pipes/Checks/WatermarkerEnabledCheck.php`, `app/Console/Commands/Ghostbuster.php`.
+- Frontend: `resources/js/v8/services/` (new `site-image-service.ts`), `resources/js/v8/components/forms/settings/` (new `SiteImageUpload.vue` and `SiteImageField.vue`), `resources/js/stores/` (new `SiteImagesState.ts`), `resources/js/v8/components/settings/ConfigGroup.vue`, `resources/js/v8/components/landing/LandingBackgroundField.vue`, `resources/js/v8/views/admin/LandingConfig.vue`, `resources/js/v8/views/admin/WatermarkPreview.vue`, `resources/js/v8/views/admin/` (new `SiteImages.vue`), `resources/js/router/paths.ts`, `resources/js/v8/router/routes.ts`, `resources/js/v8/composables/useAdminTiles.ts`, `resources/js/lychee.d.ts` (regenerated).
 - Nuxt UI `UFileUpload`, `UButton`; Laravel `Storage`, `UrlGenerator`. No new dependency.
 - Tests: PHPUnit (`Unit`, `Feature_v2`, `ImageProcessing`), Vitest (`resources/js/tests/**/*.test.ts`).
 
@@ -43,19 +43,19 @@ After the last task: re-read FR/NFR/S rows against code and tests, record a Requ
 
 ### Drift gate report – 2026-12-28
 
-Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-146-17, on the last commit of I4; rows for FR-146-14 … 17 and the editor saves added after I5 (2026-12-29).
+Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-146-17, on the last commit of I4; rows for FR-146-14 … 17 and the editor saves added after I5 (2026-12-29). Rows follow the config type of the maintainer review (2026-12-31, T-146-18).
 
 | Requirement | Code | Tests |
 |-------------|------|-------|
 | FR-146-01, NFR-146-01 | `UploadSiteImageRequest` (settings editors, PNG/JPEG/WebP, 10 MB), `Admin\SiteImageController::upload()`, `SiteImageResource`, route `Settings::uploadSiteImage` (`content_type:multipart`), `SiteImages::store()` (`ImageHandler::load()` first, return value checked, `ContentType` on S3) | `UploadSiteImageTest`, `SiteImagesTest` |
 | FR-146-02, FR-146-04 | `SiteImages` (disk from `use-s3`, random name, extension from the detected type; `url()` with the disk URL or `UrlGenerator::getAwsUrl()`) | `SiteImagesTest` |
-| FR-146-03, NFR-146-02 | `SiteImages::MARKER_PATTERN`, `path()`, `url()`, `file()`; `Configs::sanity()` (`siteImageMarkerMessage()`) | `SiteImagesTest`, `UpdateSettingsTest::testInvalidSiteImageMarkerIsRejected` |
-| FR-146-05 | `InitConfig`, `LandingPageResource` (`resolveBackgroundUrl()` takes the service), `Meta` | `ConfigTest`, `LandingPageContentTest`, `MetaTest` |
+| FR-146-03, NFR-146-02 | `SiteImages::MARKER_PATTERN`, `path()`, `url()`, `file()`; `Configs::sanity()` (`site_image` type only, `siteImageMarkerMessage()`) | `SiteImagesTest`, `UpdateSettingsTest::testInvalidSiteImageMarkerIsRejected` |
+| FR-146-05 | `InitConfig`, `LandingPageResource` (`SiteImages` as a private property), `Meta` | `ConfigTest`, `LandingPageContentTest`, `MetaTest` |
 | FR-146-06 | `Watermarker::find_watermark_file()` (one `FlysystemFile` per tone, cached per value), `WatermarkerEnabledCheck` | `WatermarkerTest`, `WatermarkLightDarkTest`, `WatermarkerDiagnosticTest` |
-| FR-146-07 | `StringField.vue` (`leading` / `trailing` slots), `SiteImageUpload.vue`, `ConfigGroup.vue` branch (an upload on a background also fills its `_mode` with `static`), `SliderField.vue` (follows a pending edit of its key), `SettingsState.applyConfigs()` (keeps that `_mode` pending through a reload while the marker is), `SiteImagesState.preview()` | `SiteImageUpload.test.ts`, `ConfigGroup.test.ts`, `Settings.test.ts` |
+| FR-146-07 | `SiteImageField.vue`, `SiteImageUpload.vue`, `ConfigGroup.vue` branch for type `site_image` (an upload on a background also fills its `_mode` with `static`), `SliderField.vue` (follows a pending edit of its key), `SettingsState.applyConfigs()` (keeps that `_mode` pending through a reload while the marker is), `SiteImagesState.preview()` | `SiteImageUpload.test.ts`, `ConfigGroup.test.ts`, `Settings.test.ts` |
 | FR-146-08 | `LandingBackgroundField.vue`, `LandingConfig.vue` (`backgroundConfigs()`: a background and its mode both or neither), `stores/SiteImagesState.ts` | `LandingBackgroundField.test.ts`, `LandingConfig.test.ts` |
 | FR-146-09 | `WatermarkPreview.vue` (`loadOriginal()` marker branch, `refresh()`, `uploaded()`, `watermark_photo_id` only when changed), `stores/SiteImagesState.ts` | `WatermarkPreview.siteImage.test.ts`, `WatermarkPreview.test.ts` |
-| FR-146-10 | `ConfigResource` (`is_site_image`, `preview_url`), `ConfigCategoryResource`, `SettingsController::getAll()` / `setConfigs()` hand the service down; `resources/js/lychee.d.ts` | `GetAllSettingsTest::testSiteImageKeysCarryPreview` |
+| FR-146-10 | `ConfigResource` (type `site_image`, `preview_url`), `ConfigCategoryResource`, `SettingsController::getAll()` / `setConfigs()` hand the service down; `resources/js/lychee.d.ts` | `GetAllSettingsTest::testSiteImageKeysCarryPreview` |
 | FR-146-11 | `SettingsController::setConfigs()` (`updateConfigs()` under `SiteImages::lock()`), `SiteImages::rejectMissingFiles()` / `release()` | `UpdateSettingsTest` (replace, clear, shared file, missing file, failing delete, failing cleanup) |
 | FR-146-12, NFR-146-03 | `Ghostbuster::isInUse()` `site/` branch, `deleteOrphan()` under the row lock | `GhostbusterTest::testKeepsSiteImages` |
 | FR-146-13, NFR-146-05 | `lang/<26 locales>/settings.php` (`site_image.*`); button `aria-label`, thumbnail `alt` | `LangTest`, `SiteImageUpload.test.ts`, `ConfigGroup.test.ts` |
@@ -98,12 +98,12 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 
 1. **I1 – Service, enum, Ghostbuster** (FR-146-02, FR-146-03, FR-146-04, FR-146-12, NFR-146-02, NFR-146-03)
    - _Preconditions:_ Q-146-01, Q-146-02 answered.
-   - _Steps:_ red: `SiteImagesTest` (S-146-06, S-146-07), the write check in `UpdateSettingsTest`, Ghostbuster cases (S-146-12). Then `App\Enum\SiteImageKey`, `App\Services\SiteImages` (`store`, `url`, `file`), the `Configs::sanity()` branch, the `site/` branch in `Ghostbuster::isInUse()`.
+   - _Steps:_ red: `SiteImagesTest` (S-146-06, S-146-07), the write check in `UpdateSettingsTest`, Ghostbuster cases (S-146-12). Then the `site_image` config type with its migration, `App\Services\SiteImages` (`store`, `url`, `file`), the `Configs::sanity()` branch, the `site/` branch in `Ghostbuster::isInUse()`.
    - _Commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `--filter=GhostbusterTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
    - _Exit:_ markers resolve, bad markers never touch the disk, Ghostbuster keeps saved files.
 2. **I2 – Upload endpoint and config resource** (FR-146-01, FR-146-10, NFR-146-01)
    - _Preconditions:_ I1; Q-146-03 answered.
-   - _Steps:_ red: `UploadSiteImageTest` (S-146-01 … 05), `GetAllSettingsTest` cases (S-146-13). Then `UploadSiteImageRequest`, `SiteImageController::upload`, `SiteImageResource`, the multipart route, `ConfigResource` fields with `SiteImages` handed down from `getAll` and `setConfigs`; `php artisan typescript:transform`.
+   - _Steps:_ red: `UploadSiteImageTest` (S-146-01 … 05), `GetAllSettingsTest` cases (S-146-13). Then `UploadSiteImageRequest`, `SiteImageController::upload`, `SiteImageResource`, the multipart route, `ConfigResource::$preview_url` with `SiteImages` handed down from `getAll` and `setConfigs`; `php artisan typescript:transform`.
    - _Commands:_ `php artisan test --filter=UploadSiteImageTest`, `--filter=GetAllSettingsTest`, `make phpstan`.
    - _Exit:_ admins upload, everyone else is refused, the settings list knows the keys.
 3. **I3 – Readers, watermark, release** (FR-146-05, FR-146-06, FR-146-11)
@@ -113,7 +113,7 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
    - _Exit:_ every key shows the uploaded file; replaced files are gone.
 4. **I4 – Editors and strings** (FR-146-07, FR-146-08, FR-146-09, FR-146-13, NFR-146-04, NFR-146-05)
    - _Preconditions:_ I2; Q-146-06, Q-146-10 answered.
-   - _Steps:_ red: `SiteImageUpload.test.ts` and `ConfigGroup.test.ts` (S-146-14), `LandingBackgroundField.test.ts` and `LandingConfig.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageUpload.vue` and the `StringField.vue` slots, the `ConfigGroup.vue` branch before the generic string branch with the mode switch on a background upload, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
+   - _Steps:_ red: `SiteImageUpload.test.ts` and `ConfigGroup.test.ts` (S-146-14), `LandingBackgroundField.test.ts` and `LandingConfig.test.ts` (S-146-15), `WatermarkPreview.siteImage.test.ts` (S-146-16); `LangTest` (S-146-17). Then `site-image-service.ts`, `SiteImageUpload.vue` and `SiteImageField.vue`, the `ConfigGroup.vue` branch before the generic string branch with the mode switch on a background upload, the button in `LandingBackgroundField.vue` and `WatermarkPreview.vue`, the strings in 26 locales.
    - _Commands:_ `vp test` (those files), `php artisan test --filter=LangTest`, `vp check --fix`, `vp run typecheck`.
    - _Exit:_ every editor uploads and previews.
 5. **I5 – Site images page** (FR-146-14, FR-146-15, FR-146-16, FR-146-17, NFR-146-05)
@@ -188,8 +188,10 @@ Contributor self-review after T-146-01 … T-146-13 and the in-repo parts of T-1
 - 2026-12-29: browser check of the Site images page (T-146-16) in a throwaway install at 390 and 1280 px, light and dark, without SE and with SE: passed, see tasks.md. A direct load of `/admin/site-images` returned 404 because the web route was missing; fixed test-first (`PagesTest`).
 - 2026-12-29: implementation rebased onto Q-146-10 B and its CodeRabbit follow-ups (#5207 up to 663a8f59). Test-first: an upload in All settings on a background fills its `_mode` with `static`, also when it is `static` already (`ConfigGroup.vue`); `SliderField.vue` follows a pending edit of its key made by another field; `SettingsState.applyConfigs()` keeps that `_mode` pending through a reload while the marker is (`ConfigGroup.test.ts`, `Settings.test.ts`). Covered by unit tests; the browser check above ran before this and did not cover it.
 - 2026-12-29: implementation rebased onto master after #5207 was merged. Browser check of the All settings source switch (Q-146-10 B, part of T-146-16) in a throwaway install at 390 and 1280 px, light and dark: passed, see tasks.md.
+- 2026-12-31: maintainer review asked for a config type instead of a key list (T-146-18): `ConfigType::SITE_IMAGE` with a migration replaces `App\Enum\SiteImageKey` and `is_site_image`; `SiteImageField.vue` replaces the `StringField.vue` slots; `LandingPageResource` keeps `SiteImages` as a private property.
 
 ## Follow-ups / Backlog
+- The loading indicator (`LOADING_INDICATOR_URL`) as a site image setting, in a follow-up PR (Q-146-11 B).
 - `gallery_header` as a ninth key (Q-146-05 B).
 - SVG logos, sanitised (Q-146-03 B), if asked for.
 - Store the disk with the file (Q-146-02 B) if switching to S3 after uploading turns out to matter.

@@ -1,7 +1,7 @@
 # Feature 146 Tasks – Site Images
 
 _Status: In progress – Q-146-01 … Q-146-10 answered (Q-146-06 C, Q-146-08 B, Q-146-09 B, Q-146-10 B, the others A)_  
-_Last updated: 2026-12-29_
+_Last updated: 2026-12-31_
 
 > Keep this checklist aligned with the feature plan increments. Stage tests before implementation, record verification commands beside each task, and prefer bite-sized entries (≤90 minutes).
 > **Mark tasks `[x]` immediately** after each one passes verification—do not batch completions. Update the roadmap status when all tasks are done.
@@ -10,24 +10,24 @@ _Last updated: 2026-12-29_
 
 ## Checklist
 
-### I1 – Service, enum, Ghostbuster
+### I1 – Service, config type, Ghostbuster
 
 - [x] T-146-01 – Service and Ghostbuster tests, red (FR-146-02, FR-146-03, FR-146-04, FR-146-12, S-146-06, S-146-07, S-146-12).  
   _Intent:_ `tests/Unit/Services/SiteImagesTest.php` with `Storage::fake()`: a photo ID and a URL pass `url()` unchanged; a valid marker gives the disk URL; `site:../x.png`, `site:a/b.png`, a 24-character name with `.svg` and a valid marker followed by `"\n"` give `''` from `url()` and `null` from `file()`; `store()` writes `site/<name>` with the extension and MIME type of the detected type; a `put()` that returns `false` throws `FileOperationException`. `UpdateSettingsTest`: `site_logo` = `site:../x.png` → 422. `GhostbusterTest`: a file under `site/` held by `site_logo` survives `--dryrun=0`, an unheld one is removed.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `php artisan test --filter=GhostbusterTest` (fail); `php artisan test --filter=UpdateSettingsTest` (fails on the new case).
 
-- [x] T-146-02 – Enum and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
-  _Intent:_ `app/Enum/SiteImageKey.php` (eight cases, `values()`); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; `put()` with `ContentType` set to that type, and its return value checked (the `images` disk does not throw); one pattern constant (`\A … \z`) used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a site image key.  
+- [x] T-146-02 – Config type and service (FR-146-02, FR-146-03, FR-146-04, DO-146-01 … DO-146-03).  
+  _Intent:_ `ConfigType::SITE_IMAGE` on the eight keys (DO-146-01, T-146-18); `app/Services/SiteImages.php` with `UrlGenerator` constructor-promoted `protected readonly`; disk `s3` when `Features::active('use-s3')`, else `StorageDiskType::LOCAL`; name as album tracks (`strtr(base64_encode(random_bytes(18)), '+/', '-_')`) plus `png`, `jpg` or `webp` from `$file->getMimeType()`; `put()` with `ContentType` set to that type, and its return value checked (the `images` disk does not throw); one pattern constant (`\A … \z`) used by `url()`, `file()`, `release()` and a branch in `Configs::sanity()` that rejects a non-matching `site:` value of a `site_image` config.  
   _Verification commands:_ `php artisan test --filter=SiteImagesTest`, `--filter=UpdateSettingsTest`, `vendor/bin/php-cs-fixer fix`, `make phpstan`.
 
 - [x] T-146-03 – Ghostbuster branch (FR-146-12, NFR-146-03).  
-  _Intent:_ in `Ghostbuster::isInUse()`, before the watermarked-copy lookup: `str_starts_with($filename, 'site/')` → `Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', 'site:' . substr($filename, 5))->exists()`. With deletion on, a `site/` file is checked and deleted inside one `DB::transaction` that locks the site image key rows (FR-146-11).  
+  _Intent:_ in `Ghostbuster::isInUse()`, before the watermarked-copy lookup: `str_starts_with($filename, 'site/')` → `Configs::query()->where('type_range', '=', ConfigType::SITE_IMAGE->value)->where('value', '=', 'site:' . substr($filename, 5))->exists()`. With deletion on, a `site/` file is checked and deleted inside one `DB::transaction` that locks the site image key rows (FR-146-11).  
   _Verification commands:_ `php artisan test --filter=GhostbusterTest`, `make phpstan`.
 
 ### I2 – Upload endpoint and config resource
 
 - [x] T-146-04 – Upload and settings list tests, red (FR-146-01, FR-146-10, NFR-146-01, S-146-01 … S-146-05, S-146-13).  
-  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, a PNG with a valid header and broken pixel data (nothing stored), over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `is_site_image` and `preview_url` per key.  
+  _Intent:_ `tests/Feature_v2/Settings/UploadSiteImageTest.php`: admin PNG → 201 with `value` and `url`, file on the faked disk, no config changed; SVG, text named `.png`, a PNG signature without a readable size, a PNG with a valid header and broken pixel data (nothing stored), over 10 MB → 422; user → 403; guest → 401. `GetAllSettingsTest`: `type` and `preview_url` per key.  
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `php artisan test --filter=GetAllSettingsTest` (fail).
 
 - [x] T-146-05 – Request, controller, resource, route (FR-146-01, DO-146-04, API-146-01).  
@@ -35,7 +35,7 @@ _Last updated: 2026-12-29_
   _Verification commands:_ `php artisan test --filter=UploadSiteImageTest`, `make phpstan`.
 
 - [x] T-146-06 – Config resource fields (FR-146-10, DO-146-05).  
-  _Intent:_ `ConfigResource::$is_site_image` and `$preview_url`; `getAll` and `setConfigs` get `SiteImages` injected and pass it to `new ConfigCategoryResource($cat, $site_images)`, which passes it to each `new ConfigResource($config, $site_images)` (no `collect()` there, no service resolved inside a resource); `php artisan typescript:transform`.  
+  _Intent:_ `ConfigResource::$preview_url` (the `type` tells site image keys); `getAll` and `setConfigs` get `SiteImages` injected and pass it to `new ConfigCategoryResource($cat, $site_images)`, which passes it to each `new ConfigResource($config, $site_images)` (no `collect()` there, no service resolved inside a resource); `php artisan typescript:transform`.  
   _Verification commands:_ `php artisan test --filter=GetAllSettingsTest`, `make phpstan`, `vp run typecheck`.
 
 ### I3 – Readers, watermark, release
@@ -63,7 +63,7 @@ _Last updated: 2026-12-29_
   _Verification commands:_ `vp test` (those files, fail).
 
 - [x] T-146-12 – Service and editors (FR-146-07, FR-146-08, FR-146-09, DO-146-06).  
-  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageUpload.vue` (`UFileUpload` whose default slot renders an icon `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, `loading` while it runs, toast on 422 or 413) in the `trailing` slot of `StringField.vue`, whose `leading` slot shows the 20 px thumbnail on mid-grey; `ConfigGroup.vue` branch `config.is_site_image` before the generic string branch (after the Old settings style branch, which stays first), and an upload on a background also fills its mode with `static`, which the mode field (`SliderField.vue`) shows, and `applyConfigs` in `SettingsState.ts` keeps the mode beside a pending marker pending through a reload (FR-146-07); the same button in the trailing slot of the URL input of `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and of both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09); `save()` in `LandingConfig.vue` and `WatermarkPreview.vue` sends those keys only when changed, a background always with its mode (FR-146-08, FR-146-09).  
+  _Intent:_ `site-image-service.ts` (FormData, `transformRequest` as `track-service.ts`); `SiteImageUpload.vue` (`UFileUpload` whose default slot renders an icon `UButton` that calls the slot's `open()`, `accept="image/png,image/jpeg,image/webp"`, `loading` while it runs, toast on 422 or 413) in `SiteImageField.vue` (text input, 20 px thumbnail on mid-grey, reset); `ConfigGroup.vue` branch `config.type === 'site_image'` before the generic string branch (after the Old settings style branch, which stays first), and an upload on a background also fills its mode with `static`, which the mode field (`SliderField.vue`) shows, and `applyConfigs` in `SettingsState.ts` keeps the mode beside a pending marker pending through a reload (FR-146-07); the same button in the trailing slot of the URL input of `LandingBackgroundField.vue` (static mode, plus the marker → URL map in its value watcher, FR-146-08) and of both inputs of `WatermarkPreview.vue` (plus the marker-to-URL map used by `loadOriginal()`, FR-146-09); `save()` in `LandingConfig.vue` and `WatermarkPreview.vue` sends those keys only when changed, a background always with its mode (FR-146-08, FR-146-09).  
   _Verification commands:_ `vp test` (those files), `vp check --fix`, `vp run typecheck`.
 
 - [x] T-146-13 – Strings (FR-146-13, S-146-17).  
@@ -95,5 +95,10 @@ _Last updated: 2026-12-29_
   _Status (2026-12-29):_ knowledge map, ADR, roadmap, drift gate and the full gate done (plan, drift gate report); the rollback note for the upgrade docs is written for the docs site and goes out with the implementation PR.  
   _Status (2026-12-31):_ the rollback note is LycheeOrg/LycheeOrg.github.io#392 (update page, "Going back to an older version").
 
+### Review
+
+- [x] T-146-18 – Maintainer review 2026-12-31: site_image config type (FR-146-03, FR-146-07, FR-146-10, FR-146-12, DO-146-01, DO-146-05).  
+  _Intent:_ `ConfigType::SITE_IMAGE = 'site_image'`; migration `2026_12_31_000001_site_image_config_type.php` sets it on the eight keys (`down()`: `string`); `App\Enum\SiteImageKey` deleted, `Configs::sanity()` (markers checked for `site_image` only, no longer for `string`), `SiteImages::lock()` and the `Ghostbuster` in-use check select by `type_range`; `ConfigResource` drops `is_site_image`; new `SiteImageField.vue` chosen by `config.type` in `ConfigGroup.vue`, `StringField.vue` back to its master state; the v7 `ConfigGroup.vue` shows a `site_image` config as its text field (N1); `LandingPageResource` keeps `SiteImages` as a private readonly property.
+
 ## Notes / TODOs
-- Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); Q-146-10 B (2026-12-29); no task waits on a question.
+- Q-146-01 … Q-146-05 answered with A (2026-12-27); Q-146-06 C (maintainer), Q-146-07 A, Q-146-08 B, Q-146-09 B (2026-12-28); Q-146-10 B (2026-12-29); Q-146-11 B (2026-12-31, follow-up PR); no task waits on a question.
