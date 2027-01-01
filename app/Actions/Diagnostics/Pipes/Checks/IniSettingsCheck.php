@@ -40,14 +40,14 @@ readonly class IniSettingsCheck implements DiagnosticPipe
 		}
 
 		try {
-			if (Helpers::convertSize(ini_get('upload_max_filesize')) < Helpers::convertSize(('30M'))) {
+			if (Helpers::convertSizeLimit(ini_get('upload_max_filesize')) < Helpers::convertSize('30M')) {
 				$data[] = DiagnosticData::warn(
 					'You may experience problems when uploading a photo of large size. Take a look in the FAQ for details.',
 					self::class,
 					['upload_max_filesize is set to ' . ini_get('upload_max_filesize'), 'recommended is at least 30M']
 				);
 			}
-			if (Helpers::convertSize(ini_get('post_max_size')) < Helpers::convertSize(('100M'))) {
+			if (Helpers::convertSizeLimit(ini_get('post_max_size')) < Helpers::convertSize('100M')) {
 				$data[] = DiagnosticData::warn(
 					'You may experience problems when uploading a photo of large size. Take a look in the FAQ for details.',
 					self::class,
