@@ -184,6 +184,20 @@ class Helpers
 	}
 
 	/**
+	 * Converts a php.ini size limit (e.g. `post_max_size`, `upload_max_filesize`
+	 * or `memory_limit`) into bytes.
+	 *
+	 * Unlike {@see self::convertSize()}, a value of 0 or below means that PHP
+	 * does not apply any limit, so it is returned as `INF`.
+	 */
+	public function convertSizeLimit(string $size): float
+	{
+		$bytes = $this->convertSize($size);
+
+		return $bytes > 0 ? $bytes : INF;
+	}
+
+	/**
 	 * Parses a human-readable file size (e.g. "512MB", "10 GB") into bytes.
 	 *
 	 * Unlike {@see self::convertSize()} (which parses PHP ini-style suffixes
