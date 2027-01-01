@@ -4,4 +4,21 @@ reason = "We do not use the esbuild dev server."
 
 [[IgnoredVulns]]
 id = "GHSA-3924-r96c-gp9w"
-reason = "Only used at testing time"
+reason = "CVE only impacting stupid people who are using JS as backend"
+
+[[IgnoredVulns]]
+id = "GHSA-69rp-mmxg-f33g"
+reason = "CVE only impacting stupid people who are using JS as backend"
+
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+reason = "CVE only impacting stupid people who are using JS as backend"
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+reason = "CVE only impacting stupid people who are using JS as backend"
+
+[[IgnoredVulns]]
+id = "GHSA-p9q2-3w37-w9wr"
+reason = "CVE only impacting stupid people who are using JS as backend"
+
