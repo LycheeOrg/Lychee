@@ -22,7 +22,7 @@ Affected modules: a new service and config type, the settings API (one upload ro
 1. Uploaded files are stored as `site/<name>` on the active upload disk (`s3` with `use-s3`, else `images`). `<name>` is 24 random URL-safe characters plus `png`, `jpg` or `webp` from the detected type.
 2. A setting points to an uploaded file with the value `site:<name>`. A value is a marker only if it matches `/\Asite:[A-Za-z0-9_-]{24}\.(png|jpg|webp)\z/`. Photo IDs and URLs stay valid as they are; no data migration.
 3. One service, `App\Services\SiteImages`, is the only code that turns a marker into a URL (disk URL, or `UrlGenerator::getAwsUrl()` on S3) or a file, and the only code that deletes one. Every reader passes the value through it. The settings that take an image have their own config type, `site_image` (`App\Enum\ConfigType::SITE_IMAGE`, set on the eight keys by a migration); only they may hold a marker. Their values stay strings: a photo ID, a URL or a marker.
-4. `Ghostbuster::isInUse()` treats a file under `site/` as in use when a `site_image` config holds its marker (one query on `configs`).
+4. `Ghostbuster::isInUse()` treats a file under `site/` as in use when a `site_image` config holds its marker (one query on `configs`; with deletion on, an orphan is checked again under the row lock before it is deleted).
 
 _Changed 2026-12-31 after maintainer review:_ the keys were first listed in an enum (`App\Enum\SiteImageKey`) on plain `string` configs; the config type replaces that list (Q-146-02 C, for the type only, the marker stays).
 
@@ -57,7 +57,7 @@ _Changed 2026-12-31 after maintainer review:_ the keys were first listed in an e
 ## Operational Impact
 
 - Files sit in `uploads/site/` (or the bucket's `site/` prefix) next to the photos and are backed up with them.
-- Ghostbuster gains one `configs` query per file under `site/`.
+- Ghostbuster gains one `configs` query per file under `site/`, and two more (lock and check again) per orphan it deletes.
 - A replaced image is deleted on save; a failed delete is logged as a warning and left for Ghostbuster.
 
 ## Links
