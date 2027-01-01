@@ -3,7 +3,7 @@
 /**
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2017-2018 Tobias Reich
- * Copyright (c) 2018-2026 LycheeOrg.
+ * Copyright (c) 2018-2027 LycheeOrg.
  */
 
 /**
@@ -25,7 +25,7 @@ use Tests\AbstractTestCase;
 
 class LicenseHeaderBeforeDeclareFixerTest extends AbstractTestCase
 {
-	private const HEADER = "/**\n * SPDX-License-Identifier: MIT\n * Copyright (c) 2017-2018 Tobias Reich\n * Copyright (c) 2018-2026 LycheeOrg.\n */";
+	private const HEADER = "/**\n * SPDX-License-Identifier: MIT\n * Copyright (c) 2017-2018 Tobias Reich\n * Copyright (c) 2018-2027 LycheeOrg.\n */";
 	private const DECLARE = 'declare(strict_types=1);';
 
 	/**

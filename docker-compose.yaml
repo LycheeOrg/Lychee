@@ -1,5 +1,5 @@
 # Docker Compose configuration for Lychee application with FrankenPHP backend
-# Version: 2026-01-10
+# Version: 2027-01-10
 
 # You can set up secrets files for sensitive data like database passwords.
 # Create a 'secrets' directory and add files 'db_password' and 'db_master_password'
