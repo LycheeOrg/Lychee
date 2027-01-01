@@ -50,7 +50,7 @@ $rules = [
 	],
 	// Rector inserts declare(strict_types=1) above the license header, this puts the header back on top (PSR-12 order).
 	Scripts\PhpCsFixer\LicenseHeaderBeforeDeclareFixer::NAME => true,
-	// 'header_comment' => ['header' => "SPDX-License-Identifier: MIT\nCopyright (c) 2017-2018 Tobias Reich\nCopyright (c) 2018-2026 LycheeOrg", 'comment_type' => 'PHPDoc', 'location' => 'after_open', 'separate' => 'bottom'],
+	// 'header_comment' => ['header' => "SPDX-License-Identifier: MIT\nCopyright (c) 2017-2018 Tobias Reich\nCopyright (c) 2018-2027 LycheeOrg", 'comment_type' => 'PHPDoc', 'location' => 'after_open', 'separate' => 'bottom'],
 ];
 $config = new PhpCsFixer\Config();
 

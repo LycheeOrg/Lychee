@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2017-2018 Tobias Reich
- * Copyright (c) 2018-2026 LycheeOrg.
+ * Copyright (c) 2018-2027 LycheeOrg.
  */
 
 // Populated by laravel-vue-i18n's Vite plugin (see vite.config.ts): it writes one

@@ -1,5 +1,5 @@
 # Docker Compose configuration for Lychee application with FrankenPHP backend
-# Version: 2026-01-10
+# Version: 2027-01-10
 
 x-base-lychee-setup: &base-lychee-setup
   image: ghcr.io/lycheeorg/lychee:latest

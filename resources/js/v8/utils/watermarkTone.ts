@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2017-2018 Tobias Reich
- * Copyright (c) 2018-2026 LycheeOrg.
+ * Copyright (c) 2018-2027 LycheeOrg.
  */
 
 /** Mean Rec. 709 luma of the pixels, 0 (black) … 100 (white); alpha is ignored, as on the server (FR-140-03). */
