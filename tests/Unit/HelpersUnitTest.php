@@ -64,6 +64,15 @@ class HelpersUnitTest extends AbstractTestCase
 		self::assertEquals(1024 * 1024 * 1024, Helpers::convertSize('1G'));
 	}
 
+	public function testConvertSizeLimit(): void
+	{
+		self::assertEquals(1024 * 1024, Helpers::convertSizeLimit('1M'));
+		self::assertEquals(1024 * 1024 * 1024, Helpers::convertSizeLimit('1G'));
+		// php.ini: 0 disables post_max_size and upload_max_filesize, -1 disables memory_limit.
+		self::assertEquals(INF, Helpers::convertSizeLimit('0'));
+		self::assertEquals(INF, Helpers::convertSizeLimit('-1'));
+	}
+
 	public function testDecimalToDegreeMinutesSeconds(): void
 	{
 		self::assertEquals('', Helpers::decimalToDegreeMinutesSeconds(190, true));
