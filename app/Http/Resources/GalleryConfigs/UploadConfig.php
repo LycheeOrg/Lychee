@@ -46,15 +46,16 @@ class UploadConfig extends Data
 		$size = $config_manager->getValueAsByteSize('upload_chunk_size');
 		if ($size === 0) {
 			try {
-				$memory_size = Helpers::convertSize(ini_get('memory_limit')) / 10;
-				if ($memory_size < 0) {
-					$memory_size = INF;
-				}
-				$size = (int) min(
-					Helpers::convertSize(ini_get('upload_max_filesize')),
-					Helpers::convertSize(ini_get('post_max_size')),
-					$memory_size
+				$limit = min(
+					Helpers::convertSizeLimit(ini_get('upload_max_filesize')),
+					Helpers::convertSizeLimit(ini_get('post_max_size')),
+					Helpers::convertSizeLimit(ini_get('memory_limit')) / 10
 				);
+				// Nothing limits the size of a request.
+				if (is_infinite($limit)) {
+					return 1024 * 1024;
+				}
+				$size = (int) $limit;
 			} catch (InfoException) {
 				return 1024 * 1024;
 			}
