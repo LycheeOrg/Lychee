@@ -10,7 +10,7 @@ namespace App\Console\Commands;
 
 use App\Assets\Features;
 use App\Console\Commands\Utilities\Colorize;
-use App\Enum\SiteImageKey;
+use App\Enum\ConfigType;
 use App\Enum\SizeVariantType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\UnexpectedException;
@@ -226,7 +226,7 @@ class Ghostbuster extends Command
 		}
 
 		if (str_starts_with($filename, SiteImages::FOLDER . '/')) {
-			return Configs::query()->whereIn('key', SiteImageKey::values())->where('value', '=', SiteImages::MARKER_PREFIX . substr($filename, strlen(SiteImages::FOLDER) + 1))->exists();
+			return Configs::query()->where('type_range', '=', ConfigType::SITE_IMAGE->value)->where('value', '=', SiteImages::MARKER_PREFIX . substr($filename, strlen(SiteImages::FOLDER) + 1))->exists();
 		}
 
 		return SizeVariant::allVersions()->where('short_path_watermarked', '=', $filename)->exists();

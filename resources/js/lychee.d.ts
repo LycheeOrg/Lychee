@@ -86,7 +86,8 @@ declare namespace App {
 			| "license"
 			| "map_provider"
 			| "currency"
-			| "password";
+			| "password"
+			| "site_image";
 		export type CountType = "taken_at" | "created_at";
 		export type CoverFitType = "cover" | "fit";
 		export type CullStatus = -1 | 0 | 1;
@@ -255,15 +256,6 @@ declare namespace App {
 		export type ShiftType = "relative" | "absolute";
 		export type ShiftX = "left" | "right";
 		export type ShiftY = "up" | "down";
-		export type SiteImageKey =
-			| "watermark_photo_id"
-			| "watermark_photo_id_dark"
-			| "site_logo"
-			| "landing_logo"
-			| "landing_header_logo"
-			| "landing_background_landscape"
-			| "landing_background_portrait"
-			| "sm_card_image_url";
 		export type SizeVariantAssetType = "small2x" | "small" | "thumb2x" | "thumb" | "placeholder";
 		export type SizeVariantFormat = "original" | "jpeg" | "webp" | "jxl";
 		export type SizeVariantType = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
@@ -1393,7 +1385,6 @@ declare namespace App {
 					require_se: boolean;
 					order: number | null;
 					required_keys: string[];
-					is_site_image: boolean;
 					preview_url: string | null;
 				};
 				export type ContactMessageResource = {

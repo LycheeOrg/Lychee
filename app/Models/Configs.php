@@ -11,7 +11,6 @@ namespace App\Models;
 use App\Enum\ConfigType;
 use App\Enum\LicenseType;
 use App\Enum\MapProviders;
-use App\Enum\SiteImageKey;
 use App\Exceptions\Internal\InvalidConfigOption;
 use App\Exceptions\Internal\LycheeAssertionError;
 use App\Exceptions\Internal\QueryBuilderException;
@@ -113,9 +112,10 @@ class Configs extends Model
 
 		switch ($this->type_range) {
 			case ConfigType::STRING->value:
-				$message = $this->siteImageMarkerMessage($candidate_value ?? '', $message_template);
-				break;
 			case ConfigType::DISABLED->value:
+				break;
+			case ConfigType::SITE_IMAGE->value:
+				$message = $this->siteImageMarkerMessage($candidate_value ?? '', $message_template);
 				break;
 			case ConfigType::COLOR->value:
 				$candidate = $candidate_value ?? '';
@@ -216,11 +216,11 @@ class Configs extends Model
 	}
 
 	/**
-	 * A site image key holds a photo ID, a URL or a valid marker, never another `site:` value (Feature 146, FR-146-03).
+	 * A site image config holds a photo ID, a URL or a valid marker, never another `site:` value (Feature 146, FR-146-03).
 	 */
 	private function siteImageMarkerMessage(string $candidate_value, string $message_template): string
 	{
-		if (SiteImageKey::tryFrom($this->key) === null || !SiteImages::isMarker($candidate_value)) {
+		if (!SiteImages::isMarker($candidate_value)) {
 			return '';
 		}
 

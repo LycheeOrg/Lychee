@@ -76,7 +76,7 @@ describe("v8 LandingBackgroundField site images (Feature 146, FR-146-08, S-146-1
 	});
 
 	it("shows the preview_url of a saved marker", async () => {
-		saved(config("landing_background_landscape", "string", MARKER, { is_site_image: true, preview_url: "/uploads/site/saved.jpg" }));
+		saved(config("landing_background_landscape", "site_image", MARKER, { preview_url: "/uploads/site/saved.jpg" }));
 		mountField("static", MARKER);
 		await flushPromises();
 
@@ -85,8 +85,8 @@ describe("v8 LandingBackgroundField site images (Feature 146, FR-146-08, S-146-1
 
 	it("shows the preview_url of a marker copied from another site image key", async () => {
 		saved(
-			config("landing_background_landscape", "string", "", { is_site_image: true }),
-			config("site_logo", "string", MARKER, { is_site_image: true, preview_url: "/uploads/site/logo.jpg" }),
+			config("landing_background_landscape", "site_image", ""),
+			config("site_logo", "site_image", MARKER, { preview_url: "/uploads/site/logo.jpg" }),
 		);
 		mountField("static", MARKER);
 		await flushPromises();

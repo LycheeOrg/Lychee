@@ -32,7 +32,6 @@ const KEYS = [
 ];
 const LOGO = "site:abcdefghijklmnopqrstuvwx.webp";
 const UPLOADED = "site:zyxwvutsrqponmlkjihgfedc.png";
-const site = { is_site_image: true };
 
 /** `Settings::getAll` in an order of its own; without SE preview it leaves the watermark keys out. */
 function settings(watermarks = true) {
@@ -40,27 +39,26 @@ function settings(watermarks = true) {
 		data: [
 			category("Mod Welcome", [
 				config("landing_background_portrait_mode", "string", "random_from_album"),
-				config("landing_background_portrait", "string", "abcdefghijklmnopqrstuvwx", site),
-				config("landing_background_landscape", "string", "https://example.com/bg.jpg", site),
+				config("landing_background_portrait", "site_image", "abcdefghijklmnopqrstuvwx"),
+				config("landing_background_landscape", "site_image", "https://example.com/bg.jpg"),
 				config("landing_background_landscape_mode", "string", "static"),
-				config("landing_logo", "string", "", site),
-				config("landing_header_logo", "string", "https://example.com/header.png", site),
+				config("landing_logo", "site_image", ""),
+				config("landing_header_logo", "site_image", "https://example.com/header.png"),
 			]),
 			category(
 				"Mod Watermarker",
 				watermarks
 					? [
-							config("watermark_photo_id_dark", "string", "", { ...site, require_se: true }),
-							config("watermark_photo_id", "string", "site:wwwwwwwwwwwwwwwwwwwwwwww.png", {
-								...site,
+							config("watermark_photo_id_dark", "site_image", "", { require_se: true }),
+							config("watermark_photo_id", "site_image", "site:wwwwwwwwwwwwwwwwwwwwwwww.png", {
 								require_se: true,
 								preview_url: "https://cdn.example.com/wm.png",
 							}),
 						]
 					: [],
 			),
-			category("Smart", [config("sm_card_image_url", "string", "qwertyuiopasdfghjklzxcvb", site)]),
-			category("Gallery", [config("site_logo", "string", LOGO, { ...site, preview_url: "https://cdn.example.com/logo.webp" })]),
+			category("Smart", [config("sm_card_image_url", "site_image", "qwertyuiopasdfghjklzxcvb")]),
+			category("Gallery", [config("site_logo", "site_image", LOGO, { preview_url: "https://cdn.example.com/logo.webp" })]),
 		],
 	} as never;
 }

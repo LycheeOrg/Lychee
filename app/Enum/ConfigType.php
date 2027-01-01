@@ -31,4 +31,5 @@ enum ConfigType: string
 	case MAP_PROVIDER = 'map_provider';
 	case CURRENCY = 'currency';
 	case PASSWORD = 'password';
+	case SITE_IMAGE = 'site_image';
 }

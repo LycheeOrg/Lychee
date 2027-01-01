@@ -10,7 +10,7 @@ namespace App\Services;
 
 use App\Assets\Features;
 use App\Contracts\Http\Requests\RequestAttribute;
-use App\Enum\SiteImageKey;
+use App\Enum\ConfigType;
 use App\Enum\StorageDiskType;
 use App\Exceptions\FileOperationException;
 use App\Exceptions\MediaFileOperationException;
@@ -115,7 +115,7 @@ class SiteImages
 	public function lock(): array
 	{
 		return Configs::query()
-			->whereIn('key', SiteImageKey::values())
+			->where('type_range', '=', ConfigType::SITE_IMAGE->value)
 			->lockForUpdate()
 			->pluck('value', 'key')
 			->map(fn (?string $value): string => $value ?? '')

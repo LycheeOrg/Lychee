@@ -175,20 +175,13 @@
 						<StringField v-else-if="config.key === 'local_takestamp_video_formats'" :config="config" @filled="filled" @reset="reset" />
 						<SelectField v-else-if="config.key === 'watermark_position'" :config="config" @filled="filled" @reset="reset" />
 						<!-- Generic -->
-						<StringField v-else-if="config.is_site_image" :config="config" @filled="filled" @reset="reset">
-							<template #leading="{ value }">
-								<img
-									v-if="siteImages.preview(value, config)"
-									:src="siteImages.preview(value, config) ?? undefined"
-									:alt="$t('settings.site_image.preview')"
-									class="size-5 rounded-sm object-contain bg-neutral-400"
-								/>
-								<UIcon v-else name="lucide:image" class="size-5 text-dimmed" />
-							</template>
-							<template #trailing="{ set }">
-								<SiteImageUpload @uploaded="(image) => uploaded(config.key, image.value, set)" />
-							</template>
-						</StringField>
+						<SiteImageField
+							v-else-if="config.type === 'site_image'"
+							:config="config"
+							@filled="filled"
+							@reset="reset"
+							@uploaded="uploaded"
+						/>
 						<PasswordField v-else-if="config.type === 'password'" :config="config" @filled="filled" @reset="reset" />
 						<StringField v-else-if="config.type.startsWith('string')" :config="config" @filled="filled" @reset="reset" />
 						<BoolField v-else-if="config.type === '0|1'" :config="config" @filled="filled" @reset="reset" />
@@ -239,16 +232,14 @@ import SelectLang from "@/v8/components/forms/settings/SelectLang.vue";
 import SelectOptionsField from "@/v8/components/forms/settings/SelectOptionsField.vue";
 import ZipSliderField from "@/v8/components/forms/settings/ZipSliderField.vue";
 import OldField from "@/v8/components/forms/settings/OldField.vue";
-import SiteImageUpload from "@/v8/components/forms/settings/SiteImageUpload.vue";
+import SiteImageField from "@/v8/components/forms/settings/SiteImageField.vue";
 import { useLycheeStateStore } from "@/stores/LycheeState";
-import { useSiteImagesStore } from "@/stores/SiteImagesState";
 import { storeToRefs } from "pinia";
 import ColorField from "../forms/settings/ColorField.vue";
 import { isSettingShown } from "@/v8/utils/settingsSearch";
 
 const lycheeStore = useLycheeStateStore();
 const { is_old_style, is_expert_mode, is_debug_enabled } = storeToRefs(lycheeStore);
-const siteImages = useSiteImagesStore();
 
 const props = defineProps<{
 	configs: App.Http.Resources.Models.ConfigResource[];
@@ -300,8 +291,7 @@ function filled(key: string, value: string) {
 
 // An upload is a URL: a background's source goes to URL with it, also when it shows URL already, as another editor
 // may have changed the source since; else the landing page reads the upload as a photo or album ID (FR-146-07).
-function uploaded(key: string, value: string, set: (value: string) => void) {
-	set(value);
+function uploaded(key: string) {
 	if (props.allConfigs.some((c) => c.key === `${key}_mode`)) {
 		emits("filled", `${key}_mode`, "static");
 	}

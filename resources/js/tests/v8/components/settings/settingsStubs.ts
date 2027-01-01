@@ -22,7 +22,6 @@ export function config(key: string, type: string, value: string, extra: Partial<
 		require_se: false,
 		order: null,
 		required_keys: [],
-		is_site_image: false,
 		preview_url: null,
 		...extra,
 	};

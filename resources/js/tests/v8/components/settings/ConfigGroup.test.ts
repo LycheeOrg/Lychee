@@ -146,7 +146,7 @@ describe("ConfigGroup", () => {
 		const MARKER = "site:abcdefghijklmnopqrstuvwx.png";
 
 		function logo(value: string, extra: Partial<Config> = {}) {
-			return config("site_logo", "string", value, { is_site_image: true, ...extra });
+			return config("site_logo", "site_image", value, extra);
 		}
 
 		function mountLogo(siteLogo = logo("")) {
@@ -157,10 +157,11 @@ describe("ConfigGroup", () => {
 			return wrapper!.find(`img[alt="settings.site_image.preview"]`);
 		}
 
-		it("renders a site image key as a text field with the upload inside it, and OldField in Old settings style", () => {
+		it("renders a site_image config as SiteImageField with the upload inside it, and OldField in Old settings style", () => {
 			const logoConfig = logo("");
 			mountGroup({ configs: [logoConfig, configs[2]], allConfigs: [logoConfig, configs[2]] });
-			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(2);
+			expect(wrapper!.findAllComponents({ name: "SiteImageField" })).toHaveLength(1);
+			expect(wrapper!.findAllComponents({ name: "StringField" })).toHaveLength(1);
 			expect(wrapper!.findAllComponents({ name: "SiteImageUpload" })).toHaveLength(1);
 			wrapper!.unmount();
 
@@ -189,7 +190,7 @@ describe("ConfigGroup", () => {
 			const pressed = (key: string) => row(key).querySelector("button[data-color='primary']")?.textContent?.trim();
 
 			function mountBackground(mode: string) {
-				const background = config("landing_background_landscape", "string", "", { is_site_image: true });
+				const background = config("landing_background_landscape", "site_image", "");
 				const modeConfig = config("landing_background_landscape_mode", MODES, mode);
 				const settings = useSettingsStore();
 				const group = [modeConfig, background];
@@ -408,7 +409,7 @@ describe("ConfigGroup", () => {
 			{ name: "select options", config: config("default_license", "license", "none"), pending: "CC0", shown: selected },
 			{ name: "language", config: config("lang", "string", "en"), pending: "de", shown: selected },
 			{ name: "colour", config: config("c_color", "color", "#00A6F4"), pending: "#FF2056", shown: input },
-			{ name: "site image", config: config("site_logo", "string", "saved", { is_site_image: true }), pending: "typed", shown: input },
+			{ name: "site image", config: config("site_logo", "site_image", "saved"), pending: "typed", shown: input },
 			{ name: "Old settings style", config: config("o_text", "string", "saved"), pending: "typed", oldStyle: true, shown: input },
 		];
 

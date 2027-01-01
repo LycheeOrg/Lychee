@@ -9,7 +9,6 @@
 namespace App\Http\Resources\Models;
 
 use App\Enum\ConfigType;
-use App\Enum\SiteImageKey;
 use App\Models\Configs;
 use App\Services\SiteImages;
 use Spatie\LaravelData\Data;
@@ -30,7 +29,6 @@ class ConfigResource extends Data
 
 	/** @var array<int,string> */
 	public array $required_keys;
-	public bool $is_site_image;
 	public ?string $preview_url;
 
 	public function __construct(Configs $c, SiteImages $site_images)
@@ -47,8 +45,7 @@ class ConfigResource extends Data
 		$this->is_expert = $c->is_expert;
 		$this->order = (config('app.env', 'dev') === 'dev') ? $c->order : null;
 		$this->required_keys = $c->required_keys !== null && $c->required_keys !== '' ? explode(',', $c->required_keys) : [];
-		// Feature 146 (FR-146-10): editors show the upload button and the thumbnail of a marker.
-		$this->is_site_image = SiteImageKey::tryFrom($c->key) !== null;
-		$this->preview_url = $this->is_site_image && SiteImages::isMarker($c->value) ? $site_images->url($c->value) : null;
+		// Feature 146 (FR-146-10): editors show the thumbnail of a marker.
+		$this->preview_url = $c->type_range === ConfigType::SITE_IMAGE->value && SiteImages::isMarker($c->value) ? $site_images->url($c->value) : null;
 	}
 }

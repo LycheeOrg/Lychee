@@ -53,7 +53,6 @@ function sliderConfig(key: string, type: string, value: string): App.Http.Resour
 		require_se: false,
 		order: null,
 		required_keys: [],
-		is_site_image: false,
 		preview_url: null,
 	};
 }
