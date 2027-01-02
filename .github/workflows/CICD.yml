@@ -373,7 +373,15 @@ jobs:
           failure-threshold: warning
 
       - name: Build Docker image locally
-        run: docker build --build-arg TELEMETRY=${{ matrix.telemetry }} -t lychee:local .
+        # Reads the cache of the release builds (docker_build.yml), it is public, so fork pull requests can use it too.
+        # The final stage is never cached, so Trivy scans freshly installed system packages.
+        run: >
+          docker buildx build --load
+          --cache-from "type=registry,ref=ghcr.io/${GITHUB_REPOSITORY,,}-cache:image-frankenphp${{ matrix.suffix }}-amd64"
+          --no-cache-filter base
+          --build-arg NODE_ENV=production
+          --build-arg TELEMETRY=${{ matrix.telemetry }}
+          -t lychee:local .
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -460,7 +468,15 @@ jobs:
           failure-threshold: warning
 
       - name: Build Docker image locally
-        run: docker build -f Dockerfile-legacy --build-arg TELEMETRY=${{ matrix.telemetry }} -t lychee:local-legacy .
+        # Reads the cache of the release builds (docker_build.yml), it is public, so fork pull requests can use it too.
+        # The final stage is never cached, so Trivy scans freshly installed system packages.
+        run: >
+          docker buildx build --load -f Dockerfile-legacy
+          --cache-from "type=registry,ref=ghcr.io/${GITHUB_REPOSITORY,,}-cache:image${{ matrix.suffix }}-amd64"
+          --no-cache-filter base
+          --build-arg NODE_ENV=production
+          --build-arg TELEMETRY=${{ matrix.telemetry }}
+          -t lychee:local-legacy .
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
